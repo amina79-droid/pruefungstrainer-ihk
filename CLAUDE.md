@@ -8,6 +8,13 @@ Die App ist ein Prüfungstrainer für die IHK-Weiterbildung (Technische Betriebs
 
 **SPEC.md** liegt im Projektordner und beschreibt Version 1 (Problem, Nutzer, Funktionen, Bildschirme, Beispieldaten, Fertig-Kriterien). Lies sie vor jeder größeren Aufgabe vollständig.
 
+## Sicherheit
+
+- Schreibe nie Passwörter, Schlüssel oder Tokens in Code-Dateien. Geheimnisse stehen nur in `.env`.
+- Lies die `.env` nicht und zeig ihren Inhalt nie an.
+- Die `.env` muss immer in der `.gitignore` stehen.
+- Lade nichts zu GitHub hoch, ohne mich vorher zu fragen.
+
 ## Regeln für den Umgang
 
 - Antworte auf Deutsch und in einfacher Sprache — die Nutzerin ist Anfängerin.

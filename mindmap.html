@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mind Map — Prüfungstrainer IHK</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f7f8fa;
+    color: #24303c;
+    padding: 1rem;
+  }
+  h1 {
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #5a6a7a;
+    margin: 0 0 1.2rem 0;
+  }
+
+  /* ---------- Grundraster: links 3 Äste, Mitte Kern, rechts 2 Äste ---------- */
+  .map {
+    display: grid;
+    grid-template-columns: 1fr minmax(200px, 260px) 1fr;
+    gap: 1.2rem;
+    max-width: 1000px;
+    margin: 0 auto;
+    align-items: stretch;
+  }
+  .spalte {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 1rem;
+  }
+
+  /* ---------- Kern in der Mitte ---------- */
+  .kern {
+    align-self: center;
+    text-align: center;
+    background: #1c2833;
+    color: #ffffff;
+    border-radius: 50%;
+    width: 240px;
+    height: 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.5rem;
+    margin: 0 auto;
+    box-shadow: 0 6px 18px rgba(28, 40, 51, 0.25);
+  }
+  .kern .appname {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .kern .untertitel {
+    font-size: 0.8rem;
+    margin-top: 0.5rem;
+    opacity: 0.85;
+  }
+
+  /* ---------- Äste ---------- */
+  .ast {
+    background: #ffffff;
+    border: 1px solid #dde3ea;
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    box-shadow: 0 2px 6px rgba(28, 40, 51, 0.08);
+    position: relative;
+  }
+  .ast h2 {
+    margin: 0 0 0.4rem 0;
+    font-size: 0.98rem;
+  }
+  .ast ul {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+  .ast li {
+    font-size: 0.88rem;
+    margin: 0.25rem 0;
+  }
+
+  /* Farbige Umrandungs-Page (Akzent) + Verbindungsstrich zur Mitte */
+  .links  { border-top: 5px solid; }
+  .rechts { border-top: 5px solid; }
+
+  /* Verbindungslinien (nur Desktop) */
+  .links::after, .rechts::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    height: 4px;
+    width: 1.2rem;                /* so breit wie die Grid-Lücke */
+  }
+  .links::after  { right: -1.4rem; border-radius: 4px 0 0 4px; }
+  .rechts::before { left: -1.4rem; border-radius: 0 4px 4px 0; }
+
+  /* Ast-Farben */
+  .ast1 { border-top-color: #1f5fa8; }  .ast1 h2 { color: #1f5fa8; }  .ast1::after, .ast1::before { background: #1f5fa8; }
+  .ast2 { border-top-color: #1e9e57; }  .ast2 h2 { color: #157a43; }  .ast2::after, .ast2::before { background: #1e9e57; }
+  .ast3 { border-top-color: #d97c0b; }  .ast3 h2 { color: #a95f00; }  .ast3::after, .ast3::before { background: #d97c0b; }
+  .ast4 { border-top-color: #7b3fa0; }  .ast4 h2 { color: #642d84; }  .ast4::after, .ast4::before { background: #7b3fa0; }
+  .ast5 { border-top-color: #c94f4f; }  .ast5 h2 { color: #a83333; }  .ast5::after, .ast5::before { background: #c94f4f; }
+
+  .hinweis {
+    text-align: center;
+    font-size: 0.78rem;
+    color: #7a8794;
+    margin: 1.4rem auto 0;
+    max-width: 700px;
+  }
+
+  /* ---------- Mobil: alles untereinander ---------- */
+  @media (max-width: 680px) {
+    .map {
+      grid-template-columns: 1fr;
+      gap: 1.4rem;
+    }
+    .kern {
+      width: 200px;
+      height: 200px;
+      font-size: 0.95rem;
+    }
+    .links::after, .rechts::before {
+      display: none;   /* keine waagerechten Striche untereinander */
+    }
+    .links, .rechts {
+      border-left: 5px solid;
+      border-top: none;
+      padding-left: 1rem;
+    }
+    .ast1 { border-left-color: #1f5fa8; }
+    .ast2 { border-left-color: #1e9e57; }
+    .ast3 { border-left-color: #d97c0b; }
+    .ast4 { border-left-color: #7b3fa0; }
+    .ast5 { border-left-color: #c94f4f; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Mind Map — Prüfungstrainer IHK (Vorschaustand)</h1>
+
+<div class="map">
+
+  <!-- linke Spalte: 3 Äste -->
+  <div class="spalte links">
+    <div class="ast ast1">
+      <h2>👩‍💻 Wer nutzt sie</h2>
+      <ul>
+        <li>Teilnehmende Techn. Betriebswirte (IHK)</li>
+        <li>Technische Fachwirte</li>
+        <li>Lernen neben Beruf &amp; Familie</li>
+        <li>Einzelnutzer, privat</li>
+      </ul>
+    </div>
+    <div class="ast ast3">
+      <h2>🗂 Welche Daten</h2>
+      <ul>
+        <li>IHK-Prüfungsaufgaben (Rechenaufgaben)</li>
+        <li>Lösungen + alle Zwischenrechnungen</li>
+        <li>Formelsammlung</li>
+        <li>Fundstellen: Kapitel + Seitenzahl</li>
+        <li>Schlüsselwörter für die Bewertung</li>
+      </ul>
+    </div>
+    <div class="ast ast5">
+      <h2>❓ Offene Fragen</h2>
+      <ul>
+        <li>Seitenzahl „Zuschlagskalkulation"?</li>
+        <li>KI-Bewertung: wann + mit welchem Modell?</li>
+        <li>Weitere Themen &amp; Aufgaben</li>
+        <li>Multiple-Choice später?</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Mitte: Kern -->
+  <div class="kern">
+    <div class="appname">Prüfungs&shy;trainer IHK</div>
+    <div class="untertitel">für Technische Betriebswirte &amp; Fachwirte</div>
+  </div>
+
+  <!-- rechte Spalte: 2 Äste -->
+  <div class="spalte rechts">
+    <div class="ast ast2">
+      <h2>⚙️ Was kann sie</h2>
+      <ul>
+        <li>Echte Prüfungsaufgaben</li>
+        <li>Schritt-für-Schritt-Lösungswege (per Klick)</li>
+        <li>Formel + Fundstelle, „Was mache ich — warum?"</li>
+        <li>Ampel + Punkte (V1 ohne KI)</li>
+      </ul>
+    </div>
+    <div class="ast ast4">
+      <h2>📱 Welche Bildschirme</h2>
+      <ul>
+        <li>Drei Reiter: Nachlesen / Formeln / Bearbeiten</li>
+        <li>Dropdown zur Themenauswahl</li>
+        <li>Aufklappbare Lösungswege</li>
+        <li>Stoppuhr im Reiter „Bearbeiten"</li>
+        <li>Mobil + Desktop</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<p class="hinweis">
+  Grundlage: idee.md (Stand 1. Dezember). Der Ast „Offene Fragen" listet nur, was noch
+  ungeklärt ist — die Seitenzahl in der Formelsammlung ist der wichtigste offene Punkt.
+</p>
+
+</body>
+</html>
+Bearbeitungsfelder groeßer gestalten
+unter jeder Teilaufgabe (a,b..n)die dazugehörige Musterlösung anhängen
+wenn möglich einen Taschenrechner per Button anwählbar in der App instalieren
+Design übersichtlich und ohne viel visuelle Ablenkungen
+Design ansprechend und modern 
+Immer selbe Schriftgröße und Schriftart vervwenden
+Datenbank: Daten autotomatisch speichern
+Benutzer, Login und <E-Mail>
+KI zur überprüfung der eingegebenen Atworten
+Button für Antwort auswerten
+Detaillierte Korrektu mit vergabe von Punkten für korrekte Antworten
+Ampelsystem (richtig grün, fast richtig gelb,Falsch rot)

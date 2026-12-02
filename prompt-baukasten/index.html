@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt-Baukasten</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>Prompt-Baukasten</h1>
+
+    <div style="margin-bottom: 20px;">
+        <button onclick="fillExample('email')" style="margin-right: 10px; background-color: #2196F3;">E-Mail</button>
+        <button onclick="fillExample('job')" style="margin-right: 10px; background-color: #2196F3;">Stellenanzeige</button>
+        <button onclick="fillExample('summary')" style="background-color: #2196F3;">Zusammenfassung</button>
+    </div>
+
+    <div class="input-group">
+        <label for="rolle">Rolle:</label>
+        <input type="text" id="rolle" placeholder="z.B. Du bist ein erfahrener Programmierer">
+    </div>
+
+    <div class="input-group">
+        <label for="aufgabe">Aufgabe:</label>
+        <input type="text" id="aufgabe" placeholder="z.B. Schreibe einen Python-Code">
+    </div>
+
+    <div class="input-group">
+        <label for="kontext">Kontext:</label>
+        <textarea id="kontext" placeholder="z.B. Der Code soll Daten aus einer API abrufen"></textarea>
+    </div>
+
+    <div class="input-group">
+        <label for="format">Format:</label>
+        <input type="text" id="format" placeholder="z.B. Gib den Code als vollständiges Skript aus">
+    </div>
+
+    <button onclick="buildPrompt()">Prompt zusammenbauen</button>
+    <button onclick="clearAll()" style="background-color: #f44336; margin-left: 10px;">Alles leeren</button>
+    <button onclick="downloadAsFile()" style="background-color: #6c757d; margin-left: 10px;">Als Textdatei herunterladen</button>
+    <div id="warning" style="display: none; margin-top: 10px; padding: 10px; background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; color: #856404;">Bitte alle vier Felder ausfüllen.</div>
+
+    <div id="result-container">
+        <div id="result"></div>
+        <button onclick="copyPrompt()" id="copy-btn" style="display: none; margin-top: 10px;">Kopieren</button>
+        <span id="copy-confirmation" style="display: none; margin-left: 10px; color: green;">Kopiert ✓</span>
+    </div>
+
+    <script>
+        // Lade gespeicherte Eingaben beim Seitenstart
+        window.onload = function() {
+            const saved = localStorage.getItem('promptBaukasten');
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById('rolle').value = data.rolle || '';
+                document.getElementById('aufgabe').value = data.aufgabe || '';
+                document.getElementById('kontext').value = data.kontext || '';
+                document.getElementById('format').value = data.format || '';
+            }
+        };
+
+        // Speichere Eingaben im localStorage
+        function saveInputs() {
+            const data = {
+                rolle: document.getElementById('rolle').value,
+                aufgabe: document.getElementById('aufgabe').value,
+                kontext: document.getElementById('kontext').value,
+                format: document.getElementById('format').value
+            };
+            localStorage.setItem('promptBaukasten', JSON.stringify(data));
+        }
+
+        // Event-Listener für alle Eingabefelder
+        document.getElementById('rolle').addEventListener('input', saveInputs);
+        document.getElementById('aufgabe').addEventListener('input', saveInputs);
+        document.getElementById('kontext').addEventListener('input', saveInputs);
+        document.getElementById('format').addEventListener('input', saveInputs);
+
+        function buildPrompt() {
+            const rolle = document.getElementById('rolle').value;
+            const aufgabe = document.getElementById('aufgabe').value;
+            const kontext = document.getElementById('kontext').value;
+            const format = document.getElementById('format').value;
+
+            // Prüfe ob alle Felder ausgefüllt sind
+            if (!rolle.trim() || !aufgabe.trim() || !kontext.trim() || !format.trim()) {
+                document.getElementById('warning').style.display = 'block';
+                document.getElementById('result').textContent = '';
+                document.getElementById('copy-btn').style.display = 'none';
+                document.getElementById('copy-confirmation').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('warning').style.display = 'none';
+
+            const result = [];
+            if (rolle) result.push(`ROLLE\n${rolle}`);
+            if (aufgabe) result.push(`\nAUFGABE\n${aufgabe}`);
+            if (kontext) result.push(`\nKONTEXT\n${kontext}`);
+            if (format) result.push(`\nFORMAT\n${format}`);
+
+            const promptText = result.join('');
+            document.getElementById('result').textContent = promptText;
+
+            // Zeige Kopier-Button nur wenn Prompt existiert
+            const copyBtn = document.getElementById('copy-btn');
+            copyBtn.style.display = promptText.trim() ? 'inline-block' : 'none';
+            document.getElementById('copy-confirmation').style.display = 'none';
+
+            // Speichere Prompt für Kopierfunktion
+            copyBtn.dataset.prompt = promptText;
+        }
+
+        function copyPrompt() {
+            const copyBtn = document.getElementById('copy-btn');
+            const promptText = copyBtn.dataset.prompt;
+
+            navigator.clipboard.writeText(promptText).then(() => {
+                const confirmation = document.getElementById('copy-confirmation');
+                confirmation.style.display = 'inline';
+                setTimeout(() => {
+                    confirmation.style.display = 'none';
+                }, 2000);
+            });
+        }
+
+        function clearAll() {
+            document.getElementById('rolle').value = '';
+            document.getElementById('aufgabe').value = '';
+            document.getElementById('kontext').value = '';
+            document.getElementById('format').value = '';
+            document.getElementById('result').textContent = '';
+            document.getElementById('copy-btn').style.display = 'none';
+            document.getElementById('copy-confirmation').style.display = 'none';
+            document.getElementById('warning').style.display = 'none';
+        }
+
+        function fillExample(type) {
+            clearAll();
+
+            switch(type) {
+                case 'email':
+                    document.getElementById('rolle').value = 'Du bist ein professioneller E-Mail-Assistent';
+                    document.getElementById('aufgabe').value = 'Verfasse eine höfliche E-Mail an einen Kunden';
+                    document.getElementById('kontext').value = 'Der Kunde hat eine Frage zu seiner Bestellung #12345. Die Lieferung verzögert sich um 2 Tage.';
+                    document.getElementById('format').value = 'Formuliere die E-Mail in einem professionellen, freundlichen Ton mit Absätzen';
+                    break;
+                case 'job':
+                    document.getElementById('rolle').value = 'Du bist ein Personalverantwortlicher';
+                    document.getElementById('aufgabe').value = 'Erstelle eine Stellenausschreibung';
+                    document.getElementById('kontext').value = 'Wir suchen einen Senior Softwareentwickler mit Erfahrung in JavaScript und React für unser Team in Berlin.';
+                    document.getElementById('format').value = 'Strukturierte Ausschreibung mit Anforderungen, Aufgaben und Benefits';
+                    break;
+                case 'summary':
+                    document.getElementById('rolle').value = 'Du bist ein analytischer Lektor';
+                    document.getElementById('aufgabe').value = 'Fasse den folgenden Text zusammen';
+                    document.getElementById('kontext').value = 'Der Text handelt von den neuesten Entwicklungen in der KI-Technologie und deren Auswirkungen auf die Arbeitswelt.';
+                    document.getElementById('format').value = 'Kurze, prägnante Zusammenfassung in 3-5 Sätzen';
+                    break;
+            }
+            saveInputs();
+        }
+
+        function downloadAsFile() {
+            const rolle = document.getElementById('rolle').value;
+            const aufgabe = document.getElementById('aufgabe').value;
+            const kontext = document.getElementById('kontext').value;
+            const format = document.getElementById('format').value;
+
+            const result = [];
+            if (rolle) result.push(`ROLLE\n${rolle}`);
+            if (aufgabe) result.push(`\nAUFGABE\n${aufgabe}`);
+            if (kontext) result.push(`\nKONTEXT\n${kontext}`);
+            if (format) result.push(`\nFORMAT\n${format}`);
+
+            const promptText = result.join('');
+            if (!promptText.trim()) {
+                alert('Bitte zuerst einen Prompt zusammenbauen.');
+                return;
+            }
+
+            const blob = new Blob([promptText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'prompt.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

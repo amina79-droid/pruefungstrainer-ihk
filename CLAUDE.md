@@ -1,0 +1,16 @@
+# CLAUDE.md — Projekt Prüfungstrainer IHK
+
+## Worum es geht
+
+Die App ist ein Prüfungstrainer für die IHK-Weiterbildung (Technische Betriebswirte und Fachwirte): Sie zeigt echte Prüfungsaufgaben und führt per Klick Schritt für Schritt durch den Lösungsweg — mit Formel, Fundstelle in der Formelsammlung und kurzer Erklärung „Was mache ich — und warum?". Verständlichkeit der Erklärungen hat Vorrang vor jedem anderen Merkmal der App.
+
+## Wichtigste Datei
+
+**SPEC.md** liegt im Projektordner und beschreibt Version 1 (Problem, Nutzer, Funktionen, Bildschirme, Beispieldaten, Fertig-Kriterien). Lies sie vor jeder größeren Aufgabe vollständig.
+
+## Regeln für den Umgang
+
+- Antworte auf Deutsch und in einfacher Sprache — die Nutzerin ist Anfängerin.
+- Baue immer nur **einen Schritt** pro Runde und erkläre danach in 3 Sätzen, was du gemacht hast.
+- Nutze nur **erfundene Beispieldaten** (keine echten Prüfungsaufgaben oder Firmendaten).
+- Halte dich an **Version 1 aus SPEC.md**. Frag nach, bevor du etwas Größeres hinzufügst (z. B. KI-Bewertung, Login, weitere Themen — das ist laut SPEC alles „später").

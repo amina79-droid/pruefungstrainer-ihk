@@ -1,0 +1,24 @@
+# Private / sensible Dateien
+.env
+.env.*
+*.pem
+*.key
+
+# Persönliche Einstellungen und Ordner des Editors
+.claude/
+.claude.json
+.config/
+.vscode*/
+.cache/
+.local/
+.npm/
+.vscode-oss-shared/
+
+# Verlauf und Systemdateien
+.bash_history
+.bash_logout
+.bashrc
+.profile
+node_modules/
+*.log
+*.tmp

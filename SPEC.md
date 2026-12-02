@@ -1,0 +1,63 @@
+# SPEC.md — Prüfungstrainer IHK, Version 1
+
+## 1. Problem
+
+Wer sich auf die IHK-Prüfung vorbereitet, findet alte Prüfungsaufgaben und Lösungen — aber keine Lösungswege, die Schritt für Schritt erklären: Welche Formel nehme ich aus der Formelsammlung, und warum genau diesen Schritt?
+
+## 2. Für wen
+
+Teilnehmende an IHK-Weiterbildungen, zum Beispiel Technische Betriebswirte und Technische Fachwirte. Sie lernen neben Beruf und Familie — die App muss deshalb gut am Handy und am Computer funktionieren. Version 1 ist für einen Einzelnutzer zum privaten Lernen.
+
+## 3. Version 1: genau diese Funktionen
+
+Ein Thema (**Zuschlagskalkulation**, Selbstkosten und Verkaufspreis) mit **einer** Aufgabe im echten IHK-Prüfungsstil — ohne KI, kostenlos, ohne API-Zugang.
+
+- Der Nutzer kann per Dropdown das Thema „Zuschlagskalkulation" auswählen.
+- Der Nutzer kann in jedem Thema zwischen drei Reitern wechseln: **Nachlesen**, **Formeln**, **Bearbeiten**.
+- Der Nutzer kann im Reiter „Nachlesen" das Thema als verständliche Erklärung in ganzen Sätzen lesen, alle Abkürzungen ausgeschrieben.
+- Der Nutzer kann im Reiter „Formeln" alle Formeln in eigener, klarer Darstellung sehen — geschrieben so, dass man sie direkt neben der Formelsammlung benutzen kann, mit Fundstelle zum Nachblättern (Zuschlagskalkulation: Kapitel 2 Rechnungswesen).
+- Der Nutzer kann im Reiter „Bearbeiten" eine Prüfungsaufgabe mit Ausgangssituation, Teilaufgaben a/b/c und Anlagentabelle sehen.
+- Der Nutzer kann die Bearbeitungszeit mit einer Stoppuhr (Start/Stopp) messen; die vorgesehene Zeit ist angegeben.
+- Der Nutzer kann unter jeder Teilaufgabe sein Ergebnis in ein großes Eingabefeld tippen (Zahl oder eigener Text).
+- Der Nutzer kann über einen Button einen Taschenrechner einblenden und nutzen.
+- Der Nutzer kann seine Antworten über einen Button „Auswerten" prüfen lassen.
+- Der Nutzer kann die Bewertung sehen: Ampel (grün = richtig, gelb = teilweise richtig, rot = falsch) und Punkte dafür.
+- Der Nutzer kann unter jeder Teilaufgabe die Musterlösung sehen, inklusive Bewertung des Sinns — nicht des Wortlauts (Zahlenergebnisse mit kleiner Toleranz, Textantworten über Schlüsselwörter).
+- Der Nutzer kann unter jeder Teilaufgabe den Lösungsweg aufklappen: Was ist gesucht? Welche Formel (mit Fundstelle)? Warum dieser Schritt, in ganzen Sätzen? Alle Zwischenrechnungen einzeln.
+- Der Nutzer kann die App ohne Login starten.
+- Der Nutzer verliert nichts: Eingaben und Ergebnisse werden automatisch gespeichert.
+- Der Nutzer kann die App gut lesen: immer dieselbe Schriftart und -größe, übersichtliches, modernes Design ohne visuelle Ablenkungen.
+
+## 4. Später, nicht in Version 1
+
+- KI-Bewertung der Antworten (Claude-API, Abruf nur über einen kleinen Server-Teil — der API-Schlüssel kommt nie in die App im Browser).
+- Login, Benutzerkonten und E-Mail.
+- Weitere Themen nach Prüfungsteil 1: Rechnungswesen → Investition/Finanzierung → Material/Produktion/Absatz; weitere Aufgaben je Thema.
+- Multiple-Choice-Fragen zum Allgemeinwissen.
+
+## 5. Bewusst nicht — nichts festgelegt
+
+Version 1 trifft keine Aussage über: konkrete KI-Kosten und Datenschutz im Detail, technische Umsetzung (Datenbank, Hosting), Anzahl und Reihenfolge der Aufgaben nach Version 1, Design-Feinheiten (Farben, Layout). Das bleibt offen, bis es gebraucht wird.
+
+## 6. Bildschirme
+
+- **Themenwahl** (Start): Dropdown mit Themen (Version 1: nur eines). Von hier in die drei Reiter.
+- **Nachlesen**: Erklärung des Themas in ganzen Sätzen, Abkürzungen ausgeschrieben.
+- **Formeln**: Formeln in eigener Darstellung, mit Fundstelle (Kapitel, Seitenzahl) zum Nachblättern in der Formelsammlung.
+- **Bearbeiten**: Aufgabe mit Anlagen, Stoppuhr, große Antwortfelder, Taschenrechner-Button. Button „Auswerten", danach Ampel + Punkte pro Teilaufgabe, Musterlösung und aufklappbarer Lösungsweg darunter.
+
+## 7. Daten (nur erfundene Beispieldaten)
+
+- **Thema:** „Zuschlagskalkulation", Erklärtext, Formelliste mit Fundstelle (Kapitel 2 Rechnungswesen).
+- **Aufgabe:** Ausgangssituation „Maschinenfabrik Adler GmbH, Angebotskalkulation für 20 Getriebegehäuse", Teilaufgaben a) Selbstkosten = 118.250 €, b) Angebotspreis = 137.170 €, c) Interpretation in eigenen Worten, Bearbeitungszeit 25 Minuten, 30 Punkte.
+- **Anlage:** Tabelle mit Fertigungsmaterial 62.500 €, Fertigungslöhne 30.000 €, Materialgemeinkosten 15 %, Fertigungsgemeinkosten 60 %, Verwaltungsgemeinkosten 8 %, Vertriebsgemeinkosten 4 %, Gewinnzuschlag 10 %.
+- **Musterlösung:** Rechenweg mit allen Zwischenschritten, dazu Schlüsselwörter zur Textbewertung, z. B. „Gemeinkosten", „Zuschlagssatz", „Kostenstelle".
+- **Ergebnisse des Nutzers:** Antwort pro Teilaufgabe, Ampel und Punkte, gespeicherte Zeit.
+
+## 8. Fertig ist Version 1, wenn:
+
+1. Am Handy und am Computer öffnet die App mit der Themenwahl „Zuschlagskalkulation" und ohne Login.
+2. Im Reiter „Nachlesen" steht die Erklärung in ganzen Sätzen; im Reiter „Formeln" sieht man die Formeln der Zuschlagskalkulation mit Fundstelle.
+3. Im Reiter „Bearbeiten" startet die Stoppuhr, man tippt die Antworten in große Felder und rechnet mit dem eingebauten Taschenrechner nach.
+4. Nach Klick auf „Auswerten" erscheint pro Teilaufgabe Ampel und Punkte, darunter Musterlösung und aufklappbarer Lösungsweg mit Fundstelle und Begründung „Was mache ich — und warum?".
+5. Schließt man die App und öffnet sie wieder, sind Antworten und Ergebnisse noch da — und jeder Schritt des Lösungswegs beantwortet die Frage: Was mache ich, und warum?

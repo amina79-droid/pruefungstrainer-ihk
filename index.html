@@ -418,7 +418,8 @@ Selbstkosten         + kalkulatorischer Gewinn       = Angebotspreis (netto)</p>
 </main>
 
 <footer>
-  Version 1 · Zuschlagskalkulation (Rechnungswesen) · Bewertung in V1: Zahlen mit Toleranz, Text über Schlüsselwörter · KI-Bewertung kommt später.
+  Version 1 · Zuschlagskalkulation (Rechnungswesen) · Bewertung in V1: Zahlen mit Toleranz, Text über Schlüsselwörter · Antworten und Zeit werden
+  automatisch im Browser gespeichert (localStorage, nur auf diesem Gerät) · KI-Bewertung kommt später.
 </footer>
 
 <script>
@@ -441,6 +442,7 @@ function uhrAnzeige(){
   var anzeige = document.getElementById('uhrzeit');
   anzeige.textContent = m + ':' + s;
   anzeige.classList.toggle('spät', sekunden > 25*60);
+  speichern();   /* Zeit sichern, solange die Uhr läuft */
 }
 function uhrUmschalten(){
   var knopf = document.getElementById('uhr-knopf');
@@ -535,7 +537,58 @@ function bewerten(){
   else                   rueckmeldung = '🔴 Lösungswege aufklappen und noch einmal versuchen.';
   document.getElementById('gesamterg').textContent =
       'Gesamtergebnis: ' + gesamt + ' / 20 Punkte — ' + rueckmeldung;
+  speichern();
 }
+
+/* ---------- Automatisches Speichern (speichert im Browser, kein Server nötig) ---------- */
+
+var SPEICHER_KEY = 'pruefungstrainer-v1-stand';
+
+/* Alle Antworten, Ergebnisse und die Zeit sammeln und im Browser ablegen. */
+function speichern(){
+  var ids = ['a1','a2','b1','b2','c1','d1'];
+  var stand = { felder: {}, bewertungen: {}, uhr: sekunden,
+                gesamt: document.getElementById('gesamterg').textContent };
+  ids.forEach(function(id){
+    stand.felder[id] = document.getElementById(id).value;
+    var box = document.getElementById('b-' + id);
+    stand.bewertungen[id] = {
+      html:     box.innerHTML,
+      farbe:    box.style.borderColor,
+      sichtbar: box.classList.contains('sichtbar')
+    };
+  });
+  try { localStorage.setItem(SPEICHER_KEY, JSON.stringify(stand)); } catch (e) { /* ohne Speicher weiter arbeiten */ }
+}
+
+/* Beim Öffnen der App alles zurückholen, was beim letzten Mal stand. */
+function laden(){
+  var roh = null;
+  try { roh = localStorage.getItem(SPEICHER_KEY); } catch (e) { return; }
+  if (!roh) return;
+  var stand;
+  try { stand = JSON.parse(roh); } catch (e) { return; }
+  Object.keys(stand.felder || {}).forEach(function(id){
+    var feld = document.getElementById(id);
+    if (feld) feld.value = stand.felder[id];
+  });
+  Object.keys(stand.bewertungen || {}).forEach(function(id){
+    var box = document.getElementById('b-' + id);
+    var b = stand.bewertungen[id];
+    if (box && b){
+      box.innerHTML = b.html || '';
+      box.style.borderColor = b.farbe || '';
+      if (b.sichtbar) box.classList.add('sichtbar');
+    }
+  });
+  if (typeof stand.uhr === 'number' && stand.uhr > 0) sekunden = Math.floor(stand.uhr);
+  if (stand.gesamt) document.getElementById('gesamterg').textContent = stand.gesamt;
+}
+
+/* Jede Eingabe in den Antwortfeldern sichern. */
+document.querySelectorAll('.antwort-zeile input, .antwort-zeile textarea').forEach(function(feld){
+  feld.addEventListener('input', speichern);
+});
 
 function musterUmschalten(){
   document.getElementById('musterbox').classList.toggle('sichtbar');
@@ -681,6 +734,7 @@ function trDruecke(r, t){
   r.querySelector('.rechner-anzeige').value = disp;
 }
 
+laden();        /* Gespeicherten Stand zurückholen — danach zeigt uhrAnzeige() die alte Zeit */
 uhrAnzeige();
 </script>
 </body>

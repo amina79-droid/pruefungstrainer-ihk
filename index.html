@@ -27,11 +27,12 @@
   section[role="tabpanel"]{display:none;}
   section[role="tabpanel"].aktiv{display:block;}
   h2{font-size:1.25rem;margin-top:0;}
+  h3:first-child{margin-top:0;}
   .karte{background:var(--karte);border:1px solid var(--rand);border-radius:10px;
-         padding:1rem 1.1rem;margin:1rem 0;}
+         padding:1.1rem 1.2rem;margin:1.25rem 0;}
   .hinweis{font-size:.85rem;color:#5a6a7a;}
   table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.95rem;}
-  th,td{border:1px solid var(--rand);padding:.45rem .6rem;text-align:left;}
+  th,td{border:1px solid var(--rand);padding:.65rem .75rem;text-align:left;}
   th{background:#eef2f7;}
   td.zahl,th.zahl{text-align:right;white-space:nowrap;}
   .formel{background:#eef2f7;border-left:4px solid var(--blau);padding:.6rem .8rem;
@@ -41,7 +42,7 @@
   .antwort-zeile label{display:block;margin-bottom:.25rem;font-weight:600;}
   input[type="text"],textarea{width:100%;max-width:420px;padding:.55rem .7rem;font-size:1rem;
      border:1px solid var(--rand);border-radius:8px;font-family:inherit;background:#fff;}
-  textarea{max-width:none;min-height:110px;}
+  textarea{max-width:420px;min-height:110px;}
   .bewertung{display:none;margin-top:.4rem;padding:.5rem .8rem;border-radius:8px;
              border:1px solid var(--rand);background:#f8fafc;}
   .bewertung.sichtbar{display:block;}
@@ -56,15 +57,24 @@
   .btn{display:inline-block;padding:.7rem 1.2rem;font-size:1rem;border:none;
        border-radius:8px;cursor:pointer;background:var(--blau);color:#fff;}
   .btn.zweit{background:#e8edf3;color:var(--text);border:1px solid var(--rand);}
+  .karte .btn{margin:.4rem .4rem .4rem 0;}
+  .btn.aufklapp{background:none;border:none;color:var(--blau);font-weight:600;
+       text-decoration:underline;}
+  pre.schema{white-space:pre;overflow-x:auto;font-family:inherit;font-size:inherit;
+       line-height:1.55;margin:.6rem 0;background:#eef2f7;border-left:4px solid var(--blau);
+       border-radius:0 8px 8px 0;padding:.8rem;}
   .rechner{background:#eef2f7;border:1px solid var(--rand);border-radius:8px;
            padding:.8rem;margin-top:.5rem;max-width:330px;}
   .rechner[hidden]{display:none;}
   .rechner-anzeige{width:100%;padding:.5rem .6rem;font-size:1.25rem;text-align:right;
            border:1px solid var(--rand);border-radius:8px;background:#fff;font-variant-numeric:tabular-nums;}
   .rechner-tasten{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-top:.6rem;}
-  .rechner-tasten button{padding:.75rem 0;font-size:1.05rem;border:1px solid var(--rand);
-           border-radius:8px;background:#fff;cursor:pointer;font-family:inherit;}
+  .rechner-tasten button{padding:.5rem 0;min-height:48px;font-size:1.05rem;
+           border:1px solid var(--rand);border-radius:8px;background:#fff;cursor:pointer;
+           font-family:inherit;}
+  .rechner-tasten button:nth-child(-n+4){margin-bottom:.5rem;}
   .rechner-tasten button:hover{background:#e4ebf4;}
+  .rechner-tasten button:active{background:#c9d6e8;}
   .rechner-tasten button.op{background:#dfe7f1;}
   .rechner-tasten button.gleich{background:var(--blau);color:#fff;border-color:var(--blau);}
   .rechner-tasten button.gleich:hover{background:#17497f;}
@@ -124,7 +134,7 @@
   </div>
 
   <div class="karte">
-    <h3 style="margin-top:0;">Die wichtigsten Begriffe (Abkürzungen ausgeschrieben)</h3>
+    <h3>Die wichtigsten Begriffe (Abkürzungen ausgeschrieben)</h3>
     <dl>
       <dt><strong>Materialeinzelkosten (MEK)</strong></dt>
       <dd>Kosten für Material, das einzeln zurechenbar ist — man weiß genau, was an
@@ -165,12 +175,12 @@
   </div>
 
   <div class="karte">
-    <h3 style="margin-top:0;">So läuft die Rechnung ab (Grobbild)</h3>
-    <p class="aufgabentext">Materialeinzelkosten + Materialgemeinkosten      = Fertigungsmaterialkosten
-Fertigungslöhne      + Fertigungsgemeinkosten        = Fertigungskosten
-Fertigungsmaterialkosten + Fertigungskosten + Sonder-EKF = Herstellkosten
-Herstellkosten       + Verwaltungs-GGK + Vertriebs-GGK = Selbstkosten
-Selbstkosten         + kalkulatorischer Gewinn       = Angebotspreis (netto)</p>
+    <h3>So läuft die Rechnung ab (Grobbild)</h3>
+    <pre class="schema">Materialeinzelkosten  +  Materialgemeinkosten   =  Fertigungsmaterialkosten
+Fertigungslöhne       +  Fertigungsgemeinkosten  =  Fertigungskosten
+Fertigungsmaterialkosten + Fertigungskosten + Sonder-EKF  =  Herstellkosten
+Herstellkosten        +  Verwaltungs-GGK + Vertriebs-GGK  =  Selbstkosten
+Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     <p><strong>Der 4-Schri­tte-Trick:</strong> 1. Material-Block rechnen → 2. Fertigungs-Block
     rechnen → 3. alles zusammenrechnen (Herstell- und Selbstkosten) → 4. mit den Zuschlägen
     (Verwaltung, Vertrieb, Gewinn) weiter bis zum Preis.</p>
@@ -205,7 +215,7 @@ Selbstkosten         + kalkulatorischer Gewinn       = Angebotspreis (netto)</p>
 <section role="tabpanel" id="tab-bearbeiten">
 
   <div class="karte">
-    <h3 style="margin-top:0;">Aufgabe 1 — Kalkulation für das Modell „NB 200"</h3>
+    <h3>Aufgabe 1 — Kalkulation für das Modell „NB 200"</h3>
     <p><strong>Bearbeitungszeit: 25 Minuten</strong> &nbsp;·&nbsp; <strong>20 Punkte</strong></p>
     <div class="stoppuhr">
       <span class="zeit" id="uhrzeit">00:00</span>
@@ -216,7 +226,7 @@ Selbstkosten         + kalkulatorischer Gewinn       = Angebotspreis (netto)</p>
   </div>
 
   <div class="karte">
-    <h3 style="margin-top:0;">Ausgangssituation</h3>
+    <h3>Ausgangssituation</h3>
     <p>Die <strong>Nordblech Maschinenbau GmbH</strong> produziert Bohrmaschinen in Serien.
     Für das nächste Geschäftsjahr fragt die Geschäftsführung nach dem
     <strong>Angebotspreis für das Modell „NB 200"</strong>. Geplant ist eine Produktion
@@ -239,7 +249,7 @@ Selbstkosten         + kalkulatorischer Gewinn       = Angebotspreis (netto)</p>
   </div>
 
   <div class="karte">
-    <h3 style="margin-top:0;">Aufgabentext — Teilaufgaben a) bis d)</h3>
+    <h3>Aufgabentext — Teilaufgaben a) bis d)</h3>
 
     <p><strong>a)</strong> <span class="zaehler">(4 Punkte)</span> Berechnen Sie den
     Materialgemeinkosten- und den Fertigungsgemeinkostenzuschlagssatz.</p>
@@ -253,7 +263,8 @@ Selbstkosten         + kalkulatorischer Gewinn       = Angebotspreis (netto)</p>
       <input type="text" id="a2" inputmode="decimal">
       <div class="bewertung" id="b-a2"></div>
     </div>
-    <button class="btn zweit" type="button" onclick="rechnerUmschalten(this)">🧮 Taschenrechner anzeigen</button>
+    <button class="btn zweit" type="button" onclick="pruefeA()">✅ Teil a) prüfen</button>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
     <details><summary>💡 Lösungsweg Teil a) anzeigen</summary>
@@ -293,7 +304,8 @@ Selbstkosten         + kalkulatorischer Gewinn       = Angebotspreis (netto)</p>
       <input type="text" id="b2" inputmode="decimal">
       <div class="bewertung" id="b-b2"></div>
     </div>
-    <button class="btn zweit" type="button" onclick="rechnerUmschalten(this)">🧮 Taschenrechner anzeigen</button>
+    <button class="btn zweit" type="button" onclick="pruefeB()">✅ Teil b) prüfen</button>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
     <details><summary>💡 Lösungsweg Teil b) anzeigen</summary>
@@ -330,7 +342,8 @@ Selbstkosten         + kalkulatorischer Gewinn       = Angebotspreis (netto)</p>
       <input type="text" id="c1" inputmode="decimal">
       <div class="bewertung" id="b-c1"></div>
     </div>
-    <button class="btn zweit" type="button" onclick="rechnerUmschalten(this)">🧮 Taschenrechner anzeigen</button>
+    <button class="btn zweit" type="button" onclick="pruefeC()">✅ Teil c) prüfen</button>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
     <details><summary>💡 Lösungsweg Teil c) anzeigen</summary>
@@ -358,7 +371,8 @@ Selbstkosten         + kalkulatorischer Gewinn       = Angebotspreis (netto)</p>
       <textarea id="d1"></textarea>
       <div class="bewertung" id="b-d1"></div>
     </div>
-    <button class="btn zweit" type="button" onclick="rechnerUmschalten(this)">🧮 Taschenrechner anzeigen</button>
+    <button class="btn zweit" type="button" onclick="pruefeD()">✅ Teil d) prüfen</button>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
     <details><summary>💡 Lösungsweg Teil d) anzeigen</summary>
@@ -384,10 +398,10 @@ Selbstkosten         + kalkulatorischer Gewinn       = Angebotspreis (netto)</p>
   <div class="karte">
     <button class="btn" onclick="bewerten()">✅ Antworten bewerten</button>
     <div class="punkte" id="gesamterg"></div>
-    <button class="btn zweit" style="margin-top:.6rem;" onclick="musterUmschalten()">📚 Musterlösung anzeigen</button>
+    <button class="btn aufklapp" onclick="musterUmschalten(this)">▸ Musterlösung anzeigen</button>
 
     <div class="muster karte" id="musterbox">
-      <h3 style="margin-top:0;">Musterlösung (Kalkulationsschema)</h3>
+      <h3>Musterlösung (Kalkulationsschema)</h3>
       <table>
         <tr><th>Block</th><th>Rechnung</th><th class="zahl">Ergebnis in €</th></tr>
         <tr><td>Materialeinzelkosten</td><td>—</td><td class="zahl">250.000,00</td></tr>
@@ -488,26 +502,36 @@ function ampel(feldId, ergebnis, vollePunkte, richtigText){
   return punkte;
 }
 
-/* ---------- Hauptbewertung ---------- */
-function bewerten(){
-  var gesamt = 0;
-  /* a) Prozentwerte, Toleranz ±0,5 Prozentpunkte */
-  gesamt += ampel('b-a1', pruefen(50,  zuZahl(document.getElementById('a1').value), 0.5), 2,
+/* ---------- Bewertung, aufgeteilt nach Teilaufgaben ----------
+   Jeder Teil prüft NUR seine eigenen Felder — so verraten die
+   „Teil … prüfen“-Knöpfe keine Lösungen der anderen Teile. */
+
+function checkA(){
+  var p = 0;
+  /* Prozentwerte, Toleranz ±0,5 Prozentpunkte */
+  p += ampel('b-a1', pruefen(50,  zuZahl(document.getElementById('a1').value), 0.5), 2,
       'Richtig: 125.000 / 250.000 × 100 = 50 % (Basis: Materialeinzelkosten!)');
-  gesamt += ampel('b-a2', pruefen(120, zuZahl(document.getElementById('a2').value), 0.5), 2,
+  p += ampel('b-a2', pruefen(120, zuZahl(document.getElementById('a2').value), 0.5), 2,
       'Richtig: 216.000 / 180.000 × 100 = 120 % (Basis: Fertigungslöhne!)');
+  return p;
+}
 
-  /* b) */
-  gesamt += ampel('b-b1', pruefen(960000, zuZahl(document.getElementById('b1').value), 960000*0.005), 4,
+function checkB(){
+  var p = 0;
+  p += ampel('b-b1', pruefen(960000, zuZahl(document.getElementById('b1').value), 960000*0.005), 4,
       'Richtig: Herstellkosten 800.000 + 64.000 Verwaltung + 96.000 Vertrieb = 960.000 €');
-  gesamt += ampel('b-b2', pruefen(160,    zuZahl(document.getElementById('b2').value), 0.8), 4,
+  p += ampel('b-b2', pruefen(160,    zuZahl(document.getElementById('b2').value), 0.8), 4,
       'Richtig: 960.000 / 6.000 = 160,00 € je Stück');
+  return p;
+}
 
-  /* c) */
-  gesamt += ampel('b-c1', pruefen(168, zuZahl(document.getElementById('c1').value), 0.8), 4,
+function checkC(){
+  return ampel('b-c1', pruefen(168, zuZahl(document.getElementById('c1').value), 0.8), 4,
       'Richtig: 160,00 × 1,05 = 168,00 € je Stück');
+}
 
-  /* d) Text über Schlüsselwörter */
+function checkD(){
+  /* Text über Schlüsselwörter */
   var antwortText = (document.getElementById('d1').value || '').toLowerCase();
   var schluessel = [
     'kosten','senk','einkauf','material','auslastung','effizienz','produktivität',
@@ -529,8 +553,18 @@ function bewerten(){
     dErgebnis = 'nein';
     dHinweis = 'Nichts erkannt — schreibe in 2–3 Sätzen das Problem (Preis zu hoch) UND zwei mögliche Reaktionen.';
   }
-  gesamt += ampel('b-d1', dErgebnis, 4, dHinweis);
+  return ampel('b-d1', dErgebnis, 4, dHinweis);
+}
 
+/* Einzelne Teilaufgaben prüfen (Knöpfe an den Teilaufgaben). */
+function pruefeA(){ checkA(); speichern(); }
+function pruefeB(){ checkB(); speichern(); }
+function pruefeC(){ checkC(); speichern(); }
+function pruefeD(){ checkD(); speichern(); }
+
+/* ---------- Hauptbewertung (Knopf unten) ---------- */
+function bewerten(){
+  var gesamt = checkA() + checkB() + checkC() + checkD();
   var rueckmeldung;
   if (gesamt >= 18)      rueckmeldung = '🟢 Prüfungsreif!';
   else if (gesamt >= 10) rueckmeldung = '🟡 Solide Grundlage — schau in die Lösungswege, wo Punkte fehlen.';
@@ -590,8 +624,9 @@ document.querySelectorAll('.antwort-zeile input, .antwort-zeile textarea').forEa
   feld.addEventListener('input', speichern);
 });
 
-function musterUmschalten(){
-  document.getElementById('musterbox').classList.toggle('sichtbar');
+function musterUmschalten(knopf){
+  var zeigt = document.getElementById('musterbox').classList.toggle('sichtbar');
+  knopf.textContent = zeigt ? '▾ Musterlösung ausblenden' : '▸ Musterlösung anzeigen';
 }
 
 /* ---------- Taschenrechner — einer hinter jeder Teilaufgabe ---------- */
@@ -629,7 +664,7 @@ function rechnerUmschalten(knopf){
   var rechner = knopf.nextElementSibling;
   var offen = rechner.hidden;
   rechner.hidden = !offen;
-  knopf.textContent = offen ? '🧮 Taschenrechner ausblenden' : '🧮 Taschenrechner anzeigen';
+  knopf.textContent = offen ? '▾ Taschenrechner ausblenden' : '▸ Taschenrechner anzeigen';
 }
 
 /* Ein Klick auf irgendeine Rechner-Taste landet hier. */

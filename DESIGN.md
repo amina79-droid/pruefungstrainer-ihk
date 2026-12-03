@@ -147,6 +147,30 @@ bekommt eine unsichtbare Beschriftung nur für Screenreader
 eine eigene Wahl setzt `data-theme` am `html`-Element und wird im Browser
 gemerkt.
 
+### Startbereich (erster Bildschirm)
+
+Der erste Bildschirm leitet mit drei Ebenen — oben klar, darunter alles zurückhaltend:
+
+```
+┌─────────────────────────────────┐
+│  🔎 Prüfungstrainer IHK         │  ← h1 im Banner
+│  Ein Satz, was die App tut      │  ← .kopf-beschreibung
+├─────────────────────────────────┤
+│  [ ✍️ Zur Aufgabe üben ]        │  ← genau EIN Haupt-Knopf
+│  ─ alles andere darunter ─      │  ← Reiter, Karten, Rückmeldungen
+└─────────────────────────────────┘
+```
+
+- **Name der App:** `h1` im Kopfbanner.
+- **Ein Satz, was sie tut:** `.kopf-beschreibung` im Banner — weiß auf der
+  Bannerfarbe (`--farbe-auf-haupt`, Deckkraft 85 %), Schriftgröße `--text-normal`.
+- **Genau ein Haupt-Knopf** direkt darunter (`.startbereich`) für die wichtigste
+  Aktion aus SPEC.md: „Zur Aufgabe üben" (öffnet den Reiter Bearbeiten).
+  Er gilt nur, bis man im Reiter Bearbeiten ist — dort ist der Haupt-Knopf
+  „Antworten bewerten" (siehe Regel: ein Haupt-Knopf pro Sicht).
+- **Alles andere tritt zurück:** Themenwahl als schmales Dropdown im Banner,
+  Reiter als Neben-Flächen, Erklärungen als Karten unterhalb.
+
 ### Karte
 
 Karten sind die Behälter für alles: Erklärungen, Aufgaben, Formeln, Musterlösungen.

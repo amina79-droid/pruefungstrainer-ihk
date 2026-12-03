@@ -10,12 +10,14 @@
 
 <header>
   <div class="kopf-oben">
-    <h1>🔎 Prüfungstrainer IHK — Technische/r Betriebswirt/-in</h1>
+    <h1>🔎 Prüfungstrainer IHK</h1>
     <button type="button" id="thema-knopf" class="btn zweit thema-knopf">
       <span id="thema-symbol" aria-hidden="true">🌙</span>
       <span id="thema-ankuendigung" class="nur-sprache">Dunkle Farben einschalten</span>
     </button>
   </div>
+  <p class="kopf-beschreibung">Übe Prüfungsaufgaben für die IHK-Weiterbildung —
+  und geh dabei jeden Lösungsweg Schritt für Schritt durch.</p>
   <div class="kopf-auswahl">
     <label for="thema">Thema wählen (Prüfungsteil 1: Wirtschaftliches Handeln und betrieblicher Leistungsprozess)</label>
     <select id="thema">
@@ -37,6 +39,11 @@
 <!-- ==================== REITER 1: NACHLESEN ==================== -->
 <section role="tabpanel" id="tab-nachlesen" class="aktiv">
   <h2>Zuschlagskalkulation</h2>
+
+  <div class="startbereich">
+    <p class="startbereich-frage">Bereit zum Üben?</p>
+    <button type="button" id="start-knopf" class="btn">✍️ Zur Aufgabe üben</button>
+  </div>
 
   <div class="karte">
     <p><strong>Worum geht es?</strong><br>
@@ -423,6 +430,13 @@ function themaKnopfAuffrischen(){
 })();
 
 /* ---------- Reiter umschalten ---------- */
+
+/* Haupt-Knopf des Startbereichs: öffnet die Übungsaufgabe, indem er den
+   Reiter „Bearbeiten" wie einen normalen Reiter-Klick aktiviert. */
+document.getElementById('start-knopf').addEventListener('click', function(){
+  document.querySelector('nav.reiter button[data-tab="bearbeiten"]').click();
+});
+
 document.querySelectorAll('nav.reiter button').forEach(function(knopf){
   knopf.addEventListener('click', function(){
     document.querySelectorAll('nav.reiter button').forEach(function(k){ k.setAttribute('aria-selected','false'); });

@@ -78,6 +78,13 @@ header{background:var(--farbe-kopf);color:var(--farbe-auf-haupt);padding:var(--a
 header h1{margin:0 0 calc(.5 * var(--abstand)) 0;font-size:var(--text-titel);font-weight:600;}
 .kopf-auswahl label{font-size:var(--text-normal);opacity:.85;display:block;
   margin-bottom:calc(.25 * var(--abstand));}
+
+/* ---------- Startbereich (erster Bildschirm) ---------- */
+.kopf-beschreibung{margin:calc(.25 * var(--abstand)) 0 var(--abstand);
+  color:var(--farbe-auf-haupt);opacity:.85;}
+.startbereich{margin:var(--abstand) 0 calc(1.5 * var(--abstand));}
+.startbereich-frage{margin:0 0 var(--abstand);color:var(--farbe-text-leise);}
+.startbereich .btn{width:100%;}
 select{width:100%;max-width:420px;padding:calc(.5 * var(--abstand)) calc(.75 * var(--abstand));
   font-size:var(--text-normal);border:none;border-radius:var(--ecke);
   background:var(--farbe-flaeche);color:var(--farbe-text);}

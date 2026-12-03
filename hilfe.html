@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prüfungstrainer IHK — Hilfe und häufige Fragen</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="kopf-oben">
+    <h1>❓ Hilfe</h1>
+    <button type="button" id="thema-knopf" class="btn zweit thema-knopf">
+      <span id="thema-symbol" aria-hidden="true">🌙</span>
+      <span id="thema-ankuendigung" class="nur-sprache">Dunkle Farben einschalten</span>
+    </button>
+  </div>
+  <p class="kopf-beschreibung">Die 4 häufigsten Fragen zum Prüfungstrainer — kurz und einfach beantwortet.</p>
+</header>
+
+<main>
+  <a class="btn zweit" href="index.html">← Zurück zur Startseite</a>
+
+  <div class="karte">
+    <h3>Was macht dieser Prüfungstrainer?</h3>
+    <p>Er zeigt dir Übungsaufgaben für die IHK-Weiterbildung und führt dich Schritt
+    für Schritt durch den Lösungsweg: erst die Formel, dann die Fundstelle in der
+    Formelsammlung, dazu eine kurze Erklärung „Was mache ich — und warum?".
+    Du kannst selbst rechnen, deine Antworten prüfen lassen und die Aufgabenzeit
+    mit der Stoppuhr im Blick behalten.</p>
+  </div>
+
+  <div class="karte">
+    <h3>Woher kommen die Aufgaben und Zahlen?</h3>
+    <p>Alle Aufgaben in der App sind <strong>erfundene Beispieldaten</strong> — sie sind
+    so aufgebaut wie echte Prüfungsaufgaben, aber es sind keine echten Prüfungsthemen
+    und keine Firmendaten. Die Formeln dagegen stammen aus der Formelsammlung; bei jeder Formel steht die Fundstelle zum Nachblättern.</p>
+  </div>
+
+  <div class="karte">
+    <h3>Werden meine Antworten gespeichert?</h3>
+    <p><strong>Ja — aber nur in deinem Browser, auf diesem Gerät.</strong> Deine Antworten,
+    deine Punkte und die Stoppuhr-Zeit werden automatisch gemerkt, damit du weitermachen
+    kannst, wo du aufgehört hast. Es werden keine Daten an einen Server geschickt.
+    Wenn du den Browser-Speicher löschst, sind deine Antworten weg.</p>
+  </div>
+
+  <div class="karte">
+    <h3>Kann die App auch meine Textantwort bewerten?</h3>
+    <p>Bei Textaufgaben (z. B. „Beurteilen Sie …") liest die App in Version 1 deine
+    Antwort und prüft, ob wichtige Stichworte darin vorkommen — zum Beispiel „Kosten
+    senken" oder „Gewinnaufschlag". Das ist ein einfacher Check, keine echte Prüfung durch
+    Künstliche Intelligenz. Eine Bewertung durch KI ist für eine
+    spätere Version geplant.</p>
+  </div>
+</main>
+
+<footer>
+  Prüfungstrainer IHK · Version 1 · Alle Beispieldaten sind erfunden ·
+  
+</footer>
+
+<script>
+/* --------- Hell/Dunkel-Umschalter (genau wie auf der Startseite) --------- */
+var THEMEN_SPEICHER = 'pruefungstrainer-theme';
+
+function aktivesThema(){
+  var gewaehlt = document.documentElement.getAttribute('data-theme');
+  if (gewaehlt) return gewaehlt;
+  return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      ? 'dunkel' : 'hell';
+}
+
+function themaKnopfAuffrischen(){
+  var symbol = document.getElementById('thema-symbol');
+  var text   = document.getElementById('thema-ankuendigung');
+  if (!symbol || !text) return;
+  if (aktivesThema() === 'dunkel'){
+    symbol.textContent = '☀️';
+    text.textContent = 'Helle Farben einschalten';
+  } else {
+    symbol.textContent = '🌙';
+    text.textContent = 'Dunkle Farben einschalten';
+  }
+}
+
+(function(){
+  var knopf = document.getElementById('thema-knopf');
+  var gewaehlt = null;
+  try { gewaehlt = localStorage.getItem(THEMEN_SPEICHER); } catch (e) { /* ohne Speicher weiter */ }
+  if (gewaehlt === 'hell' || gewaehlt === 'dunkel'){
+    document.documentElement.setAttribute('data-theme', gewaehlt);
+  }
+  themaKnopfAuffrischen();
+
+  knopf.addEventListener('click', function(){
+    var naechstes = (aktivesThema() === 'hell') ? 'dunkel' : 'hell';
+    document.documentElement.setAttribute('data-theme', naechstes);
+    try { localStorage.setItem(THEMEN_SPEICHER, naechstes); } catch (e) { /* ohne Speicher weiter */ }
+    themaKnopfAuffrischen();
+  });
+
+  if (window.matchMedia){
+    var frage = window.matchMedia('(prefers-color-scheme: dark)');
+    var mitwandern = function(){ if (!document.documentElement.getAttribute('data-theme')) themaKnopfAuffrischen(); };
+    if (frage.addEventListener) frage.addEventListener('change', mitwandern);
+    else if (frage.addListener) frage.addListener(mitwandern);
+  }
+})();
+</script>
+</body>
+</html>

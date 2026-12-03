@@ -88,6 +88,7 @@ Voller Token-Block (hell + dunkel) zum Übernehmen:
 | `--text-titel` | `28px` | Überschriften der Seiten (h1/h2). |
 | `--abstand` | `16px` | Der Grundschrift-Abstand: Innenabstand von Karten, Abstand zwischen Bausteinen. Vielfache davon gruppieren (2×) oder trennen (½). |
 | `--ecke` | `12px` | Der einheitliche Rundungs-Radius für Karten, Knöpfe und Eingabefelder. |
+| `--breite-maximum` | `720px` | Die größte erlaubte Inhaltsbreite: Auf großen Bildschirmen bleibt der Inhalt schlank und steht in der Mitte; auf kleinen Bildschirmen füllt er die volle Breite. |
 
 ---
 

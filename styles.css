@@ -23,6 +23,7 @@
   --text-titel:28px;
   --abstand:16px;
   --ecke:12px;
+  --breite-maximum:720px;
 }
 
 /* ---------- Tokens (dunkel — automatisch bei dunklem Geräte-Modus) ---------- */
@@ -75,7 +76,7 @@ nav.reiter button[aria-selected="true"]{background:var(--farbe-flaeche);
   font-weight:700;border-bottom-color:var(--farbe-haupt-text);}
 
 /* ---------- Seiten-Aufbau ---------- */
-main{max-width:880px;margin:0 auto;padding:var(--abstand);}
+main{max-width:var(--breite-maximum);margin:0 auto;padding:var(--abstand);}
 section[role="tabpanel"]{display:none;}
 section[role="tabpanel"].aktiv{display:block;}
 h2{font-size:var(--text-titel);margin-top:0;}
@@ -89,6 +90,12 @@ h3:first-child{margin-top:0;}
 
 /* ---------- Text und Tabellen ---------- */
 .hinweis{font-size:var(--text-normal);color:var(--farbe-text-leise);}
+footer{max-width:var(--breite-maximum);margin:0 auto;padding:var(--abstand);
+  font-size:var(--text-normal);color:var(--farbe-text-leise);}
+
+/* Auf schmalen Bildschirmen (z. B. 360px Handy) rollt eine breite Tabelle
+   in ihrer eigenen Box — die Seite selbst bleibt seitlich in sich geschlossen. */
+.tabellenbox{overflow-x:auto;}
 table{border-collapse:collapse;width:100%;margin:calc(.5 * var(--abstand)) 0;}
 th,td{border:1px solid var(--farbe-rand);text-align:left;
   padding:calc(.5 * var(--abstand)) calc(.75 * var(--abstand));}
@@ -179,5 +186,5 @@ details[open] summary{border-radius:var(--ecke) var(--ecke) 0 0;}
 .muster.sichtbar{display:block;}
 blockquote{margin:calc(.5 * var(--abstand)) 0;padding-left:var(--abstand);
   border-left:4px solid var(--farbe-rand);color:var(--farbe-text-leise);}
-footer{max-width:880px;margin:0 auto;padding:var(--abstand);
+footer{max-width:var(--breite-maximum);margin:0 auto;padding:var(--abstand);
   font-size:var(--text-normal);color:var(--farbe-text-leise);}

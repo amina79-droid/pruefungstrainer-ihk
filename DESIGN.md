@@ -32,6 +32,7 @@ Token-Blocks. In der App selbst muss dafür nichts umgeschaltet werden.
 | `--farbe-rand` | `#dde1e6` | `#343b46` | Dünne Linien und Ränder von Karten, Feldern und Tabellen. |
 | `--farbe-erfolg` | `#1e7b4a` | `#4ade80` | Die Farbe für „richtig / geschafft“ — nur für Rand und Text, nie als Füllfläche. |
 | `--farbe-fehler` | `#b42318` | `#f87171` | Die Farbe für „falsch / fehlt etwas“ — nur für Rand und Text, nie als Füllfläche. |
+| `--farbe-warnung` | `#b7791f` | `#fbbf24` | Die Farbe für „teils richtig / fast geschafft“ — nur für Rand und Text, nie als Füllfläche. |
 
 Voller Token-Block (hell + dunkel) zum Übernehmen:
 
@@ -46,6 +47,7 @@ Voller Token-Block (hell + dunkel) zum Übernehmen:
   --farbe-text-leise: #59626e;
   --farbe-rand: #dde1e6;
   --farbe-erfolg: #1e7b4a;
+  --farbe-warnung: #b7791f;
   --farbe-fehler: #b42318;
   --schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --text-normal: 16px;
@@ -63,6 +65,7 @@ Voller Token-Block (hell + dunkel) zum Übernehmen:
     --farbe-rand: #343b46;
     --farbe-haupt-text: #619789;
     --farbe-erfolg: #4ade80;
+    --farbe-warnung: #fbbf24;
     --farbe-fehler: #f87171;
   }
 }
@@ -189,6 +192,8 @@ und farbschwache Personen erkennen den Zustand zusätzlich am Text.
 - Eckradius: `--ecke`, Innenabstand: `--abstand`
 - Zusätzlich zum Farbkode immer ein Text („richtig“/„falsch“) — Farbe allein
   trägt nie eine Bedeutung.
+
+Derselbe Bauplan gilt für die Stufe „teils richtig“ mit `--farbe-warnung`.
 
 ---
 

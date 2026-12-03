@@ -16,6 +16,7 @@
     --farbe-text-leise:#59626e;
     --farbe-rand:#dde1e6;
     --farbe-erfolg:#1e7b4a;
+    --farbe-warnung:#b7791f;
     --farbe-fehler:#b42318;
     --schrift:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     --text-normal:16px;
@@ -23,9 +24,6 @@
     --text-titel:28px;
     --abstand:16px;
     --ecke:12px;
-    /* AUSNAHME: Zwischenfarbe für „teils richtig“ — DESIGN.md hat dafür
-       noch kein Token und soll eines ergänzt bekommen. */
-    --gelb:#b7791f;
   }
   /* Dunkles Farbschema — automatisch, wenn das Gerät es eingestellt hat. */
   @media (prefers-color-scheme: dark){
@@ -37,6 +35,7 @@
       --farbe-rand:#343b46;
       --farbe-haupt-text:#619789;
       --farbe-erfolg:#4ade80;
+      --farbe-warnung:#fbbf24;
       --farbe-fehler:#f87171;
     }
   }
@@ -548,7 +547,7 @@ function ampel(feldId, ergebnis, vollePunkte, richtigText){
   box.classList.add('sichtbar');
   var farbe, punkte, urteil;
   if (ergebnis === 'ok')       { farbe = 'var(--farbe-erfolg)'; punkte = vollePunkte;            urteil = 'richtig'; }
-  else if (ergebnis === 'nah') { farbe = 'var(--gelb)';         punkte = Math.round(vollePunkte/2); urteil = 'teils richtig'; }
+  else if (ergebnis === 'nah') { farbe = 'var(--farbe-warnung)'; punkte = Math.round(vollePunkte/2); urteil = 'teils richtig'; }
   else                         { farbe = 'var(--farbe-fehler)'; punkte = 0;                    urteil = 'falsch'; }
   box.style.borderColor = farbe;
   box.innerHTML = '<strong style="color:' + farbe + ';">● ' + urteil + '</strong> — ' +

@@ -8,6 +8,13 @@ Die App ist ein Prüfungstrainer für die IHK-Weiterbildung (Technische Betriebs
 
 **SPEC.md** liegt im Projektordner und beschreibt Version 1 (Problem, Nutzer, Funktionen, Bildschirme, Beispieldaten, Fertig-Kriterien). Lies sie vor jeder größeren Aufgabe vollständig.
 
+## Design
+
+- Halte dich bei jeder Änderung an **DESIGN.md**.
+- Nutze nur Farben, Schriften und Abstände aus den **Tokens in `styles.css`**. Keine festen Farbwerte im Code.
+- Neue Komponenten trägst du **zuerst in DESIGN.md** ein.
+- **Öffne keinen Browser und starte keinen Server.** Ich prüfe selbst in der Vorschau.
+
 ## Sicherheit
 
 - Schreibe nie Passwörter, Schlüssel oder Tokens in Code-Dateien. Geheimnisse stehen nur in `.env`.

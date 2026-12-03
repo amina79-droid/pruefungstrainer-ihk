@@ -24,11 +24,13 @@
   --abstand:16px;
   --ecke:12px;
   --breite-maximum:720px;
+  color-scheme:light;
 }
 
-/* ---------- Tokens (dunkel — automatisch bei dunklem Geräte-Modus) ---------- */
+/* ---------- Tokens (dunkel — automatisch bei dunklem Geräte-Modus,
+   außer man hat selbst „hell" gewählt) ---------- */
 @media (prefers-color-scheme: dark){
-  :root{
+  :root:not([data-theme="hell"]){
     --farbe-hintergrund:#14171c;
     --farbe-flaeche:#1e232a;
     --farbe-text:#e8ebf0;
@@ -38,7 +40,23 @@
     --farbe-erfolg:#4ade80;
     --farbe-warnung:#fbbf24;
     --farbe-fehler:#f87171;
+    color-scheme:dark;
   }
+}
+
+/* ---------- Tokens (dunkel — selbst gewählt über data-theme="dunkel",
+   unabhängig von der Geräte-Einstellung) ---------- */
+:root[data-theme="dunkel"]{
+  --farbe-hintergrund:#14171c;
+  --farbe-flaeche:#1e232a;
+  --farbe-text:#e8ebf0;
+  --farbe-text-leise:#a1aab6;
+  --farbe-rand:#343b46;
+  --farbe-haupt-text:#619789;
+  --farbe-erfolg:#4ade80;
+  --farbe-warnung:#fbbf24;
+  --farbe-fehler:#f87171;
+  color-scheme:dark;
 }
 
 /* ---------- Grundlagen ---------- */
@@ -64,6 +82,14 @@ select{width:100%;max-width:420px;padding:calc(.5 * var(--abstand)) calc(.75 * v
   font-size:var(--text-normal);border:none;border-radius:var(--ecke);
   background:var(--farbe-flaeche);color:var(--farbe-text);}
 select option{background:var(--farbe-flaeche);color:var(--farbe-text);}
+
+/* ---------- Umschalter für helle und dunkle Farben ---------- */
+.kopf-oben{display:flex;align-items:flex-start;gap:var(--abstand);}
+.kopf-oben h1{flex:1;}
+.thema-knopf{flex:none;padding:calc(.5 * var(--abstand)) var(--abstand);}
+/* Unsichtbar fürs Auge, sichtbar für den Screenreader */
+.nur-sprache{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;}
 
 /* ---------- Reiter ---------- */
 nav.reiter{display:flex;background:var(--farbe-hintergrund);

@@ -20,6 +20,11 @@ Die dunklen Werte greifen automatisch, wenn das Gerät auf den dunklen Modus
 gestellt ist — dank `@media (prefers-color-scheme: dark)` am Ende des
 Token-Blocks. In der App selbst muss dafür nichts umgeschaltet werden.
 
+Wer selbst entscheidet, setzt das Attribut `data-theme` am `html`-Element:
+`<html data-theme="hell">` zwingt die hellen Tokens, `<html data-theme="dunkel">`
+die dunklen. Ohne Attribut folgt die App der Geräte-Einstellung. Die Wahl wird
+im Browser gemerkt (localStorage).
+
 | Token | Hell | Dunkel | Wozu es da ist |
 |---|---|---|---|
 | `--farbe-haupt` | `#1d6b57` | `#1d6b57` | Die Markenfarbe der App: Fläche und Rand des Haupt-Knopfes und andere Stellen, wo die App sich selbst zeigt. |
@@ -132,6 +137,15 @@ Zustände (gelten für beide Sorten):
   `--farbe-haupt-text`, versetzt um 2px — wichtig für die Bedienung ohne Maus.
 - **Deaktiviert**: das Element wird auf etwa 50 % Deckkraft gesetzt, der Cursor
   zeigt `not-allowed` — der Knopf bleibt sichtbar und leserlich, aber klickt nicht.
+
+### Umschalter für helle und dunkle Farben
+
+Ein Neben-Knopf, der oben rechts im Banner sitzt. Er zeigt mit
+`🌙` bzw. `☀️` (nur Symbol) die Farbe, die ein Klick **einschaltet**, und
+bekommt eine unsichtbare Beschriftung nur für Screenreader
+(Klasse `.nur-sprache`). Ohne Klick folgt die App der Geräte-Einstellung;
+eine eigene Wahl setzt `data-theme` am `html`-Element und wird im Browser
+gemerkt.
 
 ### Karte
 

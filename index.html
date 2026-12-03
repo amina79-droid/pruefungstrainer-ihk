@@ -9,7 +9,13 @@
 <body>
 
 <header>
-  <h1>🔎 Prüfungstrainer IHK — Technische/r Betriebswirt/-in</h1>
+  <div class="kopf-oben">
+    <h1>🔎 Prüfungstrainer IHK — Technische/r Betriebswirt/-in</h1>
+    <button type="button" id="thema-knopf" class="btn zweit thema-knopf">
+      <span id="thema-symbol" aria-hidden="true">🌙</span>
+      <span id="thema-ankuendigung" class="nur-sprache">Dunkle Farben einschalten</span>
+    </button>
+  </div>
   <div class="kopf-auswahl">
     <label for="thema">Thema wählen (Prüfungsteil 1: Wirtschaftliches Handeln und betrieblicher Leistungsprozess)</label>
     <select id="thema">
@@ -359,6 +365,63 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
 </footer>
 
 <script>
+/* ---------- Hell/Dunkel-Umschalter ----------
+   Ohne eigene Wahl folgt die App dem Gerät (prefers-color-scheme).
+   Klickt man den Knopf, setzt die App data-theme="hell"/"dunkel" am
+   html-Element und merkt sich die Wahl im Browser (localStorage). */
+var THEMEN_SPEICHER = 'pruefungstrainer-theme';
+
+/* Welches Motiv ist gerade sichtbar? Eigene Wahl hat Vorrang vor dem Gerät. */
+function aktivesThema(){
+  var gewaehlt = document.documentElement.getAttribute('data-theme');
+  if (gewaehlt) return gewaehlt;
+  return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      ? 'dunkel' : 'hell';
+}
+
+/* Knopf auf das sichtbare Motiv einstellen: Symbol + Screenreader-Text
+   zeigen an, was ein Klick als nächstes einschaltet. */
+function themaKnopfAuffrischen(){
+  var symbol = document.getElementById('thema-symbol');
+  var text   = document.getElementById('thema-ankuendigung');
+  if (!symbol || !text) return;
+  if (aktivesThema() === 'dunkel'){
+    symbol.textContent = '☀️';
+    text.textContent = 'Helle Farben einschalten';
+  } else {
+    symbol.textContent = '🌙';
+    text.textContent = 'Dunkle Farben einschalten';
+  }
+}
+
+(function(){
+  var knopf = document.getElementById('thema-knopf');
+  /* Beim Öffnen: gemerkte Wahl zurückholen (oder ohne Wahl dem Gerät folgen). */
+  var gewaehlt = null;
+  try { gewaehlt = localStorage.getItem(THEMEN_SPEICHER); } catch (e) { /* ohne Speicher weiter */ }
+  if (gewaehlt === 'hell' || gewaehlt === 'dunkel'){
+    document.documentElement.setAttribute('data-theme', gewaehlt);
+  }
+  themaKnopfAuffrischen();
+
+  knopf.addEventListener('click', function(){
+    var naechstes = (aktivesThema() === 'dunkel') ? 'hell' : 'dunkel';
+    document.documentElement.setAttribute('data-theme', naechstes);
+    try { localStorage.setItem(THEMEN_SPEICHER, naechstes); } catch (e) { /* ohne Speicher weiter */ }
+    themaKnopfAuffrischen();
+  });
+
+  /* Schaltet das Gerät später um (helles/dunkles Tageslicht), und niemand
+     hat selbst gewählt, wandert das Motiv mit — der Knopf wird nur neu
+     beschriftet, die Tokens wechseln von selbst. */
+  if (window.matchMedia){
+    var frage = window.matchMedia('(prefers-color-scheme: dark)');
+    var mitwandern = function(){ if (!document.documentElement.getAttribute('data-theme')) themaKnopfAuffrischen(); };
+    if (frage.addEventListener) frage.addEventListener('change', mitwandern);
+    else if (frage.addListener) frage.addListener(mitwandern);
+  }
+})();
+
 /* ---------- Reiter umschalten ---------- */
 document.querySelectorAll('nav.reiter button').forEach(function(knopf){
   knopf.addEventListener('click', function(){

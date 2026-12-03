@@ -57,9 +57,9 @@ Pro Thema kann man jederzeit zwischen drei Reitern wechseln:
 
 ### 4. Welche Formelsammlung?
 
-- **Titel/Verlag:** **Worum es geht:** die Formelsammlung, die in der Prüfung zugelassen ist
-- **Fundstellen:** Kapitel im Buch — Verlag, Ausgabe und Seitenzahlen werden bewusst nicht genannt
-- **Zuschlagskalkulation:** ist im Kapitel 2 Rechnungswesen zu finden
+- **Worum es geht:** die Formelsammlung, die in der Prüfung zugelassen ist
+- **Fundstellen:** Kapitel im Buch — Verlag, Ausgabe und Seitenzahlen werden
+  bewusst nicht genannt
 
 ### 5. Wie läuft die App — und wann ist sie „gelungen"?
 

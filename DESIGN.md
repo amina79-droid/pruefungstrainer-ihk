@@ -1,0 +1,225 @@
+# DESIGN.md — Design-System des Prüfungstrainers
+
+Gefühl: **ruhig, klar, ermutigend** · Vorbild: **Notion** (ruhige Flächen, klare
+Typografie, wenig Deko — das Werkzeug tritt zurück, der Inhalt zählt).
+
+Diese Datei ist verbindlich: Jede Seite der App folgt diesen Tokens, Komponenten
+und Regeln. Sie beschreibt Version 1 und wächst mit der App mit.
+
+---
+
+## 1. Tokens
+
+Tokens sind benannte Werte in `:root`. Niemand tippt Farben, Größen oder
+Abstände direkt in den Code — es wird immer der Token benutzt. So bleibt das
+Design überall gleich und lässt sich an einer Stelle ändern.
+
+### Farben (hell / dunkel)
+
+Die dunklen Werte greifen automatisch, wenn das Gerät auf den dunklen Modus
+gestellt ist — dank `@media (prefers-color-scheme: dark)` am Ende des
+Token-Blocks. In der App selbst muss dafür nichts umgeschaltet werden.
+
+| Token | Hell | Dunkel | Wozu es da ist |
+|---|---|---|---|
+| `--farbe-haupt` | `#1d6b57` | `#1d6b57` | Die Markenfarbe der App: Fläche und Rand des Haupt-Knopfes und andere Stellen, wo die App sich selbst zeigt. |
+| `--farbe-auf-haupt` | `#ffffff` | `#ffffff` | Die Schriftfarbe auf einer Fläche in der Hauptfarbe (z. B. Beschriftung des Haupt-Knopfes). |
+| `--farbe-haupt-text` | `var(--farbe-haupt)` | `#619789` | Helle Aufhellung der Hauptfarbe für Text, Links und Ränder, die auf normalen Flächen liegen und dort trotzdem ausreichen, dass man sie gut lesen kann. |
+| `--farbe-hintergrund` | `#f6f7f9` | `#14171c` | Die Seite dahinter — der Grund, auf dem alle Karten liegen. |
+| `--farbe-flaeche` | `#ffffff` | `#1e232a` | Die Farbe von Karten und Eingabefeldern, die vor dem Hintergrund liegen. |
+| `--farbe-text` | `#1b1f24` | `#e8ebf0` | Der normale Lesetext auf Flächen. |
+| `--farbe-text-leise` | `#59626e` | `#a1aab6` | Text mit zweiter Wichtigkeit: Hinweise, Quellenangaben, Platzhalter. |
+| `--farbe-rand` | `#dde1e6` | `#343b46` | Dünne Linien und Ränder von Karten, Feldern und Tabellen. |
+| `--farbe-erfolg` | `#1e7b4a` | `#4ade80` | Die Farbe für „richtig / geschafft“ — nur für Rand und Text, nie als Füllfläche. |
+| `--farbe-fehler` | `#b42318` | `#f87171` | Die Farbe für „falsch / fehlt etwas“ — nur für Rand und Text, nie als Füllfläche. |
+
+Voller Token-Block (hell + dunkel) zum Übernehmen:
+
+```css
+:root {
+  --farbe-haupt: #1d6b57;
+  --farbe-auf-haupt: #ffffff;
+  --farbe-haupt-text: var(--farbe-haupt);
+  --farbe-hintergrund: #f6f7f9;
+  --farbe-flaeche: #ffffff;
+  --farbe-text: #1b1f24;
+  --farbe-text-leise: #59626e;
+  --farbe-rand: #dde1e6;
+  --farbe-erfolg: #1e7b4a;
+  --farbe-fehler: #b42318;
+  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-normal: 16px;
+  --text-gross: 20px;
+  --text-titel: 28px;
+  --abstand: 16px;
+  --ecke: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --farbe-hintergrund: #14171c;
+    --farbe-flaeche: #1e232a;
+    --farbe-text: #e8ebf0;
+    --farbe-text-leise: #a1aab6;
+    --farbe-rand: #343b46;
+    --farbe-haupt-text: #619789;
+    --farbe-erfolg: #4ade80;
+    --farbe-fehler: #f87171;
+  }
+}
+```
+
+### Schrift
+
+| Token | Wert | Wozu es da ist |
+|---|---|---|
+| `--schrift` | `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` | Die ganze App benutzt diese Schriftkette. Das Gerät nimmt selbst seine beste Bildschirmschrift — nichts wird aus dem Internet geladen. |
+
+### Größen und Abstände
+
+| Token | Wert | Wozu es da ist |
+|---|---|---|
+| `--text-normal` | `16px` | Der normale Text — auch die kleinste erlaubte Textgröße. |
+| `--text-gross` | `20px` | Wichtiger Text, z. B. Unterzeilen oder Ergebnisse. |
+| `--text-titel` | `28px` | Überschriften der Seiten (h1/h2). |
+| `--abstand` | `16px` | Der Grundschrift-Abstand: Innenabstand von Karten, Abstand zwischen Bausteinen. Vielfache davon gruppieren (2×) oder trennen (½). |
+| `--ecke` | `12px` | Der einheitliche Rundungs-Radius für Karten, Knöpfe und Eingabefelder. |
+
+---
+
+## 2. Komponenten
+
+Es gibt einen vordefinierten Regelsatz für alle Komponenten, die in der App
+verwendet werden dürfen. Neue Typen von Bausteinen nur nach Rücksprache mit
+diesem Dokument.
+
+### Knopf
+
+```
+Haupt-Knopf:            Neben-Knopf:
+
+ ┌─────────────────┐    ┌─────────────────┐
+ │      Speichern  │    │      Speichern  │
+ └─────────────────┘    └─────────────────┘
+   füllt, dunkelgrün      nur Rahmen, hell
+```
+
+Zwei Sorten mit klarer Rollenverteilung — der Haupt-Knopf nur **einmal pro
+Sicht**, für die eine Aktion, die jetzt zählt (z. B. „Antworten bewerten“).
+Alle anderen Knöpfe sind Neben-Knöpfe.
+
+| Eigenschaft | Haupt-Knopf | Neben-Knopf |
+|---|---|---|
+| Füllung | `--farbe-haupt` | `--farbe-flaeche` |
+| Schrift | `--farbe-auf-haupt` | `--farbe-haupt-text` |
+| Rand | keiner | `1px solid var(--farbe-rand)` |
+| Eckradius | `--ecke` | `--ecke` |
+| Schriftgröße | `--text-normal` | `--text-normal` |
+| Innenabstand | `--abstand` oben/unten und links/rechts | `--abstand` |
+| Mindesthöhe | 44px | 44px |
+
+Zustände (gelten für beide Sorten):
+
+- **Hover** (Mauszeiger darüber): der Knopf dunkelt die Füllung um etwa 10 % ab —
+  der Nutzer sieht damit, dass der Knopf klickbar ist. Beim Neben-Knopf wird
+  stattdessen der Rand in `--farbe-haupt-text` sichtbar.
+- **Fokus** (Tastatur oder Klick): eine sichtbare Umrandung (`outline`) in
+  `--farbe-haupt-text`, versetzt um 2px — wichtig für die Bedienung ohne Maus.
+- **Deaktiviert**: das Element wird auf etwa 50 % Deckkraft gesetzt, der Cursor
+  zeigt `not-allowed` — der Knopf bleibt sichtbar und leserlich, aber klickt nicht.
+
+### Karte
+
+Karten sind die Behälter für alles: Erklärungen, Aufgaben, Formeln, Musterlösungen.
+Sie sorgen dafür, dass zusammengehörige Inhalte optisch eine Einheit bildenden
+Gruppe wirken.
+
+```
+┌─────────────────────────────┐
+│  Titel der Karte            │
+│  Inhalt …                   │
+│                             │
+└─────────────────────────────┘
+```
+
+- Füllung: `--farbe-flaeche`
+- Rand: `1px solid var(--farbe-rand)`
+- Eckradius: `--ecke`
+- Innenabstand: `--abstand` (an allen vier Seiten)
+- Abstand zur nächsten Karte: `--abstand`
+- Schrift: Überschrift `--text-gross`, Inhalt `--text-normal` in `--farbe-text`
+
+### Eingabefeld mit Beschriftung
+
+Jedes Eingabefeld hat immer eine sichtbare Beschriftung **oberhalb** des Feldes
+(wichtig für Screenreader und für das Verständnis, was wo einzugeben ist) und
+bekommt einen Hilfetext, wenn die Antwort falsch oder fast richtig ist.
+
+```
+Selbstkosten je Stück in €
+┌────────────────────────────────────┐
+│ 160,00                             │
+└────────────────────────────────────┘
+Hinweis …
+```
+
+- Beschriftung: `--text-normal`, `--farbe-text`, halbfett
+- Feld: Füllung `--farbe-flaeche`, Rand `1px solid var(--farbe-rand)`,
+  Eckradius `--ecke`, Schrift `--text-normal` in `--farbe-text`
+- Innenabstand: `--abstand`
+- Mindesthöhe: 44px (gleiche Daumen-Regel wie bei Knöpfen)
+- **Fokus** wie bei Knöpfen: Umrandung in `--farbe-haupt-text`
+
+### Hinweis für Erfolg und Fehler
+
+Hinweise folgen immer derselben Bauplan-Formel: **Rahmen plus Text in der
+Farbe, aber nie eine Fläche voll in der Farbe** — so bleibt die Seite ruhig,
+und farbschwache Personen erkennen den Zustand zusätzlich am Text.
+
+```
+╔══════════════════════════╗   ← 1px Rand in --farbe-erfolg / --farbe-fehler
+║ ● Richtig — 2/2 Punkte   ║   ← Text und Punkt in derselben Farbe
+│ Erklärung …              │   ← restlicher Text in --farbe-text
+╚══════════════════════════╝
+```
+
+- Rand: `1px solid var(--farbe-erfolg)` bzw. `1px solid var(--farbe-fehler)`
+- Prüfsymbol und Zustandstext: `--farbe-erfolg` bzw. `--farbe-fehler`
+- Erklärungstext: `--farbe-text` bzw. `--farbe-text-leise`
+- Füllung: `--farbe-flaeche` (keine Farbfläche!)
+- Eckradius: `--ecke`, Innenabstand: `--abstand`
+- Zusätzlich zum Farbkode immer ein Text („richtig“/„falsch“) — Farbe allein
+  trägt nie eine Bedeutung.
+
+---
+
+## 3. Regeln
+
+Diese Regeln gelten überall und ohne Ausnahme:
+
+1. **Jede Farbe kommt aus den Tokens.** In CSS-Dateien und `style`-Angaben steht
+   nie ein Hexcode direkt — immer `var(--farbe-…)`.
+2. **Jede Schrift kommt aus dem Token.** `font-family` wird nur über
+   `var(--schrift)` gesetzt; es lädt keine Schrift aus dem Internet
+   (kein Google Fonts, kein Webfont-Download), nur Schriften vom Gerät.
+3. **Jede Schriftgröße und jeder Abstand kommt aus den Tokens.** Benutzt werden
+   `--text-normal`, `--text-gross`, `--text-titel` und `--abstand` (inkl.
+   Vielfache wie `calc(2 * var(--abstand))`); keine willkürlichen Pixelwerte.
+4. **Text ist mindestens 16 Pixel** (`--text-normal`). Kleinere Schrift gibt es
+   nicht — auch Hinweise und Fußzeilen nicht.
+5. **Kontrast ist mindestens 4,5 zu 1** — jeder Text auf seinem Hintergrund.
+   Die Hell/Dunkel-Paare der Tokens sollen noch einmal gesondert mit einem
+   Kontrastprüfer nachgemessen werden (offener Punkt).
+6. **Knöpfe sind mindestens 44 Pixel hoch** (Daumen-regel für Touch-Geräte);
+   das gilt auch für Tab-Reiter, Eingabefelder und andere Elemente, die man
+   antippt.
+7. **Text, Links und Ränder in der Hauptfarbe nutzen immer
+   `--farbe-haupt-text`** — nie `--farbe-haupt` direkt. (Auf dunklen Flächen
+   wäre der Original-Ton zu dunkel, um lesbar zu bleiben.)
+8. **Schrift auf Flächen in der Hauptfarbe nutzt immer `--farbe-auf-haupt`** —
+   normalerweise weiß, unabhängig vom hell/dunkel-Modus.
+9. **Erfolgs- und Fehler-Hinweise bekommen einen farbigen Rand und farbigen
+   Text, aber keine voll gefärbte Fläche** — die Füllung bleibt
+   `--farbe-flaeche` (siehe Komponenten-Abschnitt).
+10. **Neue Komponenten nur nach Rücksprache.** Gibt etwas Fehlendes, zuerst
+    dieses Dokument ergänzen und daraus die Tokens benutzen, damit die App
+    einheitlich bleibt.

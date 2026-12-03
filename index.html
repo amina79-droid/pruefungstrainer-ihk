@@ -566,7 +566,7 @@ document.querySelectorAll('.rechner').forEach(function(r){
   tastenPlan.forEach(function(k){
     html += '<button type="button"' +
             (k.k ? ' class="' + k.k + '"' : '') +
-            (k.w ? ' style="grid-column:span ' + k.w + ';border-radius:8px;"' : '') +
+            (k.w ? ' style="grid-column:span ' + k.w + ';"' : '') +
             '>' + k.t + '</button>';
   });
   html += '</div>';

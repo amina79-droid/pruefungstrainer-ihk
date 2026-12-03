@@ -6,6 +6,7 @@
 /* ---------- Tokens (hell) ---------- */
 :root{
   --farbe-haupt:#1d6b57;
+  --farbe-kopf:#2456c9;
   --farbe-auf-haupt:#ffffff;
   --farbe-haupt-text:var(--farbe-haupt);
   --farbe-hintergrund:#f6f7f9;
@@ -54,13 +55,14 @@ select:focus-visible, summary:focus-visible, nav.reiter button:focus-visible{
 [disabled]{opacity:.5;cursor:not-allowed;}
 
 /* ---------- Kopfbereich ---------- */
-header{background:var(--farbe-haupt);color:var(--farbe-auf-haupt);padding:var(--abstand);}
-header h1{margin:0 0 calc(.5 * var(--abstand)) 0;font-size:var(--text-gross);font-weight:600;}
+header{background:var(--farbe-kopf);color:var(--farbe-auf-haupt);padding:var(--abstand);}
+header h1{margin:0 0 calc(.5 * var(--abstand)) 0;font-size:var(--text-titel);font-weight:600;}
 .kopf-auswahl label{font-size:var(--text-normal);opacity:.85;display:block;
   margin-bottom:calc(.25 * var(--abstand));}
 select{width:100%;max-width:420px;padding:calc(.5 * var(--abstand)) calc(.75 * var(--abstand));
   font-size:var(--text-normal);border:none;border-radius:var(--ecke);
-  background:var(--farbe-flaeche);}
+  background:var(--farbe-flaeche);color:var(--farbe-text);}
+select option{background:var(--farbe-flaeche);color:var(--farbe-text);}
 
 /* ---------- Reiter ---------- */
 nav.reiter{display:flex;background:var(--farbe-hintergrund);
@@ -130,7 +132,7 @@ details[open] summary{border-radius:var(--ecke) var(--ecke) 0 0;}
 .schritt p{margin:calc(.5 * var(--abstand)) 0;}
 
 /* ---------- Knöpfe ---------- */
-.btn{display:inline-block;padding:calc(.75 * var(--abstand)) var(--abstand);
+.btn{display:inline-block;padding:var(--abstand);
   min-height:44px;font-size:var(--text-normal);border:none;
   border-radius:var(--ecke);cursor:pointer;background:var(--farbe-haupt);
   color:var(--farbe-auf-haupt);}

@@ -23,6 +23,7 @@ Token-Blocks. In der App selbst muss dafür nichts umgeschaltet werden.
 | Token | Hell | Dunkel | Wozu es da ist |
 |---|---|---|---|
 | `--farbe-haupt` | `#1d6b57` | `#1d6b57` | Die Markenfarbe der App: Fläche und Rand des Haupt-Knopfes und andere Stellen, wo die App sich selbst zeigt. |
+| `--farbe-kopf` | `#2456c9` | `#2456c9` | Die Farbe des Kopfbanners (Blaubanner mit Titel und Themawahl). Bewusst eine eigene Akzentfarbe, losgelöst von der Markenfarbe — sie färbt nur das Banner, sonst nichts. |
 | `--farbe-auf-haupt` | `#ffffff` | `#ffffff` | Die Schriftfarbe auf einer Fläche in der Hauptfarbe (z. B. Beschriftung des Haupt-Knopfes). |
 | `--farbe-haupt-text` | `var(--farbe-haupt)` | `#619789` | Helle Aufhellung der Hauptfarbe für Text, Links und Ränder, die auf normalen Flächen liegen und dort trotzdem ausreichen, dass man sie gut lesen kann. |
 | `--farbe-hintergrund` | `#f6f7f9` | `#14171c` | Die Seite dahinter — der Grund, auf dem alle Karten liegen. |
@@ -39,6 +40,7 @@ Voller Token-Block (hell + dunkel) zum Übernehmen:
 ```css
 :root {
   --farbe-haupt: #1d6b57;
+  --farbe-kopf: #2456c9;
   --farbe-auf-haupt: #ffffff;
   --farbe-haupt-text: var(--farbe-haupt);
   --farbe-hintergrund: #f6f7f9;

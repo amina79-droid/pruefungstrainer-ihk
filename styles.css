@@ -1,0 +1,181 @@
+/* ============================================================
+   styles.css — Design-System des Prüfungstrainers (siehe DESIGN.md)
+   Jede Farbe, jede Schrift und jeder Abstand kommt aus den Tokens.
+   ============================================================ */
+
+/* ---------- Tokens (hell) ---------- */
+:root{
+  --farbe-haupt:#1d6b57;
+  --farbe-auf-haupt:#ffffff;
+  --farbe-haupt-text:var(--farbe-haupt);
+  --farbe-hintergrund:#f6f7f9;
+  --farbe-flaeche:#ffffff;
+  --farbe-text:#1b1f24;
+  --farbe-text-leise:#59626e;
+  --farbe-rand:#dde1e6;
+  --farbe-erfolg:#1e7b4a;
+  --farbe-warnung:#b7791f;
+  --farbe-fehler:#b42318;
+  --schrift:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --text-normal:16px;
+  --text-gross:20px;
+  --text-titel:28px;
+  --abstand:16px;
+  --ecke:12px;
+}
+
+/* ---------- Tokens (dunkel — automatisch bei dunklem Geräte-Modus) ---------- */
+@media (prefers-color-scheme: dark){
+  :root{
+    --farbe-hintergrund:#14171c;
+    --farbe-flaeche:#1e232a;
+    --farbe-text:#e8ebf0;
+    --farbe-text-leise:#a1aab6;
+    --farbe-rand:#343b46;
+    --farbe-haupt-text:#619789;
+    --farbe-erfolg:#4ade80;
+    --farbe-warnung:#fbbf24;
+    --farbe-fehler:#f87171;
+  }
+}
+
+/* ---------- Grundlagen ---------- */
+*{box-sizing:border-box;}
+body{
+  margin:0;font-family:var(--schrift);
+  background:var(--farbe-hintergrund);color:var(--farbe-text);
+  line-height:1.55;font-size:var(--text-normal);
+}
+/* Fokus sichtbar (Tastatur-Bedienung) und deaktivierte Elemente */
+.btn:focus-visible, input[type="text"]:focus-visible, textarea:focus-visible,
+select:focus-visible, summary:focus-visible, nav.reiter button:focus-visible{
+  outline:2px solid var(--farbe-haupt-text);outline-offset:2px;
+}
+[disabled]{opacity:.5;cursor:not-allowed;}
+
+/* ---------- Kopfbereich ---------- */
+header{background:var(--farbe-haupt);color:var(--farbe-auf-haupt);padding:var(--abstand);}
+header h1{margin:0 0 calc(.5 * var(--abstand)) 0;font-size:var(--text-gross);font-weight:600;}
+.kopf-auswahl label{font-size:var(--text-normal);opacity:.85;display:block;
+  margin-bottom:calc(.25 * var(--abstand));}
+select{width:100%;max-width:420px;padding:calc(.5 * var(--abstand)) calc(.75 * var(--abstand));
+  font-size:var(--text-normal);border:none;border-radius:var(--ecke);
+  background:var(--farbe-flaeche);}
+
+/* ---------- Reiter ---------- */
+nav.reiter{display:flex;background:var(--farbe-hintergrund);
+  border-bottom:1px solid var(--farbe-rand);position:sticky;top:0;z-index:5;}
+nav.reiter button{flex:1;padding:calc(.75 * var(--abstand)) calc(.25 * var(--abstand));
+  min-height:44px;border:none;background:none;font-size:var(--text-normal);cursor:pointer;
+  color:var(--farbe-text);border-bottom:3px solid transparent;}
+nav.reiter button:hover{background:var(--farbe-flaeche);}
+nav.reiter button[aria-selected="true"]{background:var(--farbe-flaeche);
+  font-weight:700;border-bottom-color:var(--farbe-haupt-text);}
+
+/* ---------- Seiten-Aufbau ---------- */
+main{max-width:880px;margin:0 auto;padding:var(--abstand);}
+section[role="tabpanel"]{display:none;}
+section[role="tabpanel"].aktiv{display:block;}
+h2{font-size:var(--text-titel);margin-top:0;}
+h3{font-size:var(--text-gross);}
+h3:first-child{margin-top:0;}
+
+/* ---------- Karte ---------- */
+.karte{background:var(--farbe-flaeche);border:1px solid var(--farbe-rand);
+  border-radius:var(--ecke);padding:var(--abstand);
+  margin:calc(1.5 * var(--abstand)) 0;}
+
+/* ---------- Text und Tabellen ---------- */
+.hinweis{font-size:var(--text-normal);color:var(--farbe-text-leise);}
+table{border-collapse:collapse;width:100%;margin:calc(.5 * var(--abstand)) 0;}
+th,td{border:1px solid var(--farbe-rand);text-align:left;
+  padding:calc(.5 * var(--abstand)) calc(.75 * var(--abstand));}
+th{background:var(--farbe-hintergrund);}
+td.zahl,th.zahl{text-align:right;white-space:nowrap;}
+
+/* ---------- Formeln und Schema ---------- */
+.formel{background:var(--farbe-hintergrund);border-left:4px solid var(--farbe-haupt-text);
+  padding:calc(.5 * var(--abstand)) var(--abstand);margin:calc(.5 * var(--abstand)) 0;}
+.formel .hinweis{display:block;margin-top:calc(.25 * var(--abstand));}
+pre.schema{white-space:pre;overflow-x:auto;font-family:inherit;font-size:inherit;
+  line-height:1.55;margin:calc(.5 * var(--abstand)) 0;background:var(--farbe-hintergrund);
+  border-left:4px solid var(--farbe-haupt-text);
+  border-radius:0 var(--ecke) var(--ecke) 0;padding:calc(.75 * var(--abstand));}
+
+/* ---------- Eingabefelder ---------- */
+.antwort-zeile{margin:calc(.75 * var(--abstand)) 0;}
+.antwort-zeile label{display:block;margin-bottom:calc(.25 * var(--abstand));font-weight:600;}
+input[type="text"],textarea{width:100%;max-width:420px;min-height:44px;
+  padding:calc(.5 * var(--abstand)) calc(.75 * var(--abstand));
+  font-size:var(--text-normal);border:1px solid var(--farbe-rand);
+  border-radius:var(--ecke);font-family:inherit;background:var(--farbe-flaeche);
+  color:var(--farbe-text);}
+textarea{max-width:420px;min-height:110px;}
+.bewertung{display:none;margin-top:calc(.25 * var(--abstand));
+  padding:calc(.5 * var(--abstand)) calc(.75 * var(--abstand));border-radius:var(--ecke);
+  border:1px solid var(--farbe-rand);background:var(--farbe-flaeche);}
+.bewertung.sichtbar{display:block;}
+
+/* ---------- Aufklapper: Lösungsweg ---------- */
+details{margin:calc(.5 * var(--abstand)) 0;}
+summary{cursor:pointer;font-weight:600;min-height:44px;
+  padding:calc(.5 * var(--abstand)) var(--abstand);background:var(--farbe-hintergrund);
+  border:1px solid var(--farbe-rand);border-radius:var(--ecke);}
+details[open] summary{border-radius:var(--ecke) var(--ecke) 0 0;}
+.schritt{border:1px solid var(--farbe-rand);border-top:none;
+  background:var(--farbe-flaeche);padding:var(--abstand);
+  border-radius:0 0 var(--ecke) var(--ecke);}
+.schritt h4{margin:0 0 calc(.25 * var(--abstand)) 0;font-size:var(--text-normal);
+  color:var(--farbe-haupt-text);}
+.schritt p{margin:calc(.5 * var(--abstand)) 0;}
+
+/* ---------- Knöpfe ---------- */
+.btn{display:inline-block;padding:calc(.75 * var(--abstand)) var(--abstand);
+  min-height:44px;font-size:var(--text-normal);border:none;
+  border-radius:var(--ecke);cursor:pointer;background:var(--farbe-haupt);
+  color:var(--farbe-auf-haupt);}
+.btn:hover{filter:brightness(.9);}
+.btn.zweit{background:var(--farbe-flaeche);color:var(--farbe-haupt-text);
+  border:1px solid var(--farbe-rand);}
+.btn.zweit:hover{border-color:var(--farbe-haupt-text);}
+.karte .btn{margin:calc(.25 * var(--abstand)) calc(.25 * var(--abstand)) calc(.25 * var(--abstand)) 0;}
+.btn.aufklapp{background:none;border:none;color:var(--farbe-haupt-text);font-weight:600;
+  text-decoration:underline;}
+.btn.aufklapp:hover{filter:none;}
+
+/* ---------- Taschenrechner ---------- */
+.rechner{background:var(--farbe-hintergrund);border:1px solid var(--farbe-rand);
+  border-radius:var(--ecke);padding:calc(.75 * var(--abstand));
+  margin-top:calc(.5 * var(--abstand));max-width:330px;}
+.rechner[hidden]{display:none;}
+.rechner-anzeige{width:100%;padding:calc(.5 * var(--abstand));font-size:var(--text-gross);
+  text-align:right;border:1px solid var(--farbe-rand);border-radius:var(--ecke);
+  background:var(--farbe-flaeche);color:var(--farbe-text);font-variant-numeric:tabular-nums;}
+.rechner-tasten{display:grid;grid-template-columns:repeat(4,1fr);
+  gap:calc(.25 * var(--abstand));margin-top:calc(.5 * var(--abstand));}
+.rechner-tasten button{padding:calc(.5 * var(--abstand)) 0;min-height:48px;
+  font-size:var(--text-normal);border:1px solid var(--farbe-rand);
+  border-radius:var(--ecke);background:var(--farbe-flaeche);color:var(--farbe-text);
+  cursor:pointer;font-family:inherit;}
+.rechner-tasten button:nth-child(-n+4){margin-bottom:calc(.5 * var(--abstand));}
+.rechner-tasten button:hover{background:var(--farbe-hintergrund);}
+.rechner-tasten button:active{background:var(--farbe-rand);}
+.rechner-tasten button.op{background:var(--farbe-hintergrund);}
+.rechner-tasten button.gleich{background:var(--farbe-haupt);color:var(--farbe-auf-haupt);
+  border-color:var(--farbe-haupt);}
+.rechner-tasten button.gleich:hover{filter:brightness(.9);}
+
+/* ---------- Stoppuhr und Punkte ---------- */
+.stoppuhr{display:flex;align-items:center;gap:calc(.75 * var(--abstand));flex-wrap:wrap;
+  margin-top:calc(.5 * var(--abstand));}
+.zeit{font-variant-numeric:tabular-nums;font-size:var(--text-titel);font-weight:700;}
+.zeit.spät{color:var(--farbe-fehler);}
+.punkte{font-size:var(--text-gross);font-weight:700;margin-top:calc(.75 * var(--abstand));}
+
+/* ---------- Sonstiges ---------- */
+.muster{display:none;}
+.muster.sichtbar{display:block;}
+blockquote{margin:calc(.5 * var(--abstand)) 0;padding-left:var(--abstand);
+  border-left:4px solid var(--farbe-rand);color:var(--farbe-text-leise);}
+footer{max-width:880px;margin:0 auto;padding:var(--abstand);
+  font-size:var(--text-normal);color:var(--farbe-text-leise);}

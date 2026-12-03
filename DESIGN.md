@@ -171,6 +171,20 @@ Der erste Bildschirm leitet mit drei Ebenen — oben klar, darunter alles zurüc
 - **Alles andere tritt zurück:** Themenwahl als schmales Dropdown im Banner,
   Reiter als Neben-Flächen, Erklärungen als Karten unterhalb.
 
+### Entwurf: Poster-Startseite (entwurf.html)
+
+Eine Probe, wie eine mutigere erste Seite aussehen kann — index.html bleibt
+unverändert. Neue Bausteine dieser Seite:
+
+- **Plakat (`.plakat`):** eine große Fläche in der Markenfarbe
+  (`--farbe-haupt`) mit weißer Schrift (`--farbe-auf-haupt`), Überschrift in
+  `--text-titel`, Schriftgewicht 800, Innenabstand `2 × --abstand`.
+- **Plakat-Knopf (`.plakat-knopf`):** heller Knopf auf der farbigen Fläche —
+  Füllung `--farbe-flaeche`, Schrift `--farbe-haupt-text`, Eckradius `--ecke`,
+  Mindesthöhe 44px.
+- **Nummern-Karten (`.wegweiser`):** normale Karten, vor denen eine große
+  Nummer (`--text-titel`, 800) in `--farbe-haupt-text` steht.
+
 ### Karte
 
 Karten sind die Behälter für alles: Erklärungen, Aufgaben, Formeln, Musterlösungen.

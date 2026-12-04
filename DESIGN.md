@@ -66,6 +66,7 @@ Voller Token-Block (hell + dunkel) zum Übernehmen:
   --text-titel: 28px;
   --abstand: 16px;
   --ecke: 12px;
+  --dauer: 150ms;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -97,6 +98,7 @@ Voller Token-Block (hell + dunkel) zum Übernehmen:
 | `--text-titel` | `28px` | Überschriften der Seiten (h1/h2). |
 | `--abstand` | `16px` | Der Grundschrift-Abstand: Innenabstand von Karten, Abstand zwischen Bausteinen. Vielfache davon gruppieren (2×) oder trennen (½). |
 | `--ecke` | `12px` | Der einheitliche Rundungs-Radius für Karten, Knöpfe und Eingabefelder. |
+| `--dauer` | `150ms` | Die Dauer der Übergänge (Hover, Antippen): kurz und ruhig. Nie länger als 200ms — und bei „Bewegung reduzieren" im Gerät entfällt der Übergang ganz (siehe Abschnitt „Übergänge"). |
 | `--breite-maximum` | `720px` | Die größte erlaubte Inhaltsbreite: Auf großen Bildschirmen bleibt der Inhalt schlank und steht in der Mitte; auf kleinen Bildschirmen füllt er die volle Breite. |
 
 ---
@@ -136,11 +138,28 @@ Zustände (gelten für beide Sorten):
 
 - **Hover** (Mauszeiger darüber): der Knopf dunkelt die Füllung um etwa 10 % ab —
   der Nutzer sieht damit, dass der Knopf klickbar ist. Beim Neben-Knopf wird
-  stattdessen der Rand in `--farbe-haupt-text` sichtbar.
+  stattdessen der Rand in `--farbe-haupt-text` sichtbar. Der Farbwechsel läuft
+  sanft über einen Übergang der Dauer `--dauer` (siehe Abschnitt „Übergänge").
+- **Antippen** (Finger oder Maus gedrückt): der Knopf dunkelt kurz etwas stärker
+  ab (etwa 18 %) und zeigt damit: „dein Tipp ist angekommen".
 - **Fokus** (Tastatur oder Klick): eine sichtbare Umrandung (`outline`) in
   `--farbe-haupt-text`, versetzt um 2px — wichtig für die Bedienung ohne Maus.
 - **Deaktiviert**: das Element wird auf etwa 50 % Deckkraft gesetzt, der Cursor
   zeigt `not-allowed` — der Knopf bleibt sichtbar und leserlich, aber klickt nicht.
+
+### Übergänge
+
+Knöpfe, Reiter, Rechner-Tasten und Karten wechseln ihre Farbe **sanft statt
+ruckartig** — das wirkt ruhig und zeigt, dass das Element lebt. Geltende Regeln:
+
+- **Dauer:** immer `--dauer` (150ms) — nie länger als 200ms, nie animierte
+  Bewegungen von Positionen, nur Farbwechsel (Füllung, Rand, Abdunkelung).
+- **Was sich bewegt:** der Farbwechsel bei Hover und beim Antippen (`:active`)
+  bei Knöpfen, Reitern, Rechner-Tasten — und bei Karten ein leises Nachdunkeln
+  des Randes Richtung `--farbe-text-leise`.
+- **„Bewegung reduzieren":** wer im Gerät `prefers-reduced-motion` eingestellt
+  hat, bekommt **keinen** Übergang — der Farbwechsel springt direkt. Umgesetzt
+  über eine eigene Media-Query, die `transition:none` setzt.
 
 ### Umschalter für helle und dunkle Farben
 
@@ -238,6 +257,8 @@ Gruppe wirken.
 - Innenabstand: `--abstand` (an allen vier Seiten)
 - Abstand zur nächsten Karte: `--abstand`
 - Schrift: Überschrift `--text-gross`, Inhalt `--text-normal` in `--farbe-text`
+- **Hover:** der Rand dunkelt sanft nach Richtung `--farbe-text-leise` (Dauer
+  `--dauer`) — ein leises Zeichen, kein Aufdrücken; die Karte bleibt ruhig.
 
 ### Klebriger Haupt-Knopf auf dem Handy
 
@@ -426,3 +447,7 @@ Diese Regeln gelten überall und ohne Ausnahme:
 10. **Neue Komponenten nur nach Rücksprache.** Gibt etwas Fehlendes, zuerst
     dieses Dokument ergänzen und daraus die Tokens benutzen, damit die App
     einheitlich bleibt.
+11. **Übergänge sind kurz, ruhig und abschaltbar.** Farb-Übergänge laufen über
+    `--dauer` (höchstens 200ms), und bei „Bewegung reduzieren" im Gerät
+    (`prefers-reduced-motion`) entfällt der Übergang ganz — der Wechsel springt
+    dann direkt.

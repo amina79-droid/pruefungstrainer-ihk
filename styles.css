@@ -23,6 +23,7 @@
   --text-titel:28px;
   --abstand:16px;
   --ecke:12px;
+  --dauer:150ms;
   --breite-maximum:720px;
   color-scheme:light;
 }
@@ -125,6 +126,22 @@ select:focus-visible, summary:focus-visible, nav.reiter button:focus-visible,
   outline:2px solid var(--farbe-haupt-text);outline-offset:2px;
 }
 [disabled]{opacity:.5;cursor:not-allowed;}
+
+/* ---------- Übergänge (ruhig und kurz — siehe DESIGN.md) ----------
+   Knöpfe, Reiter, Rechner-Tasten und Karten wechseln ihre Farbe sanft
+   bei Hover und Antippen. Dauer: --dauer (150ms, höchstens 200ms).
+   Wer im Gerät „Bewegung reduzieren" eingestellt hat, bekommt keinen
+   Übergang mehr. */
+.btn, nav.reiter button, .rechner-tasten button, .karte{
+  transition:background-color var(--dauer) ease,
+             border-color var(--dauer) ease,
+             filter var(--dauer) ease;
+}
+.karte:hover{border-color:var(--farbe-text-leise);}
+.btn:active{filter:brightness(.8);}
+@media (prefers-reduced-motion: reduce){
+  .btn, nav.reiter button, .rechner-tasten button, .karte{transition:none;}
+}
 
 /* ---------- Kopfbereich ---------- */
 header{background:var(--farbe-kopf);color:var(--farbe-auf-haupt);padding:var(--abstand);}

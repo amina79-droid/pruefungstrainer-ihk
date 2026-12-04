@@ -188,7 +188,7 @@ details[open] summary{border-radius:var(--ecke) var(--ecke) 0 0;}
   text-decoration:underline;}
 .btn.aufklapp:hover{filter:none;}
 
-/* ---------- Taschenrechner ---------- */
+/* ---------- Taschenrechner (siehe DESIGN.md) ---------- */
 .rechner{background:var(--farbe-hintergrund);border:1px solid var(--farbe-rand);
   border-radius:var(--ecke);padding:calc(.75 * var(--abstand));
   margin-top:calc(.5 * var(--abstand));max-width:330px;}
@@ -196,18 +196,34 @@ details[open] summary{border-radius:var(--ecke) var(--ecke) 0 0;}
 .rechner-anzeige{width:100%;padding:calc(.5 * var(--abstand));font-size:var(--text-gross);
   text-align:right;border:1px solid var(--farbe-rand);border-radius:var(--ecke);
   background:var(--farbe-flaeche);color:var(--farbe-text);font-variant-numeric:tabular-nums;}
-.rechner-tasten{display:grid;grid-template-columns:repeat(4,1fr);
-  gap:calc(.5 * var(--abstand));margin-top:calc(.5 * var(--abstand));}
+/* Fehlerzustand: Rand + Text in der Fehlerfarbe, keine Füllung (Bauplan Ampel) */
+.rechner-anzeige.fehler{color:var(--farbe-fehler);border-color:var(--farbe-fehler);}
+.rechner-lager{margin:calc(.5 * var(--abstand)) 0 0;font-size:var(--text-normal);
+  color:var(--farbe-text-leise);font-variant-numeric:tabular-nums;}
+.rechner-rundung{display:flex;align-items:center;gap:calc(.5 * var(--abstand));
+  margin-top:calc(.5 * var(--abstand));color:var(--farbe-text-leise);
+  font-size:var(--text-normal);}
+.rechner-rundung select{padding:calc(.25 * var(--abstand)) calc(.5 * var(--abstand));
+  min-height:44px;font-size:var(--text-normal);border:1px solid var(--farbe-rand);
+  border-radius:var(--ecke);width:auto;flex:1;}
+.rechner-verlauf{margin-top:calc(.5 * var(--abstand));font-size:var(--text-normal);
+  color:var(--farbe-text-leise);font-variant-numeric:tabular-nums;}
+.rechner-verlauf p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rechner-tasten{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:calc(.5 * var(--abstand));margin-top:var(--abstand);}
 .rechner-tasten button{padding:calc(.5 * var(--abstand)) 0;min-height:48px;
   font-size:var(--text-normal);border:1px solid var(--farbe-rand);
   border-radius:var(--ecke);background:var(--farbe-flaeche);color:var(--farbe-text);
-  cursor:pointer;font-family:inherit;}
-.rechner-tasten button:nth-child(-n+4){margin-bottom:calc(.5 * var(--abstand));}
+  cursor:pointer;font-family:inherit;font-variant-numeric:tabular-nums;}
+/* Nach den drei obersten Zeilen (Speicher + Variablen) folgt etwas mehr
+   Abstand — sie gehören zusammen und trennen sich von der Rechenfläche. */
+.rechner-tasten button:nth-child(12){margin-bottom:calc(.5 * var(--abstand));}
 .rechner-tasten button:hover{background:var(--farbe-hintergrund);}
 .rechner-tasten button:active{background:var(--farbe-rand);}
-.rechner-tasten button.op{background:var(--farbe-hintergrund);}
+.rechner-tasten button.sp,.rechner-tasten button.op{background:var(--farbe-hintergrund);}
+.rechner-tasten button.bereit{border-color:var(--farbe-haupt-text);}
 .rechner-tasten button.gleich{background:var(--farbe-haupt);color:var(--farbe-auf-haupt);
-  border-color:var(--farbe-haupt);}
+  border-color:var(--farbe-haupt);font-weight:700;}
 .rechner-tasten button.gleich:hover{filter:brightness(.9);}
 
 /* ---------- Stoppuhr und Punkte ---------- */
@@ -218,6 +234,14 @@ details[open] summary{border-radius:var(--ecke) var(--ecke) 0 0;}
 .punkte{font-size:var(--text-gross);font-weight:700;margin-top:calc(.75 * var(--abstand));}
 .speicher-hinweis{visibility:hidden;color:var(--farbe-erfolg);font-size:var(--text-normal);}
 .speicher-hinweis.sichtbar{visibility:visible;}
+
+/* ---------- Fortschritts-Zeile (siehe DESIGN.md) ---------- */
+.fortschritt{margin:calc(.5 * var(--abstand)) 0 0;font-size:var(--text-normal);
+  color:var(--farbe-text-leise);}
+
+/* Punktzahl in der Aufgabenstellung („(4 Punkte)") tritt leise zurück —
+   die Aufgabe selbst ist das Wichtige. */
+.zaehler{color:var(--farbe-text-leise);}
 
 /* ---------- Haupt-Knopf auf dem Handy (daumenfreundlich) ----------
    Auf schmalen Bildschirmen klebt der Haupt-Knopf unten am Bildschirmrand,

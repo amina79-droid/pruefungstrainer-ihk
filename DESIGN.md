@@ -265,6 +265,73 @@ und farbschwache Personen erkennen den Zustand zusätzlich am Text.
 
 Derselbe Bauplan gilt für die Stufe „teils richtig“ mit `--farbe-warnung`.
 
+### Taschenrechner (hinter jeder Teilaufgabe)
+
+Der Rechner sitzt hinter jedem Aufklapper „▸ Taschenrechner anzeigen“ und folgt
+denselben Tokens wie die ganze App — schlichte Fläche, klare Tasten, keine
+Deko. Er rechnet mit deutscher Schreibweise (Komma als Dezimaltrennzeichen,
+Punkt als Tausendertrennzeichen).
+
+```
+┌──────────────────────────────┐
+│                      0       │  ← Anzeige (rechtsbündig, --text-gross)
+│  M 1.500 · A 37.500          │  ← Lager-Zeile (nur wenn belegt, leise)
+│  Runden auf: automatisch ▾   │  ← Rundungswahl (klein, --farbe-text-leise)
+│  250.000 × 15 % = 37.500     │  ← Verlauf: letzte 5 Rechnungen, leise
+│  [M+][M−][MR][MC]            │  ← klassischer Speicher
+│  [MS][Ans][A][B]             │  ← MS-Ziel-Wahl, Ans, Variablen A–B
+│  [C][D][E][F]                │  ← Variablen C–F
+│  [(] [ )][xʸ][√ ]            │
+│  [x²][log][ln][1/x]          │
+│  [± ][C][⌫][÷ ]              │
+│  [7][8][9][× ]               │
+│  [4][5][6][− ]               │
+│  [1][2][3][+ ]               │
+│  [,][0  0][%][= ]            │
+└──────────────────────────────┘
+```
+
+- **Box (`.rechner`)**: Füllung `--farbe-hintergrund`, Rand
+  `1px solid var(--farbe-rand)`, Eckradius `--ecke`, größte Breite 330px.
+- **Anzeige (`.rechner-anzeige`)**: Füllung `--farbe-flaeche`, Schrift
+  `--text-gross`, rechtsbündig, Tabular-Ziffern. Zeigt den laufenden
+  Rechenweg, erstreckt sich bei langen Rechnungen nach links ( scrollbar).
+  Im Fehlerfall zeigt sie „Fehler" in Text und Rand `--farbe-fehler` —
+  Bauplan wie die Ampel: Rand plus Text, nie eine gefüllte Fläche. Der
+  Zustand endet bei der nächsten Tasteneingabe.
+- **Lager-Zeile (`.rechner-lager`)**: direkt unter der Anzeige; listet
+  belegte Speicherplätze als „M 1.500 · A 37.500" (Klassischer Speicher M
+  und jede Variable A–F mit Wert ≠ 0). So sieht man vor MR, Ans oder
+  Variablen-Taste, was eingesetzt würde — ohne den Wert blind in die
+  Rechnung zu holen. Schrift `--text-normal` in `--farbe-text-leise`,
+  Tabular-Ziffern, kein Rand; unsichtbar, solange alles auf 0 steht.
+- **Rundungswahl (`.rechner-rundung`)**: Beschriftung „Runden auf“ plus
+  schmales Auswahl-Feld — automatisch, 0 bis 4 Nachkommastellen
+  (Voreinstellung: 2, für Euro-Beträge). Wirkt auf angezeigte Ergebnisse und
+  den Verlauf; intern wird ungerundet weitergerechnet.
+- **Verlauf (`.rechner-verlauf`)**: die letzten 5 Einträge als Zeilen,
+  neueste oben; nur sichtbar, nachdem etwas gerechnet oder gespeichert wurde.
+  Rechnungen stehen als „Rechnung = Ergebnis“, Speicher-Vorgänge als
+  „A ← 37.500“ oder „M+ → 1.500“. Farbe `--farbe-text-leise`, Schrift
+  `--text-normal`.
+- **Tasten**: alle min. 44px hoch (Zahlen-Reihe 48px), Füllung `--farbe-flaeche`,
+  Rand `--farbe-rand`, Eckradius `--ecke`, Schrift `--text-normal`. Helfer-
+  Tasten (`.op` — Klammern, xʸ, √, x², log, ln, 1/x, ±, C, ⌫, ÷, ×, −, +, %)
+  und Speicher-/Variablen-Tasten (`.sp` — MS, M+, M−, MR, MC, Ans, A–F) in
+  `--farbe-hintergrund`. Die `=`-Taste: Füllung `--farbe-haupt`, Schrift
+  `--farbe-auf-haupt` (einzige Ausnahme von „ein Haupt-Knopf pro Sicht“ —
+  sie ist der klarste Punkt des Rechners).
+- **MS im Bereit-Modus**: nach Drücken von `MS` wartet der Rechner auf das
+  Ziel A–F; die gedrückte Taste bekommt einen Rand in `--farbe-haupt-text`
+  (`.bereit`), bis eine Variablen-Taste folgt.
+- **Alles in einem Raster**: Alle Tasten — Speicher, Variablen, wissenschaftliche
+  Tasten und Zahlen — liegen in einem 4-Spalten-Raster (Spalten je
+  `minmax(0,1fr)`, damit lange Beschriftungen nichts über den Rand treiben;
+  Abstand `calc(.5 * var(--abstand))` = 8px Daumen-Regel, Tasten 48px hoch).
+  Nach den drei obersten Zeilen folgt ein zusätzlicher Abstand
+  (`calc(.5 * var(--abstand))`), der den Speicher-Block von der Rechenfläche
+  trennt.
+
 ### Speicher-Hinweis
 
 Ein kurzer Text neben der Stoppuhr, der zeigt: Die Eingaben sind gesichert.
@@ -273,6 +340,25 @@ Sekunden, danach verschwindet er wieder.
 
 - Text: `✓ gespeichert`, Farbe `--farbe-erfolg`, Schriftgröße `--text-normal`
 - Keine Fläche, kein Rand — nur der kurze Text, damit die Seite ruhig bleibt
+
+### Fortschritts-Zeile (Bearbeiten-Reiter)
+
+Eine schmale Zeile in der Stoppuhr-Karte, die zeigt, wie weit das Üben ist.
+Sie aktualisiert sich nach jeder Teilprüfung und beim Wiederöffnen der App.
+
+```
+a ✓ · b ◐ · c · d — 12/20 Punkte
+```
+
+- Zeichensystem: `✓` volle Punkte, `◐` teils richtig, `✗` 0 Punkte,
+  `·` noch nicht geprüft — **die Zeichen tragen die Bedeutung**, die Farben
+  (Erfolg/Warnung/Fehler) sind nur zusätzliche Hilfe, nie Farbe allein.
+- Farbe der Symbole: `--farbe-erfolg` / `--farbe-warnung` / `--farbe-fehler`;
+  Grundtext und Punktestand in `--farbe-text-leise`, Punkte fett.
+- Schrift `--text-normal`, kein Rand, keine Fläche — bleibt ruhig wie der
+  Speicher-Hinweis; neue Ansage über `aria-live="polite"`.
+- Punktangabe „(4 Punkte)" in der Aufgabenstellung (`.zaehler`) steht
+  dazupassend leise in `--farbe-text-leise`.
 
 ---
 

@@ -156,6 +156,7 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
       <span class="hinweis">Ziel: in unter 25 Minuten fertig sein.</span>
       <span class="speicher-hinweis" id="speicher-hinweis" aria-live="polite">✓ gespeichert</span>
     </div>
+    <p class="fortschritt" id="fortschritt" aria-live="polite"></p>
   </div>
 
   <div class="karte">
@@ -183,7 +184,7 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </div>
   </div>
 
-  <div class="karte">
+  <div class="karte" id="teil-a">
     <h3>Aufgabentext — Teilaufgaben a) bis d)</h3>
 
     <p><strong>a)</strong> <span class="zaehler">(4 Punkte)</span> Berechnen Sie den
@@ -226,7 +227,7 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </details>
   </div>
 
-  <div class="karte">
+  <div class="karte" id="teil-b">
     <p><strong>b)</strong> <span class="zaehler">(8 Punkte)</span> Berechnen Sie die Selbstkosten
     für den Gesamtauftrag und die Selbstkosten je Stück.</p>
     <div class="antwort-zeile">
@@ -269,7 +270,7 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </details>
   </div>
 
-  <div class="karte">
+  <div class="karte" id="teil-c">
     <p><strong>c)</strong> <span class="zaehler">(4 Punkte)</span> Ermitteln Sie den Angebotspreis
     netto je Stück bei einem kalkulatorischen Gewinnaufschlag von 5 % auf die Selbstkosten.</p>
     <div class="antwort-zeile">
@@ -296,7 +297,7 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </details>
   </div>
 
-  <div class="karte">
+  <div class="karte" id="teil-d">
     <p><strong>d)</strong> <span class="zaehler">(4 Punkte)</span> <strong>Interpretationsfrage:</strong><br>
     Ein Hauptkonkurrent verkauft ein vergleichbares Gerät für <strong>155 € je Stück</strong>.
     Beurteilen Sie: Ist Ihr Angebotspreis aus Teil c) am Markt durchsetzbar?
@@ -611,15 +612,52 @@ function checkD(){
   return ampel('b-d1', dErgebnis, 4, dHinweis);
 }
 
+/* ---------- Fortschritts-Zeile (über der Aufgabe) ----------
+   Zeigt nach jeder Prüfung, wie weit das Üben ist:
+   ✓ = volle Punkte, ◐ = teils, ✗ = 0 Punkte, · = noch nicht geprüft.
+   (Die Zeichen tragen die Bedeutung — die Farbe ist nur zusätzliche Hilfe.) */
+var TEIL_LISTE = ['a','b','c','d'];
+var TEIL_MAX = { a:4, b:8, c:4, d:4 };
+
+/* Merkt sich Punkte und Stand einer Teilaufgabe direkt an ihrer Karte. */
+function teilErgebnisMerken(t, punkte){
+  var karte = document.getElementById('teil-' + t);
+  if (!karte) return;
+  karte.dataset.punkte = String(punkte);
+  karte.dataset.geprueft = '1';
+}
+
+/* Baut die Zeile „a ✓ · b ◐ · c · d — 12/20 Punkte" neu. */
+function fortschrittZeigen(){
+  var ziel = document.getElementById('fortschritt');
+  if (!ziel) return;
+  var summe = 0;
+  var zeile = TEIL_LISTE.map(function(t){
+    var karte = document.getElementById('teil-' + t);
+    if (!karte || karte.dataset.geprueft !== '1') return t + ' ·';
+    var p = parseInt(karte.dataset.punkte, 10) || 0;
+    summe += p;
+    var farbe, zeichen;
+    if (p >= TEIL_MAX[t])      { farbe = 'var(--farbe-erfolg)'; zeichen = '✓'; }
+    else if (p > 0)            { farbe = 'var(--farbe-warnung)'; zeichen = '◐'; }
+    else                       { farbe = 'var(--farbe-fehler)'; zeichen = '✗'; }
+    return '<span style="color:' + farbe + ';">' + t + ' ' + zeichen + '</span>';
+  }).join(' · ');
+  ziel.innerHTML = zeile + ' — <strong>' + summe + '/20 Punkte</strong>';
+}
+
 /* Einzelne Teilaufgaben prüfen (Knöpfe an den Teilaufgaben). */
-function pruefeA(){ checkA(); speichern(); }
-function pruefeB(){ checkB(); speichern(); }
-function pruefeC(){ checkC(); speichern(); }
-function pruefeD(){ checkD(); speichern(); }
+function pruefeA(){ teilErgebnisMerken('a', checkA()); fortschrittZeigen(); speichern(); }
+function pruefeB(){ teilErgebnisMerken('b', checkB()); fortschrittZeigen(); speichern(); }
+function pruefeC(){ teilErgebnisMerken('c', checkC()); fortschrittZeigen(); speichern(); }
+function pruefeD(){ teilErgebnisMerken('d', checkD()); fortschrittZeigen(); speichern(); }
 
 /* ---------- Hauptbewertung (Knopf unten) ---------- */
 function bewerten(){
-  var gesamt = checkA() + checkB() + checkC() + checkD();
+  var punkte = { a: checkA(), b: checkB(), c: checkC(), d: checkD() };
+  var gesamt = TEIL_LISTE.reduce(function(s, t){ return s + punkte[t]; }, 0);
+  TEIL_LISTE.forEach(function(t){ teilErgebnisMerken(t, punkte[t]); });
+  fortschrittZeigen();
   var rueckmeldung;
   if (gesamt >= 18)      rueckmeldung = '🟢 Prüfungsreif!';
   else if (gesamt >= 10) rueckmeldung = '🟡 Solide Grundlage — schau in die Lösungswege, wo Punkte fehlen.';
@@ -637,7 +675,12 @@ var SPEICHER_KEY = 'pruefungstrainer-v1-stand';
 function speichern(){
   var ids = ['a1','a2','b1','b2','c1','d1'];
   var stand = { felder: {}, bewertungen: {}, uhr: sekunden,
-                gesamt: document.getElementById('gesamterg').textContent };
+                gesamt: document.getElementById('gesamterg').textContent,
+                teilStand: {} };
+  TEIL_LISTE.forEach(function(t){
+    var karte = document.getElementById('teil-' + t);
+    if (karte && karte.dataset.geprueft === '1') stand.teilStand[t] = karte.dataset.punkte;
+  });
   ids.forEach(function(id){
     stand.felder[id] = document.getElementById(id).value;
     var box = document.getElementById('b-' + id);
@@ -682,6 +725,11 @@ function laden(){
   });
   if (typeof stand.uhr === 'number' && stand.uhr > 0) sekunden = Math.floor(stand.uhr);
   if (stand.gesamt) document.getElementById('gesamterg').textContent = stand.gesamt;
+  Object.keys(stand.teilStand || {}).forEach(function(t){
+    var karte = document.getElementById('teil-' + t);
+    if (karte){ karte.dataset.punkte = stand.teilStand[t]; karte.dataset.geprueft = '1'; }
+  });
+  fortschrittZeigen();
 
   /* Den zuletzt offenen Reiter wiederherstellen (ohne ihn: Start bei „Nachlesen“). */
   var letzterReiter = null;
@@ -695,6 +743,18 @@ function laden(){
 /* Jede Eingabe in den Antwortfeldern sichern. */
 document.querySelectorAll('.antwort-zeile input, .antwort-zeile textarea').forEach(function(feld){
   feld.addEventListener('input', speichern);
+});
+
+/* Enter in einem Antwortfeld prüft direkt das eigene Teil — so wie der
+   Prüfen-Knopf. Nur bei den Zahlenfeldern: Das Textfeld d) braucht Enter
+   für Zeilenumbrüche. */
+var ENTER_PRUEFER = { a1: 'pruefeA', a2: 'pruefeA', b1: 'pruefeB', b2: 'pruefeB', c1: 'pruefeC' };
+document.querySelectorAll('.antwort-zeile input').forEach(function(feld){
+  var pruefer = ENTER_PRUEFER[feld.id];
+  if (!pruefer) return;
+  feld.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); window[pruefer](); }
+  });
 });
 
 function musterUmschalten(knopf){
@@ -718,6 +778,11 @@ function allesZuruecksetzen(){
     box.classList.remove('sichtbar');
   });
   document.getElementById('gesamterg').textContent = '';
+  TEIL_LISTE.forEach(function(t){
+    var karte = document.getElementById('teil-' + t);
+    if (karte){ delete karte.dataset.punkte; karte.dataset.geprueft = '0'; }
+  });
+  fortschrittZeigen();
   document.getElementById('musterbox').classList.remove('sichtbar');
   document.getElementById('muster-knopf').textContent = '▸ Musterlösung anzeigen';
   uhrZurueck();
@@ -726,32 +791,58 @@ function allesZuruecksetzen(){
 
 /* ---------- Taschenrechner — einer hinter jeder Teilaufgabe ---------- */
 
-/* Die Tasten des Rechners (Reihenfolge = Anordnung im Raster).
-   Oben sind die wissenschaftlichen Tasten: Wurzel, Quadrat, Kehrwert, Vorzeichen. */
+/* Der Tasten-Plan: oben Speicher (M+ / M− / MR / MC), MS-Ziel-Wahl, Ans und
+   die Variablen A bis F — alles im selben 4-Spalten-Raster wie die
+   wissenschaftlichen Tasten und das Zahlen-Raster darunter. */
+var variablenTasten = ['A','B','C','D','E','F'];
 var tastenPlan = [
-  {t:'√', k:'op'}, {t:'x²', k:'op'}, {t:'1/x', k:'op'}, {t:'±', k:'op'},
-  {t:'C', k:'op'}, {t:'⌫', k:'op'}, {t:'÷', k:'op'}, {t:'×', k:'op'},
-  {t:'7'}, {t:'8'}, {t:'9'}, {t:'-', k:'op'},
-  {t:'4'}, {t:'5'}, {t:'6'}, {t:'+', k:'op'},
+  {t:'M+', k:'sp'}, {t:'M−', k:'sp'}, {t:'MR', k:'sp'}, {t:'MC', k:'sp'},
+  {t:'MS', k:'sp'}, {t:'Ans', k:'sp'}, {t:'A', k:'sp'}, {t:'B', k:'sp'},
+  {t:'C', k:'sp'}, {t:'D', k:'sp'}, {t:'E', k:'sp'}, {t:'F', k:'sp'},
+  {t:'(', k:'op'}, {t:')', k:'op'}, {t:'xʸ', k:'op'}, {t:'√', k:'op'},
+  {t:'x²', k:'op'}, {t:'log', k:'op'}, {t:'ln', k:'op'}, {t:'1/x', k:'op'},
+  {t:'±', k:'op'}, {t:'C', k:'op'}, {t:'⌫', k:'op'}, {t:'÷', k:'op'},
+  {t:'7'}, {t:'8'}, {t:'9'}, {t:'×', k:'op'},
+  {t:'4'}, {t:'5'}, {t:'6'}, {t:'-', k:'op'},
+  {t:'1'}, {t:'2'}, {t:'3'}, {t:'+', k:'op'},
   {t:','}, {t:'0', w:2}, {t:'%', k:'op'}, {t:'=', k:'gleich'}
 ];
 
-/* In jeden leeren Rechner-Block ein Display und die Tasten einbauen. */
-document.querySelectorAll('.rechner').forEach(function(r){
-  var html = '<input class="rechner-anzeige" value="0" readonly aria-label="Taschenrechner-Anzeige">';
-  html += '<div class="rechner-tasten">';
-  tastenPlan.forEach(function(k){
+/* Tasten-Zeilen als HTML-Raster bauen. */
+function trZeile(tasten, klasse){
+  var html = '<div class="' + klasse + '">';
+  tasten.forEach(function(k){
     html += '<button type="button"' +
-            (k.k ? ' class="' + k.k + '"' : '') +
+            (k.k ? ' class="' + k.k + '"' : ' class="sp"') +
             (k.w ? ' style="grid-column:span ' + k.w + ';"' : '') +
             '>' + k.t + '</button>';
   });
-  html += '</div>';
+  return html + '</div>';
+}
+
+/* In jeden leeren Rechner-Block Anzeige, Rundung, Verlauf und Tasten einbauen. */
+document.querySelectorAll('.rechner').forEach(function(r){
+  var html = '<input class="rechner-anzeige" value="0" readonly aria-label="Taschenrechner-Anzeige">';
+  html += '<p class="rechner-lager" hidden></p>';
+  html += '<label class="rechner-rundung">Runden auf';
+  html += '<select aria-label="Nachkommastellen"><option value="">automatisch</option>';
+  ['0','1','2','3','4'].forEach(function(n){
+    html += '<option value="' + n + '"' + (n === '2' ? ' selected' : '') + '>' + n + '</option>';
+  });
+  html += '</select></label>';
+  html += '<div class="rechner-verlauf" hidden></div>';
+  html += trZeile(tastenPlan, 'rechner-tasten');
   r.innerHTML = html;
-  r.dataset.disp = '0';   /* was gerade im Display steht */
-  r.dataset.acc  = '';    /* gemerkte Zahl vor dem Rechenzeichen */
-  r.dataset.op   = '';    /* gemerktes Rechenzeichen */
-  r.dataset.neu  = '1';   /* beginnt die nächste Taste eine neue Zahl? */
+  r.dataset.expr = '';   /* der unsichtbare Rechenweg (intern mit Punkt als Komma) */
+  r.dataset.neu  = '1';  /* beginnt die nächste Taste eine neue Zahl? */
+  r.dataset.sto  = '0';  /* wartet MS gerade auf einen Variablen-Buchstaben? */
+  r.dataset.runden = '2';/* rundung: '', '0' … '4' Nachkommastellen — Voreinstellung 2 */
+  r.verlauf = [];        /* letzte 5 Rechnungen */
+  r.vars = {A:0, B:0, C:0, D:0, E:0, F:0};
+  r.mem  = 0;            /* klassischer Speicher für M+ / M− / MR / MC */
+  r.ans  = 0;            /* letztes Ergebnis für Ans */
+  var sel = r.querySelector('.rechner-rundung select');
+  sel.addEventListener('change', function(){ r.dataset.runden = sel.value; });
 });
 
 /* Auf- und zuklappen. */
@@ -769,102 +860,332 @@ document.addEventListener('click', function(e){
   trDruecke(knopf.closest('.rechner'), knopf.textContent);
 });
 
-/* Deutsche Zahl im Display (mit Komma) in eine Zahl zum Rechnen umwandeln. */
-function trZuZahl(text){
-  var z = parseFloat(String(text).replace(/\./g, '').replace(/\s/g, '').replace(',', '.'));
-  return isNaN(z) ? NaN : z;
+/* Fehlende Klammern am Ende ergänzen (Casio macht das beim = genauso). */
+function trAuto(s){
+  var offen = 0;
+  for (var i = 0; i < s.length; i++){
+    if (s[i] === '(') offen++;
+    else if (s[i] === ')') offen--;
+  }
+  while (offen > 0){ s += ')'; offen--; }
+  return s;
 }
 
-/* Zahl fürs Display hübsch formatieren (deutsch, mit Komma). */
-function trFormat(z){
+/* Internen Rechenweg (Punkt als Komma) fürs Display in deutsche Schreibweise
+   bringen: Komma als Dezimaltrennzeichen, Punkte als Tausendertrennzeichen. */
+function trSichtbar(s){
+  if (!s) return '0';
+  var out = '', i = 0;
+  while (i < s.length){
+    var zeichen = s[i];
+    if (zeichen >= '0' && zeichen <= '9'){
+      var m = s.slice(i).match(/^[0-9]+(\.[0-9]*)?/);
+      var zahl = m ? m[0] : '';
+      var teile = zahl.split('.');
+      var ganz = teile[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      out += ganz + (teile.length > 1 ? ',' + teile[1] : '');
+      i += zahl.length;
+    } else {
+      out += (zeichen === '*' ? '×' : zeichen === '/' ? '÷' : zeichen);
+      i++;
+    }
+  }
+  return out;
+}
+
+/* Zahl fürs Display hübsch formatieren (deutsch, mit Komma).
+   n = feste Nachkommastellen ('0' bis '4') oder '' für automatisch. */
+function trFormat(z, n){
   if (!isFinite(z)) return 'Fehler';
+  if (n){   /* n ist '0', '1', '2', '3' oder '4' */
+    var k = parseInt(n, 10);
+    z = Math.round((z + Number.EPSILON) * Math.pow(10, k)) / Math.pow(10, k);
+    if (z === 0) z = 0;   /* aus -0 wird 0 */
+    return z.toLocaleString('de-DE', {minimumFractionDigits: k, maximumFractionDigits: k});
+  }
   return parseFloat(z.toPrecision(12)).toLocaleString('de-DE', {maximumFractionDigits: 8});
 }
 
-/* Rechnen mit zwei Zahlen und einem Rechenzeichen. */
-function trRechnen(a, op, b){
-  if (op === '+') return a + b;
-  if (op === '-') return a - b;
-  if (op === '×') return a * b;
-  if (op === '÷') return b === 0 ? NaN : a / b;   /* Division durch 0 gibt Fehler */
-  return b;
+/* Der Rechenweg in Zeichenketten (Token) zerlegen. */
+function trTokens(s){
+  var liste = [], i = 0;
+  while (i < s.length){
+    if (s.startsWith('log(', i)){ liste.push({t:'f', v:'log'}); i += 4; continue; }
+    if (s.startsWith('ln(',  i)){ liste.push({t:'f', v:'ln'});  i += 3; continue; }
+    if (s.startsWith('√(',   i)){ liste.push({t:'f', v:'sqrt'}); i += 2; continue; }
+    var c = s[i];
+    if (c >= '0' && c <= '9'){
+      var m = s.slice(i).match(/^[0-9]+(\.[0-9]*)?/);
+      liste.push({t:'n', v: parseFloat(m[0])});
+      i += m[0].length;
+      continue;
+    }
+    if ('()'.indexOf(c) >= 0 || c === '%'){ liste.push({t:c, v:c}); i++; continue; }
+    if ('+-*/^'.indexOf(c) >= 0){ liste.push({t:'o', v:c}); i++; continue; }
+    if (variablenTasten.indexOf(c) >= 0){ liste.push({t:'v', v:c}); i++; continue; }
+    throw new Error('unbekanntes Zeichen: ' + c);
+  }
+  return liste;
 }
 
+/* Den Rechenweg ausrechnen — mit richtigem Punktvor-Strich:
+   Klammern, dann Wurzeln/Potenzen/Logarithmen, dann × ÷, dann + −.
+   Bei + und − hat % dort die Casio-Bedeutung:  a + 15 %  rechnet a + a·15/100,
+   bei × und ÷ (und allein) wird der Prozentsatz durch 100 geteilt. */
+function trEval(s, r){
+  var tk = trTokens(s), p = 0;
+  function ist(t, v){ var k = tk[p]; return !!k && k.t === t && (v === undefined || k.v === v); }
+  /* x.p heißt: x wurde als Prozentzahl gemeint — einmal durch 100 teilen. */
+  function norm(x){ if (x.p){ x.v = x.v / 100; x.p = false; } return x; }
+  /* x.p heißt: x wurde als Prozentzahl gemeint — wird genau einmal durch
+     100 geteilt, sobald das Rechenzeichen festlegt, wie 15 % zu lesen ist. */
+  function norm(x){ if (x.p){ x.v = x.v / 100; x.p = false; } return x; }
+  function adder(){
+    var l = mul();
+    while (ist('o','+') || ist('o','-')){
+      var op = tk[p++].v, re = mul();
+      if (re.p){ re.v = l.v * re.v / 100; re.p = false; }   /* a + 15 % = a + a·15/100 */
+      l = {v: op === '+' ? norm(l).v + re.v : norm(l).v - re.v, p:false};
+    }
+    return l;
+  }
+  function mul(){
+    var l = vorzeichen();
+    for (;;){
+      if (ist('o','*') || ist('o','/')){
+        var op = tk[p++].v, re = norm(vorzeichen()); l = norm(l);
+        l = {v: op === '*' ? l.v * re.v : (re.v === 0 ? NaN : l.v / re.v), p:false};
+      } else if (ist('(') || ist('f') || ist('v')){
+        /* 2(3+4) — das Mal-Zeichen zwischen Zahl und Klammer darf entfallen. */
+        var re2 = norm(vorzeichen()); l = norm(l);
+        l = {v: l.v * re2.v, p:false};
+      } else return l;
+    }
+  }
+  function vorzeichen(){
+    if (ist('o','-')){ p++; var x = vorzeichen(); return {v: -x.v, p: x.p}; }
+    return hoch();
+  }
+  /* Hoch (^) bindet stärker als das Vorzeichen: −3² ist −9.
+     Rechts darf wieder ein Vorzeichen folgen (2^−2) — dadurch ist
+     2^3^2 rechts-seitig: erst 3², dann 2 hoch das. */
+  function hoch(){
+    var l = nachher();
+    if (ist('o','^')){
+      p++;
+      var re = vorzeichen();
+      return {v: Math.pow(norm(l).v, norm(re).v), p:false};
+    }
+    return l;
+  }
+  function nachher(){
+    var x = grund();
+    if (ist('%')){ p++; x.p = true; }
+    return x;
+  }
+  function grund(){
+    var k = tk[p];
+    if (!k) throw new Error('Zahl fehlt');
+    if (k.t === 'n'){ p++; return {v: k.v, p:false}; }
+    if (k.t === 'v'){ p++; return {v: r.vars[k.v], p:false}; }
+    if (k.t === '('){ p++; var x = adder(); if (!ist(')')) throw new Error('Klammer fehlt'); p++; return {v: x.v, p: x.p}; }
+    if (k.t === 'f'){
+      p++;
+      var a = adder(); if (ist(')')) p++;   /* Klammer darf auch offen bleiben */
+      return {v: k.v === 'sqrt' ? Math.sqrt(a.v) : k.v === 'log' ? Math.log10(a.v) : Math.log(a.v), p:false};
+    }
+    throw new Error('unerwartetes Zeichen');
+  }
+  var erg = adder();
+  if (p !== tk.length) throw new Error('unverbrauchte Reste');
+  return norm(erg).v;
+}
+
+/* Den Rechenverlauf zeichnen (letzte 5, neueste oben). */
+function trVerlaufZeichnen(r){
+  var box = r.querySelector('.rechner-verlauf');
+  box.innerHTML = r.verlauf.map(function(zeile){ return '<p>' + zeile + '</p>'; }).join('');
+  box.hidden = r.verlauf.length === 0;
+}
+
+/* Zeigt, was im Rechner liegt: der klassische Speicher M und jede belegte
+   Variable A–F — die Zeile bleibt unsichtbar, solange alles auf 0 ist. */
+function trLagerZeigen(r){
+  var box = r.querySelector('.rechner-lager');
+  var teile = [];
+  if (r.mem !== 0) teile.push('M ' + trFormat(r.mem, r.dataset.runden));
+  variablenTasten.forEach(function(b){
+    if (r.vars[b] !== 0) teile.push(b + ' ' + trFormat(r.vars[b], r.dataset.runden));
+  });
+  box.innerHTML = teile.join(' · ');
+  box.hidden = teile.length === 0;
+}
+
+/* Den Bereit-Ring am MS-Knopf anziehen oder abnehmen. */
+function trBereit(r){
+  r.querySelectorAll('.rechner-tasten button').forEach(function(b){
+    b.classList.toggle('bereit', b.textContent === 'MS' && r.dataset.sto === '1');
+  });
+}
+
+/* Rücktaste löscht ganze Zeichen-Paare (log( , ln( , 1/( , √() — nicht einzeln. */
+function trLoescheEnde(s){
+  var paare = ['log(', 'ln(', '1/(', '√('];
+  for (var j = 0; j < paare.length; j++){
+    if (s.slice(-paare[j].length) === paare[j]) return s.slice(0, -paare[j].length);
+  }
+  return s.slice(0, -1);
+}
+
+/* Eine Taste wurde gedrückt. Der Rechenweg wächst als Zeichenkette (intern
+   mit Punkt als Komma und * / ^ statt × ÷ xʸ) und erst das = rechnet ihn aus. */
 function trDruecke(r, t){
-  var disp = r.dataset.disp;
+  var anzeige = r.querySelector('.rechner-anzeige');
+  var expr = r.dataset.expr;
   var neu  = r.dataset.neu === '1';
 
-  if (t.length === 1 && t >= '0' && t <= '9'){   /* nur echte Einzel-Ziffern (nicht '1/x'!) */
-    disp = (neu || disp === '0') ? t : disp + t;
-    r.dataset.neu = '0';
-  } else if (t === ','){
-    if (neu){ disp = '0,'; }
-    else if (disp.indexOf(',') === -1){ disp = disp + ','; }
-    r.dataset.neu = '0';
-  } else if (t === 'C'){
-    r.dataset.acc = ''; r.dataset.op = ''; r.dataset.neu = '1'; disp = '0';
-  } else if (t === '⌫'){
-    if (neu){ disp = '0'; }
-    else { disp = disp.slice(0, -1); if (disp === '' || disp === '-') disp = '0'; }
-  } else if (t === '√' || t === 'x²' || t === '1/x'){
-    /* Wissenschaftliche Tasten: sofort mit der angezeigten Zahl rechnen. */
-    var w = trZuZahl(disp);
-    if (t === '√')   w = Math.sqrt(w);
-    if (t === 'x²')  w = w * w;
-    if (t === '1/x') w = w === 0 ? NaN : 1 / w;
-    if (isFinite(w)){
-      disp = trFormat(w);
-    } else {
-      disp = 'Fehler'; r.dataset.acc = ''; r.dataset.op = '';
+  function aktuellerWert(){
+    try { return trEval(trAuto(expr), r); } catch (err) { return NaN; }
+  }
+  function verlauf(zeile){
+    r.verlauf.unshift(zeile);
+    if (r.verlauf.length > 5) r.verlauf.length = 5;
+    trVerlaufZeichnen(r);
+  }
+
+  var ziel = variablenTasten.indexOf(t) >= 0;   /* Variable A–F angetippt */
+  var fertig = false;
+  var disp = null;   /* fertiges Ergebnis fertig gerundet (sonst Rechenweg zeigen) */
+
+  r.dataset.fehler = '0';
+
+  /* MS wartet auf ein Ziel: Buchstabe speichert den aktuellen Wert, MS
+     noch einmal bricht ab. */
+  if (r.dataset.sto === '1' && (t === 'MS' || ziel)){
+    r.dataset.sto = '0';
+    if (ziel){
+      var w = aktuellerWert();
+      if (isFinite(w)){ r.vars[t] = w; verlauf(t + ' ← ' + trFormat(w, r.dataset.runden)); }
+      else verlauf(t + ' ← Fehler');
+      neu = true;   /* die Eingabe ist damit abgeschlossen (wie beim =) */
     }
-    r.dataset.neu = '1';
-  } else if (t === '±'){
-    /* Vorzeichen wechseln — auch schon bei laufender Eingabe. */
-    if (disp !== '0' && disp !== 'Fehler'){
-      disp = (disp.charAt(0) === '-') ? disp.slice(1) : '-' + disp;
-      r.dataset.neu = '0';
-    }
-  } else if (t === '%'){
-    /* Prozent-Taste: angezeigte Zahl durch 100 teilen (50 % wird zu 0,5).
-       So kann man z. B. 250.000 × 50 % = 125.000 rechnen. */
-    var p = trZuZahl(disp);
-    if (isFinite(p)){
-      disp = trFormat(p / 100);
-    } else {
-      disp = 'Fehler'; r.dataset.acc = ''; r.dataset.op = '';
-    }
-    r.dataset.neu = '1';
-  } else if (t === '+' || t === '-' || t === '×' || t === '÷'){
-    var a1 = trZuZahl(disp);
-    if (r.dataset.op && !neu && isFinite(a1)){
-      /* Die gemerkte Zahl ist intern gespeichert (mit Punkt) —
-         deshalb parseFloat, NICHT trZuZahl (der würde den Punkt
-         als Tausender-Punkt lesen und die Zahl verfälschen!). */
-      a1 = trRechnen(parseFloat(r.dataset.acc), r.dataset.op, a1);
-    }
-    if (isFinite(a1)){
-      r.dataset.acc = String(a1);
-      r.dataset.op  = t;
-      disp = trFormat(a1);
-      r.dataset.neu = '1';
-    } else {
-      r.dataset.acc = ''; r.dataset.op = '';
-      disp = 'Fehler';
-      r.dataset.neu = '1';
-    }
-  } else if (t === '='){
-    if (r.dataset.op){
-      var ergebnis = trRechnen(parseFloat(r.dataset.acc), r.dataset.op, trZuZahl(disp));
-      disp = isFinite(ergebnis) ? trFormat(ergebnis) : 'Fehler';
-      r.dataset.acc = ''; r.dataset.op = ''; r.dataset.neu = '1';
+    trBereit(r);
+    fertig = true;
+  }
+
+  if (!fertig){
+    if (/^[0-9]$/.test(t)){
+      expr = (neu || expr === '0') ? t : expr + t;
+      neu = false;
+    } else if (t === ','){
+      if (neu){ expr = '0.'; }
+      else {
+        var zahl = expr.match(/[0-9.]+$/);
+        if (zahl){ if (zahl[0].indexOf('.') < 0) expr += '.'; }
+        else expr += '0.';
+      }
+      neu = false;
+    } else if (t === 'C'){
+      expr = ''; neu = true;
+    } else if (t === '⌫'){
+      if (neu){ expr = ''; }
+      else { expr = trLoescheEnde(expr); }
+    } else if (t === '√'){
+      expr = (neu ? '' : expr) + '√('; neu = false;
+    } else if (t === 'log'){
+      expr = (neu ? '' : expr) + 'log('; neu = false;
+    } else if (t === 'ln'){
+      expr = (neu ? '' : expr) + 'ln('; neu = false;
+    } else if (t === '1/x'){
+      expr = (neu ? '' : expr) + '1/('; neu = false;
+    } else if (t === 'xʸ' || t === 'x²'){
+      /* Nur anhängen, wenn davor eine Zahl/Klammer/Variable steht. */
+      if (/[0-9)%)]$|[A-F]$/.test(expr)) expr += (t === 'x²' ? '^2' : '^');
+    } else if (t === '('){
+      expr = (neu ? '' : expr) + '('; neu = false;
+    } else if (t === ')'){
+      var offene  = (expr.match(/\(/g) || []).length;
+      var geschl  = (expr.match(/\)/g) || []).length;
+      if (offene > geschl){ expr = expr + ')'; neu = false; }
+    } else if (t === '±'){
+      /* Vorzeichen der gerade getippten Zahl drehen. */
+      var m = expr.match(/([0-9.]+)$/);
+      if (m){
+        var i = m.index;
+        if (i > 0 && expr[i-1] === '-' && (i === 1 || '+-*/^('.indexOf(expr[i-2]) >= 0)){
+          expr = expr.slice(0, i - 1) + expr.slice(i);
+        } else {
+          expr = expr.slice(0, i) + '-' + expr.slice(i);
+        }
+        neu = false;
+      }
+    } else if (t === '%'){
+      if (/[0-9)%)]$|[A-F]$/.test(expr)) expr += '%';
+    } else if (t === '+' || t === '-' || t === '×' || t === '÷'){
+      var op = t === '×' ? '*' : t === '÷' ? '/' : t;
+      var letzter = expr.slice(-1);
+      if (expr === ''){
+        expr = (op === '-') ? '-' : '0' + op;
+      } else if ('+-*/^'.indexOf(letzter) >= 0){
+        expr = (op === '-') ? expr + op : expr.slice(0, -1) + op;
+      } else if (letzter === '(' && op === '-'){
+        expr += op;
+      } else if (letzter !== '('){
+        expr += op;
+      }
+      neu = false;
+    } else if (t === 'M+' || t === 'M−'){
+      var zw = aktuellerWert();
+      if (isFinite(zw)){
+        r.mem = t === 'M+' ? r.mem + zw : r.mem - zw;
+        verlauf(t + ' → ' + trFormat(r.mem, r.dataset.runden));
+        neu = true;   /* die Eingabe ist damit abgeschlossen (wie beim =) */
+      } else verlauf(t + ' — Fehler');
+    } else if (t === 'MC'){
+      r.mem = 0; verlauf('M gelöscht');
+    } else if (t === 'MR'){
+      expr = (neu ? '' : expr) + (r.mem < 0 ? '(' + r.mem + ')' : String(r.mem));
+      neu = false;
+    } else if (t === 'Ans'){
+      expr = (neu ? '' : expr) + (r.ans < 0 ? '(' + r.ans + ')' : String(r.ans));
+      neu = false;
+    } else if (ziel){
+      expr = (neu ? '' : expr) + String(r.vars[t]); neu = false;
+    } else if (t === 'MS'){
+      r.dataset.sto = '1'; trBereit(r);
+    } else if (t === '='){
+      if (expr){
+        var z;
+        try { z = trEval(trAuto(expr), r); } catch (err) { z = NaN; }
+        z = isFinite(z) ? parseFloat(z.toPrecision(12)) : NaN;
+        if (isFinite(z)){
+          r.ans = z;
+          disp = trFormat(z, r.dataset.runden);   /* gerundet zeigen */
+          /* Allein getippte Zahlen nicht in den Verlauf schreiben. */
+          if (!/^-?[0-9.]+$/.test(expr)){
+            verlauf(trSichtbar(trAuto(expr)) + ' = ' + disp);
+          }
+          expr = String(z);
+        } else {
+          expr = '';
+          r.dataset.fehler = '1';
+        }
+        neu = true;
+      }
     }
   }
 
-  r.dataset.disp = disp;
-  r.querySelector('.rechner-anzeige').value = disp;
+  r.dataset.expr = expr;
+  r.dataset.neu = neu ? '1' : '0';
+  anzeige.classList.toggle('fehler', r.dataset.fehler === '1');
+  anzeige.value = r.dataset.fehler === '1' ? 'Fehler'
+                : (disp !== null ? disp : trSichtbar(expr));
+  anzeige.scrollLeft = anzeige.scrollWidth;   /* ganz rechts bleiben */
+  trLagerZeigen(r);
 }
 
 laden();        /* Gespeicherten Stand zurückholen — danach zeigt uhrAnzeige() die alte Zeit */
+fortschrittZeigen();   /* Fortschritts-Zeile — auch beim allerersten Mal zeigen (0/20) */
 uhrAnzeige();
 </script>
 </body>

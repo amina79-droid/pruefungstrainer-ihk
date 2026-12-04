@@ -13,6 +13,7 @@
 .local/
 .npm/
 .vscode-oss-shared/
+.vorschau-ordner
 
 # Verlauf und Systemdateien
 .bash_history

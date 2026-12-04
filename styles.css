@@ -99,7 +99,8 @@ select option{background:var(--farbe-flaeche);color:var(--farbe-text);}
   clip:rect(0 0 0 0);white-space:nowrap;}
 
 /* ---------- Reiter ---------- */
-nav.reiter{display:flex;background:var(--farbe-hintergrund);
+nav.reiter{display:flex;gap:calc(.5 * var(--abstand));
+  background:var(--farbe-hintergrund);
   border-bottom:1px solid var(--farbe-rand);position:sticky;top:0;z-index:5;}
 nav.reiter button{flex:1;padding:calc(.75 * var(--abstand)) calc(.25 * var(--abstand));
   min-height:44px;border:none;background:none;font-size:var(--text-normal);cursor:pointer;
@@ -180,7 +181,9 @@ details[open] summary{border-radius:var(--ecke) var(--ecke) 0 0;}
 .btn.zweit{background:var(--farbe-flaeche);color:var(--farbe-haupt-text);
   border:1px solid var(--farbe-rand);}
 .btn.zweit:hover{border-color:var(--farbe-haupt-text);}
-.karte .btn{margin:calc(.25 * var(--abstand)) calc(.25 * var(--abstand)) calc(.25 * var(--abstand)) 0;}
+/* Zwischen zwei Knöpfen liegen mindestens 8 Pixel (½ --abstand),
+   damit der Daumen den anderen Knopf nicht versehentlich erwischt. */
+.karte .btn{margin:calc(.5 * var(--abstand)) calc(.5 * var(--abstand)) calc(.5 * var(--abstand)) 0;}
 .btn.aufklapp{background:none;border:none;color:var(--farbe-haupt-text);font-weight:600;
   text-decoration:underline;}
 .btn.aufklapp:hover{filter:none;}
@@ -194,7 +197,7 @@ details[open] summary{border-radius:var(--ecke) var(--ecke) 0 0;}
   text-align:right;border:1px solid var(--farbe-rand);border-radius:var(--ecke);
   background:var(--farbe-flaeche);color:var(--farbe-text);font-variant-numeric:tabular-nums;}
 .rechner-tasten{display:grid;grid-template-columns:repeat(4,1fr);
-  gap:calc(.25 * var(--abstand));margin-top:calc(.5 * var(--abstand));}
+  gap:calc(.5 * var(--abstand));margin-top:calc(.5 * var(--abstand));}
 .rechner-tasten button{padding:calc(.5 * var(--abstand)) 0;min-height:48px;
   font-size:var(--text-normal);border:1px solid var(--farbe-rand);
   border-radius:var(--ecke);background:var(--farbe-flaeche);color:var(--farbe-text);
@@ -215,6 +218,19 @@ details[open] summary{border-radius:var(--ecke) var(--ecke) 0 0;}
 .punkte{font-size:var(--text-gross);font-weight:700;margin-top:calc(.75 * var(--abstand));}
 .speicher-hinweis{visibility:hidden;color:var(--farbe-erfolg);font-size:var(--text-normal);}
 .speicher-hinweis.sichtbar{visibility:visible;}
+
+/* ---------- Haupt-Knopf auf dem Handy (daumenfreundlich) ----------
+   Auf schmalen Bildschirmen klebt der Haupt-Knopf unten am Bildschirmrand,
+   solange sein Reiter sichtbar ist. So bleibt die wichtigste Aktion
+   („Zur Aufgabe üben“ / „Antworten bewerten“) immer in Daumenweite.
+   Neben-Knöpfe (.zweit) und Aufklapper (.aufklapp) bleiben im Textfluss. */
+@media (max-width: 720px){
+  .btn:not(.zweit):not(.aufklapp){
+    position:fixed;left:var(--abstand);right:var(--abstand);
+    bottom:calc(.5 * var(--abstand));width:auto;z-index:10;
+  }
+  body{padding-bottom:calc(5 * var(--abstand));}   /* Platz, damit nichts unter dem Knopf stecken bleibt */
+}
 
 /* ---------- Sonstiges ---------- */
 .muster{display:none;}

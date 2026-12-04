@@ -206,6 +206,21 @@ Gruppe wirken.
 - Abstand zur nächsten Karte: `--abstand`
 - Schrift: Überschrift `--text-gross`, Inhalt `--text-normal` in `--farbe-text`
 
+### Klebriger Haupt-Knopf auf dem Handy
+
+Auf schmalen Bildschirmen (bis 720 px) klebt der Haupt-Knopf unten am
+Bildschirmrand fest — die eine Aktion, die jetzt zählt („Zur Aufgabe üben“ im
+Reiter Nachlesen, „Antworten bewerten“ im Reiter Bearbeiten), bleibt so immer
+in Daumenweite. Der Haupt-Knopf füllt dabei die Bildschirmbreite abzüglich
+`--abstand` an beiden Seiten und sitzt `calc(.5 * var(--abstand))` über dem
+Rand; der Seiteninhalt bekommt unten so viel Platz, dass nichts unter dem
+Knopf stecken bleibt. Neben-Knöpfe und Aufklapper bleiben im Textfluss.
+
+- Umsetzung: über eine Media-Query `(max-width: 720px)`, nur für den
+  Haupt-Knopf — auf großen Bildschirmen bleibt er im Textfluss.
+- Farben und Maße unverändert: Füllung `--farbe-haupt`, Schrift
+  `--farbe-auf-haupt`, Eckradius `--ecke`, Mindesthöhe 44px.
+
 ### Eingabefeld mit Beschriftung
 
 Jedes Eingabefeld hat immer eine sichtbare Beschriftung **oberhalb** des Feldes

@@ -15,6 +15,13 @@ Ein Prüfungstrainer für die IHK-Weiterbildung: Er zeigt eine Prüfungsaufgabe 
 - Button „Auswerten": Ampel-Bewertung (grün/gelb/rot) mit Punkten, Musterlösung und aufklappbarem Lösungsweg
 - Ohne Login, kostenlos, funktioniert am Handy und am Computer
 
+## Design
+
+Das Aussehen der App folgt einem Design-System (Tokens, Komponenten, Regeln —
+beschrieben in DESIGN.md). Alle Farben, Schriftgrößen und Bausteine kann man
+auf der Styleguide-Seite ansehen, auch hell und dunkel:
+**[pruefungstrainer-ihk.vercel.app/styleguide.html](https://pruefungstrainer-ihk.vercel.app/styleguide.html)**
+
 ## Öffnen
 
 Die Datei `index.html` im Browser öffnen — zum Beispiel per Doppelklick. Es wird nichts aus dem Internet geladen und kein Programm gebraucht.

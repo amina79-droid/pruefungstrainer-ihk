@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design-Guide — Prüfungstrainer IHK</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+/* --- Nur für diese Dokumentations-Seite: alles aus denselben Tokens ---
+   Zeigt Knopf-Zustände nach (Hover, Fokus), ohne auf Interaktion zu warten. */
+.demo-hover-haupt{filter:brightness(.9);}
+.demo-hover-zweit{border-color:var(--farbe-haupt-text);}
+.demo-fokus{outline:2px solid var(--farbe-haupt-text);outline-offset:2px;}
+
+/* Farb-Muster: Karten im Raster, oben der Farbstreifen, drunter Name + Wert */
+.swatches{display:grid;gap:var(--abstand);
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+.swatch{border:1px solid var(--farbe-rand);border-radius:var(--ecke);
+  overflow:hidden;background:var(--farbe-flaeche);}
+.swatch-chip{height:calc(4 * var(--abstand));border-bottom:1px solid var(--farbe-rand);}
+.swatch-zeile{padding:calc(.5 * var(--abstand)) calc(.75 * var(--abstand));}
+.swatch-zeile code{font-family:inherit;font-weight:700;display:block;}
+.swatch-zeile .hinweis{margin:0;word-break:break-all;}
+
+/* Auf dieser Seite klebt kein Knopf am Handy-Rand — sie zeigt nur Zustände. */
+@media (max-width: 720px){
+  .btn:not(.zweit):not(.aufklapp){position:static;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kopf-oben">
+    <h1>🎨 Design-Guide</h1>
+    <button type="button" id="thema-knopf" class="btn zweit thema-knopf">
+      <span id="thema-symbol" aria-hidden="true">🌙</span>
+      <span id="thema-ankuendigung" class="nur-sprache">Dunkle Farben einschalten</span>
+    </button>
+  </div>
+  <p class="kopf-beschreibung">Alle Farben, Größen und Bausteine der App auf einer
+  Seite — so sieht das Design-System aus (siehe DESIGN.md).</p>
+</header>
+
+<main>
+
+<!-- ==================== FARBE ==================== -->
+<section>
+  <h2>Farben</h2>
+  <p class="hinweis">Jede Farbe der App ist ein Token aus <code>styles.css</code>.
+  Die Werte wechseln mit hell und dunkel — mit dem 🌙/☀️-Knopf oben kannst du
+  beides ansehen.</p>
+
+  <div class="swatches" style="margin-top:calc(1.5 * var(--abstand));">
+    <div class="swatch"><div class="swatch-chip" style="background:var(--farbe-haupt);"></div>
+      <div class="swatch-zeile"><code>--farbe-haupt</code>
+      <p class="hinweis">Markenfarbe, Fläche des Haupt-Knopfes — Wert: <span data-token="--farbe-haupt"></span></p></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:var(--farbe-kopf);"></div>
+      <div class="swatch-zeile"><code>--farbe-kopf</code>
+      <p class="hinweis">Das Kopfbanner — Wert: <span data-token="--farbe-kopf"></span></p></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:var(--farbe-auf-haupt);"></div>
+      <div class="swatch-zeile"><code>--farbe-auf-haupt</code>
+      <p class="hinweis">Schrift auf der Hauptfarbe — Wert: <span data-token="--farbe-auf-haupt"></span></p></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:var(--farbe-haupt-text);"></div>
+      <div class="swatch-zeile"><code>--farbe-haupt-text</code>
+      <p class="hinweis">Text, Links, Ränder in der Markenfarbe — Wert: <span data-token="--farbe-haupt-text"></span></p></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:var(--farbe-hintergrund);"></div>
+      <div class="swatch-zeile"><code>--farbe-hintergrund</code>
+      <p class="hinweis">Die Seite dahinter — Wert: <span data-token="--farbe-hintergrund"></span></p></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:var(--farbe-flaeche);"></div>
+      <div class="swatch-zeile"><code>--farbe-flaeche</code>
+      <p class="hinweis">Karten und Felder — Wert: <span data-token="--farbe-flaeche"></span></p></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:var(--farbe-text);"></div>
+      <div class="swatch-zeile"><code>--farbe-text</code>
+      <p class="hinweis">Normaler Lesetext — Wert: <span data-token="--farbe-text"></span></p></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:var(--farbe-text-leise);"></div>
+      <div class="swatch-zeile"><code>--farbe-text-leise</code>
+      <p class="hinweis">Hinweise, Quellen, Platzhalter — Wert: <span data-token="--farbe-text-leise"></span></p></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:var(--farbe-rand);"></div>
+      <div class="swatch-zeile"><code>--farbe-rand</code>
+      <p class="hinweis">Dünne Linien und Ränder — Wert: <span data-token="--farbe-rand"></span></p></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:var(--farbe-erfolg);"></div>
+      <div class="swatch-zeile"><code>--farbe-erfolg</code>
+      <p class="hinweis">„richtig" — nur Rand und Text — Wert: <span data-token="--farbe-erfolg"></span></p></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:var(--farbe-warnung);"></div>
+      <div class="swatch-zeile"><code>--farbe-warnung</code>
+      <p class="hinweis">„teils richtig" — nur Rand und Text — Wert: <span data-token="--farbe-warnung"></span></p></div></div>
+    <div class="swatch"><div class="swatch-chip" style="background:var(--farbe-fehler);"></div>
+      <div class="swatch-zeile"><code>--farbe-fehler</code>
+      <p class="hinweis">„falsch" — nur Rand und Text — Wert: <span data-token="--farbe-fehler"></span></p></div></div>
+  </div>
+</section>
+
+<!-- ==================== SCHRIFT ==================== -->
+<section>
+  <h2>Schrift</h2>
+  <div class="karte">
+    <h3>Schriftgrößen</h3>
+    <p style="font-size:var(--text-normal);"><code>--text-normal</code> (16px):
+    der normale Text — auch die kleinste erlaubte Größe.</p>
+    <p style="font-size:var(--text-gross);"><code>--text-gross</code> (20px):
+    wichtiger Text, z. B. Unterzeilen oder Ergebnisse.</p>
+    <p style="font-size:var(--text-titel);font-weight:600;"><code>--text-titel</code> (28px):
+    Überschriften der Seiten (h1/h2).</p>
+    <p class="hinweis">Familie über <code>--schrift</code>: die Bildschirmschrift
+    des Geräts — nichts wird aus dem Internet geladen. Abstände stammen aus
+    <code>--abstand</code> (16px) und seinen Vielfachen, Ecken aus
+    <code>--ecke</code> (12px), die Inhaltsbreite aus <code>--breite-maximum</code>
+    (720px).</p>
+  </div>
+</section>
+
+<!-- ==================== KNÖPFE ==================== -->
+<section>
+  <h2>Knöpfe</h2>
+  <p class="hinweis">Diese Seite erklärt das Design — sie zeigt deshalb Knöpfe
+  in allen Zuständen nebeneinander. <strong>In der App selbst gilt: genau
+  ein Haupt-Knopf pro Sicht.</strong></p>
+
+  <div class="karte">
+    <h3>Haupt-Knopf (füllt, dunkelgrün)</h3>
+    <p>
+      <button type="button" class="btn">Normal</button>
+      <button type="button" class="btn demo-hover-haupt">Hover</button>
+      <button type="button" class="btn demo-fokus">Fokus</button>
+      <button type="button" class="btn" disabled>Deaktiviert</button>
+    </p>
+    <p class="hinweis">Hover dunkelt die Füllung etwas ab · Fokus umrandet mit
+    <code>--farbe-haupt-text</code> (2px, versetzt 2px) · Deaktiviert bleibt
+    leserlich, klickt aber nicht.</p>
+
+    <h3>Neben-Knopf (nur Rahmen, hell)</h3>
+    <p>
+      <button type="button" class="btn zweit">Normal</button>
+      <button type="button" class="btn zweit demo-hover-zweit">Hover</button>
+      <button type="button" class="btn zweit demo-fokus">Fokus</button>
+      <button type="button" class="btn zweit" disabled>Deaktiviert</button>
+    </p>
+    <p class="hinweis">Beim Neben-Knopf zeigt der Hover den Rand in
+    <code>--farbe-haupt-text</code> statt einer dunkleren Fläche.</p>
+  </div>
+</section>
+
+<!-- ==================== KARTE ==================== -->
+<section>
+  <h2>Karte</h2>
+  <div class="karte">
+    <h3>Titel der Karte</h3>
+    <p>Der Behälter für alles: Erklärungen, Aufgaben, Formeln, Musterlösungen.
+    Füllung <code>--farbe-flaeche</code>, dünner Rand <code>--farbe-rand</code>,
+    runde Ecken, Innenabstand <code>--abstand</code> — so wirken zusammengehörige
+    Inhalte wie eine Einheit.</p>
+  </div>
+</section>
+
+<!-- ==================== EINGABEFELD ==================== -->
+<section>
+  <h2>Eingabefeld mit Beschriftung</h2>
+  <div class="karte">
+    <div class="antwort-zeile">
+      <label for="demo-feld">Selbstkosten je Stück in €</label>
+      <input type="text" id="demo-feld" value="160,00">
+    </div>
+    <p class="hinweis">Die Beschriftung steht sichtbar über dem Feld, das Feld
+    ist mindestens 44px hoch (Daumen-Regel), der Fokus bekommt dieselbe
+    Umrandung wie Knöpfe. Tippe in das Feld, um den Fokus zu sehen.</p>
+  </div>
+</section>
+
+<!-- ==================== HINWEISE ==================== -->
+<section>
+  <h2>Hinweise für Erfolg, Warnung und Fehler</h2>
+  <p class="hinweis">Bauplan: farbiger Rand und farbiger Text — <strong>nie eine
+  voll gefärbte Fläche</strong>. Farbe trägt nie allein die Bedeutung, das
+  Wort („richtig" / „falsch") steht immer daneben.</p>
+
+  <div class="karte">
+    <div class="bewertung sichtbar" style="border-color:var(--farbe-erfolg);">
+      <strong style="color:var(--farbe-erfolg);">✓ Richtig — 2/2 Punkte</strong>
+      <p style="margin:calc(.25 * var(--abstand)) 0 0;color:var(--farbe-text);">
+      Deine Rechnung stimmt vollständig.</p>
+    </div>
+    <div class="bewertung sichtbar" style="border-color:var(--farbe-warnung);">
+      <strong style="color:var(--farbe-warnung);">◐ Teils richtig — 1/2 Punkte</strong>
+      <p style="margin:calc(.25 * var(--abstand)) 0 0;color:var(--farbe-text);">
+      Der Rechenweg passt, aber prüfe das Ergebnis.</p>
+    </div>
+    <div class="bewertung sichtbar" style="border-color:var(--farbe-fehler);">
+      <strong style="color:var(--farbe-fehler);">✗ Noch nicht richtig — 0/2 Punkte</strong>
+      <p style="margin:calc(.25 * var(--abstand)) 0 0;color:var(--farbe-text);">
+      Prüfe den letzten Schritt im Lösungsweg.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== AUFKLAPPER ==================== -->
+<section>
+  <h2>Aufklapper mit Lösungsweg</h2>
+  <div class="karte">
+    <details>
+      <summary>▸ Lösungsweg Schritt für Schritt anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Summe bilden</h4>
+        <p>Zuerst werden alle Kostenpositionen addiert — hier mit erfundenen
+        Beispieldaten.</p>
+      </div>
+    </details>
+    <p class="hinweis">Der Aufklapper ruht, bis man ihn antippt — Erklärungen
+    stehen bereit, ohne die Seite laut zu machen.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Prüfungstrainer IHK · Design-System (siehe DESIGN.md) · alle Werte aus den
+  Tokens in <code>styles.css</code> — hell und dunkel aus denselben Tokens.
+</footer>
+
+<script>
+/* ---------- Hell/Dunkel-Umschalter (gleiche Logik wie index.html) ---------- */
+var THEMEN_SPEICHER = 'pruefungstrainer-theme';
+
+function aktivesThema(){
+  var gewaehlt = document.documentElement.getAttribute('data-theme');
+  if (gewaehlt) return gewaehlt;
+  return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      ? 'dunkel' : 'hell';
+}
+function themaKnopfAuffrischen(){
+  var symbol = document.getElementById('thema-symbol');
+  var text = document.getElementById('thema-ankuendigung');
+  if (!symbol || !text) return;
+  if (aktivesThema() === 'dunkel'){
+    symbol.textContent = '☀️';
+    text.textContent = 'Helle Farben einschalten';
+  } else {
+    symbol.textContent = '🌙';
+    text.textContent = 'Dunkle Farben einschalten';
+  }
+}
+(function(){
+  var knopf = document.getElementById('thema-knopf');
+  var gewaehlt = null;
+  try { gewaehlt = localStorage.getItem(THEMEN_SPEICHER); } catch (e) { /* ohne Speicher weiter */ }
+  if (gewaehlt === 'hell' || gewaehlt === 'dunkel'){
+    document.documentElement.setAttribute('data-theme', gewaehlt);
+  }
+  themaKnopfAuffrischen();
+  knopf.addEventListener('click', function(){
+    var naechstes = (aktivesThema() === 'dunkel') ? 'hell' : 'dunkel';
+    document.documentElement.setAttribute('data-theme', naechstes);
+    try { localStorage.setItem(THEMEN_SPEICHER, naechstes); } catch (e) { /* ohne Speicher weiter */ }
+    themaKnopfAuffrischen();
+    farbwerteEintragen();
+  });
+})();
+
+/* ---------- Farbwerte live anzeigen: immer die gerade sichtbaren Tokens ---------- */
+function farbwerteEintragen(){
+  var stil = getComputedStyle(document.documentElement);
+  document.querySelectorAll('[data-token]').forEach(function(knoten){
+    knoten.textContent = stil.getPropertyValue(knoten.dataset.token).trim();
+  });
+}
+farbwerteEintragen();
+</script>
+
+</body>
+</html>

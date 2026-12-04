@@ -16,7 +16,7 @@ Ein Thema (**Zuschlagskalkulation**, Selbstkosten und Verkaufspreis) mit **einer
 - Der Nutzer kann in jedem Thema zwischen drei Reitern wechseln: **Nachlesen**, **Formeln**, **Bearbeiten**.
 - Der Nutzer kann im Reiter „Nachlesen" das Thema als verständliche Erklärung in ganzen Sätzen lesen, alle Abkürzungen ausgeschrieben.
 - Der Nutzer kann im Reiter „Formeln" alle Formeln in eigener, klarer Darstellung sehen — geschrieben so, dass man sie direkt neben der Formelsammlung benutzen kann, mit Fundstelle zum Nachblättern (Zuschlagskalkulation: Kapitel 2 Rechnungswesen).
-- Der Nutzer kann im Reiter „Bearbeiten" eine Prüfungsaufgabe mit Ausgangssituation, Teilaufgaben a/b/c und Anlagentabelle sehen.
+- Der Nutzer kann im Reiter „Bearbeiten" eine Prüfungsaufgabe mit Ausgangssituation, Teilaufgaben a bis d und Anlagentabelle sehen.
 - Der Nutzer kann die Bearbeitungszeit mit einer Stoppuhr (Start/Stopp) messen; die vorgesehene Zeit ist angegeben.
 - Der Nutzer kann unter jeder Teilaufgabe sein Ergebnis in ein großes Eingabefeld tippen (Zahl oder eigener Text).
 - Der Nutzer kann über einen Button einen Taschenrechner einblenden und nutzen.
@@ -49,9 +49,10 @@ Version 1 trifft keine Aussage über: konkrete KI-Kosten und Datenschutz im Deta
 ## 7. Daten (nur erfundene Beispieldaten)
 
 - **Thema:** „Zuschlagskalkulation", Erklärtext, Formelliste mit Fundstelle (Kapitel 2 Rechnungswesen).
-- **Aufgabe:** Ausgangssituation „Maschinenfabrik Adler GmbH, Angebotskalkulation für 20 Getriebegehäuse", Teilaufgaben a) Selbstkosten = 118.250 €, b) Angebotspreis = 137.170 €, c) Interpretation in eigenen Worten, Bearbeitungszeit 25 Minuten, 30 Punkte.
-- **Anlage:** Tabelle mit Fertigungsmaterial 62.500 €, Fertigungslöhne 30.000 €, Materialgemeinkosten 15 %, Fertigungsgemeinkosten 60 %, Verwaltungsgemeinkosten 8 %, Vertriebsgemeinkosten 4 %, Gewinnzuschlag 10 %.
-- **Musterlösung:** Rechenweg mit allen Zwischenschritten, dazu Schlüsselwörter zur Textbewertung, z. B. „Gemeinkosten", „Zuschlagssatz", „Kostenstelle".
+- **Aufgabe:** Ausgangssituation „Nordblech Maschinenbau GmbH, geplanter Angebotspreis für die Bohrmaschine „NB 200", 6.000 Stück". Teilaufgaben: a) Material- und Fertigungsgemeinkostenzuschlagssatz (je 2 Punkte), b) Selbstkosten je Auftrag und je Stück (je 4 Punkte), c) Angebotspreis netto je Stück (4 Punkte), d) Beurteilung: durchsetzbar bei 155 € Konkurrenzpreis? Zwei Reaktionsmöglichkeiten (4 Punkte). Bearbeitungszeit 25 Minuten, 20 Punkte.
+- **Ergebnisse:** a) 50 % / 120 %; b) Selbstkosten 960.000 €, je Stück 160,00 €; c) Angebotspreis netto je Stück 168,00 € (Auftrag 1.008.000 €, Gewinn 48.000 €); d) Bewertung über Schlüsselwörter.
+- **Anlage:** Tabelle mit Materialeinzelkosten 250.000 €, Materialgemeinkosten 125.000 €, Fertigungslöhne (Lohnsumme) 180.000 €, Fertigungsgemeinkosten 216.000 €, Sondereinzelkosten der Fertigung 29.000 €, Verwaltungsgemeinkosten 8 % (auf Herstellkosten), Vertriebsgemeinkosten 12 % (auf Herstellkosten), kalkulatorischer Gewinnaufschlag 5 % (auf Selbstkosten).
+- **Musterlösung:** Kalkulationsschema mit allen Zwischenschritten, dazu Schlüsselwörter zur Textbewertung, z. B. „Kosten senken", „Gewinn", „Qualität".
 - **Ergebnisse des Nutzers:** Antwort pro Teilaufgabe, Ampel und Punkte, gespeicherte Zeit.
 
 ## 8. Fertig ist Version 1, wenn:

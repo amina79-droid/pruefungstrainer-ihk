@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prüfungstrainer IHK — Zuschlagskalkulation (V1)</title>
+<title>Prüfungstrainer IHK (V1)</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -22,8 +22,8 @@
     <label for="thema">Thema wählen (Prüfungsteil 1: Wirtschaftliches Handeln und betrieblicher Leistungsprozess)</label>
     <select id="thema">
       <option value="zuschlag" selected>Zuschlagskalkulation (Rechnungswesen)</option>
-      <option value="deckung" disabled>Deckungsbeitrag (erscheint später)</option>
-      <option value="breakeven" disabled>Break-even (erscheint später)</option>
+      <option value="deckung">Deckungsbeitrag (Rechnungswesen)</option>
+      <option value="breakeven">Break-even / Gewinnschwelle (Rechnungswesen)</option>
     </select>
   </div>
 </header>
@@ -36,13 +36,15 @@
 
 <main>
 
-<!-- ==================== REITER 1: NACHLESEN ==================== -->
-<section role="tabpanel" id="tab-nachlesen" class="aktiv">
+<!-- ==================== THEMA: ZUSCHLAGSKALKULATION ==================== -->
+<div class="thema-bereich" data-thema="zuschlag">
+
+<section role="tabpanel" data-tab="nachlesen" class="aktiv">
   <h2>Zuschlagskalkulation</h2>
 
   <div class="startbereich">
     <p class="startbereich-frage">Bereit zum Üben?</p>
-    <button type="button" id="start-knopf" class="btn">✍️ Zur Aufgabe üben</button>
+    <button type="button" class="btn start-knopf">✍️ Zur Aufgabe üben</button>
   </div>
 
   <div class="karte">
@@ -122,7 +124,7 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
 </section>
 
 <!-- ==================== REITER 2: FORMELN ==================== -->
-<section role="tabpanel" id="tab-formeln">
+<section role="tabpanel" data-tab="formeln">
   <h2>Formeln — Zuschlagskalkulation</h2>
   <p class="hinweis">Alle Formeln des Themas in einer Übersicht — mit der
   Fundstelle in der Formelsammlung: Kapitel 2 (Rechnungswesen).</p>
@@ -144,19 +146,19 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
 </section>
 
 <!-- ==================== REITER 3: BEARBEITEN ==================== -->
-<section role="tabpanel" id="tab-bearbeiten">
+<section role="tabpanel" data-tab="bearbeiten">
 
   <div class="karte">
     <h3>Aufgabe 1 — Kalkulation für das Modell „NB 200"</h3>
     <p><strong>Bearbeitungszeit: 25 Minuten</strong> &nbsp;·&nbsp; <strong>20 Punkte</strong></p>
     <div class="stoppuhr">
-      <span class="zeit" id="uhrzeit">00:00</span>
-      <button class="btn zweit" id="uhr-knopf" onclick="uhrUmschalten()">▶ Start</button>
-      <button class="btn zweit" onclick="uhrZurueck()">↺ Zurücksetzen</button>
+      <span class="zeit" id="zuschlag-uhrzeit">00:00</span>
+      <button class="btn zweit" id="zuschlag-uhr-knopf" onclick="uhrUmschalten('zuschlag')">▶ Start</button>
+      <button class="btn zweit" onclick="uhrZurueck('zuschlag')">↺ Zurücksetzen</button>
       <span class="hinweis">Ziel: in unter 25 Minuten fertig sein.</span>
-      <span class="speicher-hinweis" id="speicher-hinweis" aria-live="polite">✓ gespeichert</span>
+      <span class="speicher-hinweis" id="zuschlag-speicher-hinweis" aria-live="polite">✓ gespeichert</span>
     </div>
-    <p class="fortschritt" id="fortschritt" aria-live="polite"></p>
+    <p class="fortschritt" id="zuschlag-fortschritt" aria-live="polite"></p>
   </div>
 
   <div class="karte">
@@ -184,22 +186,22 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </div>
   </div>
 
-  <div class="karte" id="teil-a">
+  <div class="karte" id="zuschlag-teil-a">
     <h3>Aufgabentext — Teilaufgaben a) bis d)</h3>
 
     <p><strong>a)</strong> <span class="zaehler">(4 Punkte)</span> Berechnen Sie den
     Materialgemeinkosten- und den Fertigungsgemeinkostenzuschlagssatz.</p>
     <div class="antwort-zeile">
       <label for="a1">Materialgemeinkosten-Zuschlagssatz in % (z. B. 50 oder 50,0)</label>
-      <input type="text" id="a1" inputmode="decimal">
+      <input type="text" id="a1" inputmode="decimal" data-pruefer="zuschlag|a">
       <div class="bewertung" id="b-a1"></div>
     </div>
     <div class="antwort-zeile">
       <label for="a2">Fertigungsgemeinkosten-Zuschlagssatz in %</label>
-      <input type="text" id="a2" inputmode="decimal">
+      <input type="text" id="a2" inputmode="decimal" data-pruefer="zuschlag|a">
       <div class="bewertung" id="b-a2"></div>
     </div>
-    <button class="btn zweit" type="button" onclick="pruefeA()">✅ Teil a) prüfen</button>
+    <button class="btn zweit" type="button" onclick="pruefe('zuschlag','a')">✅ Teil a) prüfen</button>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -227,20 +229,20 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </details>
   </div>
 
-  <div class="karte" id="teil-b">
+  <div class="karte" id="zuschlag-teil-b">
     <p><strong>b)</strong> <span class="zaehler">(8 Punkte)</span> Berechnen Sie die Selbstkosten
     für den Gesamtauftrag und die Selbstkosten je Stück.</p>
     <div class="antwort-zeile">
       <label for="b1">Selbstkosten des Auftrags in €</label>
-      <input type="text" id="b1" inputmode="decimal">
+      <input type="text" id="b1" inputmode="decimal" data-pruefer="zuschlag|b">
       <div class="bewertung" id="b-b1"></div>
     </div>
     <div class="antwort-zeile">
       <label for="b2">Selbstkosten je Stück in €</label>
-      <input type="text" id="b2" inputmode="decimal">
+      <input type="text" id="b2" inputmode="decimal" data-pruefer="zuschlag|b">
       <div class="bewertung" id="b-b2"></div>
     </div>
-    <button class="btn zweit" type="button" onclick="pruefeB()">✅ Teil b) prüfen</button>
+    <button class="btn zweit" type="button" onclick="pruefe('zuschlag','b')">✅ Teil b) prüfen</button>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -270,15 +272,15 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </details>
   </div>
 
-  <div class="karte" id="teil-c">
+  <div class="karte" id="zuschlag-teil-c">
     <p><strong>c)</strong> <span class="zaehler">(4 Punkte)</span> Ermitteln Sie den Angebotspreis
     netto je Stück bei einem kalkulatorischen Gewinnaufschlag von 5 % auf die Selbstkosten.</p>
     <div class="antwort-zeile">
       <label for="c1">Angebotspreis netto je Stück in €</label>
-      <input type="text" id="c1" inputmode="decimal">
+      <input type="text" id="c1" inputmode="decimal" data-pruefer="zuschlag|c">
       <div class="bewertung" id="b-c1"></div>
     </div>
-    <button class="btn zweit" type="button" onclick="pruefeC()">✅ Teil c) prüfen</button>
+    <button class="btn zweit" type="button" onclick="pruefe('zuschlag','c')">✅ Teil c) prüfen</button>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -297,7 +299,7 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </details>
   </div>
 
-  <div class="karte" id="teil-d">
+  <div class="karte" id="zuschlag-teil-d">
     <p><strong>d)</strong> <span class="zaehler">(4 Punkte)</span> <strong>Interpretationsfrage:</strong><br>
     Ein Hauptkonkurrent verkauft ein vergleichbares Gerät für <strong>155 € je Stück</strong>.
     Beurteilen Sie: Ist Ihr Angebotspreis aus Teil c) am Markt durchsetzbar?
@@ -307,7 +309,7 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
       <textarea id="d1"></textarea>
       <div class="bewertung" id="b-d1"></div>
     </div>
-    <button class="btn zweit" type="button" onclick="pruefeD()">✅ Teil d) prüfen</button>
+    <button class="btn zweit" type="button" onclick="pruefe('zuschlag','d')">✅ Teil d) prüfen</button>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -332,17 +334,17 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
   </div>
 
   <div class="karte">
-    <button class="btn" onclick="bewerten()">✅ Antworten bewerten</button>
-    <div class="punkte" id="gesamterg"></div>
-    <button class="btn aufklapp" id="muster-knopf" onclick="musterUmschalten(this)">▸ Musterlösung anzeigen</button>
+    <button class="btn" onclick="bewerten('zuschlag')">✅ Antworten bewerten</button>
+    <div class="punkte" id="zuschlag-gesamterg"></div>
+    <button class="btn aufklapp" id="zuschlag-muster-knopf" onclick="musterUmschalten(this,'zuschlag')">▸ Musterlösung anzeigen</button>
     <div class="hinweis" style="margin-top:calc(.5 * var(--abstand));">
       Für einen neuen Übungsversuch: „Alles zurücksetzen" löscht Antworten, Bewertungen,
       Punkte und die Stoppuhr.
     </div>
-    <button class="btn zweit" type="button" onclick="allesZuruecksetzen()" id="reset-knopf">
+    <button class="btn zweit" type="button" onclick="allesZuruecksetzen('zuschlag')" id="zuschlag-reset-knopf">
       ↺ Alles zurücksetzen</button>
 
-    <div class="muster karte" id="musterbox">
+    <div class="muster karte" id="zuschlag-musterbox">
       <h3>Musterlösung (Kalkulationsschema)</h3>
       <div class="tabellenbox">
       <table>
@@ -373,12 +375,692 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
   </div>
 </section>
 
+</div>
+
+<!-- ==================== THEMA: DECKUNGSBEITRAG ==================== -->
+<div class="thema-bereich" data-thema="deckung" hidden>
+
+<section role="tabpanel" data-tab="nachlesen">
+  <h2>Deckungsbeitrag</h2>
+
+  <div class="startbereich">
+    <p class="startbereich-frage">Bereit zum Üben?</p>
+    <button type="button" class="btn start-knopf">✍️ Zur Aufgabe üben</button>
+  </div>
+
+  <div class="karte">
+    <p><strong>Worum geht es?</strong><br>
+    Die Zuschlagskalkulation verteilt <em>alle</em> Kosten aufs Produkt. Der
+    <strong>Deckungsbeitrag</strong> fragt anders: Welche Kosten wachsen mit jedem
+    verkauften Stück — und welche fallen trotzdem? Er sagt: <em>Umsatz minus
+    variable Kosten.</em> Was bleibt (der „Beitrag"), trägt zuerst die
+    <strong>Fixkosten</strong> und ist danach Gewinn. Deshalb heißt er
+    „Deckungs"-beitrag: Er deckt die laufenden Kosten des Betriebs.</p>
+
+    <p><strong>Warum überhaupt trennen?</strong><br>
+    Viele Entscheidungen sind <strong>kurzfristig</strong>. Die Miete im Werk fällt
+    auch an, wenn eine Maschine stillsteht; sie ändert sich nicht, wenn zusätzlich
+    oder weniger produziert wird — sie sind im Rahmen <strong>fix</strong>. Materie,
+    Verpackung oder Verkaufsprovision dagegen wandern mit jedem Stück mit
+    („variable Kosten"). Ob ein Zusatzauftrag, eine Rabattaktion oder die
+    Weiterarbeitung von Restbeständen sich lohnt, hängt genau von dieser Trennung ab:
+    Kurzfristig zählt nur, ob der Preis über den variablen Kosten liegt — ob also der
+    Deckungsbeitrag positiv ist.</p>
+  </div>
+
+  <div class="karte">
+    <h3>Die wichtigsten Begriffe (Abkürzungen ausgeschrieben)</h3>
+    <dl>
+      <dt><strong>variable Kosten</strong></dt>
+      <dd>Kosten, die sich mit der Menge ändern: Material, Fertigungslöhne je Stück,
+      Verpackung und Versand, Verkaufsprovision. Doppelt so viele Stücke →
+      doppelt so hohe variable Kosten.</dd>
+
+      <dt><strong>Fixkosten</strong></dt>
+      <dd>Der andere Teil der Kosten: Miete, Gehälter der Verwaltung, Abschreibungen,
+      Grundkosten der Buchhaltung. Sie fallen an — auch bei null verkauften
+      Stücken (im Rahmen des vorhandenen Betriebs).</dd>
+
+      <dt><strong>Deckungsbeitrag je Stück (DB je Stück)</strong></dt>
+      <dd>Nettoverkaufspreis je Stück <span style="font-style:normal;">−</span> variable
+      Kosten je Stück. Das ist der Betrag, den <strong>ein</strong> Stück
+      beiträgt, um die Fixkosten zu decken.</dd>
+
+      <dt><strong>Deckungsbeitrag gesamt (DB gesamt)</strong></dt>
+      <dd>Menge × Deckungsbeitrag je Stück — oder gleich die Kurzform:
+      Umsatz <span style="font-style:normal;">−</span> variable Gesamtkosten.</dd>
+
+      <dt><strong>Deckungsbeitrag in % vom Umsatz (DB-%)</strong></dt>
+      <dd>Deckungsbeitrag gesamt <span style="font-style:normal;">÷</span> Umsatz × 100 %.
+      Er sagt: Wie viel Cent von jedem Euro Umsatz tragen zu den Fixkosten bei?</dd>
+
+      <dt><strong>Betriebsergebnis</strong></dt>
+      <dd>Deckungsbeitrag gesamt <span style="font-style:normal;">−</span> Fixkosten.
+      Über Null = Gewinn, unter Null = Verlust. Die DB-Rechnung trennt den Weg dorthin:
+      <em>erst</em> deckt die Menge der Stücke die Fixkosten, <em>dann</em> kommt
+      der Gewinn.</dd>
+
+      <dt><strong>kurzfristige Betrachtung</strong></dt>
+      <dd>Für die Frage „Nehmen wir diesen Auftrag an?" gilt: Die Fixkosten fallen
+      sowieso an und müssen <strong>nicht</strong> erneut durch den Auftrag gedeckt
+      werden. Es zählt nur, ob der Auftrag seinen eigenen variablen Kosten mehr
+      Umsatz entgegenstellt.</dd>
+    </dl>
+  </div>
+
+  <div class="karte">
+    <h3>So läuft die Rechnung ab (Grobbild)</h3>
+    <pre class="schema">Nettoverkaufspreis je Stück  −  variable Kosten je Stück  =  Deckungsbeitrag je Stück
+Menge  ×  Deckungsbeitrag je Stück  =  Deckungsbeitrag gesamt
+Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
+    <p><strong>Der 3-Sch­ri­tte-Trick:</strong> 1. Welchen Preis und welche
+    <em>variablen</em> Kosten hat ein Stück → DB je Stück. 2. Mit der Menge
+    skalieren → DB gesamt. 3. Die Fixkosten einmal abziehen → Betriebsergebnis.
+    Achte darauf: Auf den Weg „Umsatz − variable Kosten" gehören <strong>keine</strong>
+    Fixkosten, auch keine Zuschläge — die kommen bewusst erst ganz am Ende.</p>
+    <blockquote>Hinweis: Für die Provision wie „5 % vom Nettoverkaufspreis" gilt:
+    Sie wächst pro verkauftem Stück und ist deshalb <strong>variable</strong> Kosten.</blockquote>
+  </div>
+</section>
+
+<section role="tabpanel" data-tab="formeln">
+  <h2>Formeln — Deckungsbeitrag</h2>
+  <p class="hinweis">Alle Formeln des Themas in einer Übersicht — mit der
+  Fundstelle in der Formelsammlung: Kapitel 2 (Rechnungswesen).</p>
+
+  <div class="karte">
+    <p class="formel">Umsatz = Nettoverkaufspreis je Stück × Absatzmenge</p>
+    <p class="formel">variable Gesamtkosten = variable Kosten je Stück × Absatzmenge
+      <span class="hinweis">Achte: die Provision (in % vom Preis) ist <strong>variable</strong> Kosten — sie wächst mit jedem Stück.</span></p>
+    <p class="formel">Deckungsbeitrag je Stück = Nettoverkaufspreis je Stück − variable Kosten je Stück
+      <span class="hinweis">Basis: das <strong>einzelne</strong> Stück — hier rechnet man mit Kosten je Stück, nicht mit Zuschlägen.</span></p>
+    <p class="formel">Deckungsbeitrag gesamt = Umsatz − variable Gesamtkosten
+      <span class="hinweis">Dasselbe Ergebnis wie: Menge × Deckungsbeitrag je Stück.</span></p>
+    <p class="formel">Deckungsbeitrag in % vom Umsatz = Deckungsbeitrag gesamt / Umsatz × 100 %
+      <span class="hinweis">Sagt: Wie viel von jedem Euro Umsatz bleibt für Fixkosten und Gewinn?</span></p>
+    <p class="formel">Betriebsergebnis = Deckungsbeitrag gesamt − Fixkosten
+      <span class="hinweis">Über Null = Gewinn, unter Null = Verlust. Die Fixkosten stehen bewusst am Ende — nicht in der Stückrechnung.</span></p>
+  </div>
+</section>
+
+<section role="tabpanel" data-tab="bearbeiten">
+
+  <div class="karte">
+    <h3>Aufgabe 1 — Deckungsbeitrag für die Leuchte „Luna 50"</h3>
+    <p><strong>Bearbeitungszeit: 20 Minuten</strong> &nbsp;·&nbsp; <strong>20 Punkte</strong></p>
+    <div class="stoppuhr">
+      <span class="zeit" id="deckung-uhrzeit">00:00</span>
+      <button class="btn zweit" id="deckung-uhr-knopf" onclick="uhrUmschalten('deckung')">▶ Start</button>
+      <button class="btn zweit" onclick="uhrZurueck('deckung')">↺ Zurücksetzen</button>
+      <span class="hinweis">Ziel: in unter 20 Minuten fertig sein.</span>
+      <span class="speicher-hinweis" id="deckung-speicher-hinweis" aria-live="polite">✓ gespeichert</span>
+    </div>
+    <p class="fortschritt" id="deckung-fortschritt" aria-live="polite"></p>
+  </div>
+
+  <div class="karte">
+    <h3>Ausgangssituation</h3>
+    <p>Die <strong>Lichtblick Leuchten GmbH</strong> stellt Lampen für Büros und
+    Wohnzimmer her. Ihre Leuchte „Luna 50" läuft bereits in Serie. Für den
+    nächsten Monat fragt die Geschäftsführung, was das Geschäft mit
+    „Luna 50" <strong>kurzfristig</strong> abwirft.</p>
+    <p>Sie arbeiten im Controlling und sollen das Monatsergebnis — und später
+    einen Zusatzauftrag — mit dem Deckungsbeitrag beurteilen.</p>
+
+    <h3>Anlage 1 — Geplante Zahlen zur Leuchte „Luna 50" (nächster Monat)</h3>
+    <div class="tabellenbox">
+    <table>
+      <tr><th>Position</th><th class="zahl">Betrag in €</th></tr>
+      <tr><td>Nettoverkaufspreis je Stück</td><td class="zahl">80,00</td></tr>
+      <tr><td>Materialkosten je Stück (variabel)</td><td class="zahl">30,00</td></tr>
+      <tr><td>Fertigungslöhne je Stück (variabel)</td><td class="zahl">16,00</td></tr>
+      <tr><td>Verpackung und Versand je Stück (variabel)</td><td class="zahl">2,00</td></tr>
+      <tr><td>Verkaufsprovision (Prozent vom Nettoverkaufspreis)</td><td class="zahl">5 %</td></tr>
+      <tr><td>Fixkosten im Monat (Miete, Verwaltungsgehälter, Maschinenabschreibung)</td><td class="zahl">19.600,00</td></tr>
+      <tr><td>Geplante Absatzmenge im Monat</td><td class="zahl">900 Stück</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="karte" id="deckung-teil-a">
+    <h3>Aufgabentext — Teilaufgaben a) bis d)</h3>
+
+    <p><strong>a)</strong> <span class="zaehler">(4 Punkte)</span> Berechnen Sie die variablen
+    Kosten je Stück und den Deckungsbeitrag je Stück.</p>
+    <div class="antwort-zeile">
+      <label for="da1">Variable Kosten je Stück in € (z. B. 52 oder 52,00)</label>
+      <input type="text" id="da1" inputmode="decimal" data-pruefer="deckung|a">
+      <div class="bewertung" id="b-da1"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="da2">Deckungsbeitrag je Stück in €</label>
+      <input type="text" id="da2" inputmode="decimal" data-pruefer="deckung|a">
+      <div class="bewertung" id="b-da2"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('deckung','a')">✅ Teil a) prüfen</button>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil a) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Was ist gesucht?</h4>
+        <p>Erst die Kosten, die mit einem Stück „mitwandern" — und dann, was vom
+        Verkaufspreis nach Abzug dieser Kosten je Stück übrig bleibt.</p>
+        <h4>Schritt 2 — Formel</h4>
+        <p>Deckungsbeitrag je Stück = Nettoverkaufspreis je Stück − variable Kosten je Stück<br>
+        <span class="hinweis">Fundstelle in der Formelsammlung: Kapitel 2 (Rechnungswesen).</span></p>
+        <h4>Schritt 3 — Welche Kosten sind variabel?</h4>
+        <p>Material (30,00), Fertigungslöhne je Stück (16,00), Verpackung und Versand
+        (2,00) — das stehen ausdrücklich in der Anlage. Und die
+        <strong>Provision 5 %</strong>: Sie wird <em>pro verkauftem Stück</em> gezahlt,
+        5 % vom Preis — also auch variable Kosten.</p>
+        <h4>Schritt 4 — Rechnung</h4>
+        <p>30,00 + 16,00 + 2,00 = 48,00<br>
+        Provision: 80,00 × 5 % = 4,00<br>
+        Variable Kosten je Stück: 48,00 + 4,00 = <strong>52,00 €</strong></p>
+        <h4>Schritt 5 — Deckungsbeitrag je Stück</h4>
+        <p>80,00 − 52,00 = <strong>28,00 €</strong><br>
+        Warum das wichtig ist: Jedes verkaufte Stück spült 28,00 € in die Kasse,
+        die erst die Fixkosten sammeln — und danach den Gewinn.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte" id="deckung-teil-b">
+    <p><strong>b)</strong> <span class="zaehler">(8 Punkte)</span> Berechnen Sie den
+    Deckungsbeitrag gesamt, den Deckungsbeitrag in % vom Umsatz und das
+    Betriebsergebnis für den nächsten Monat (geplante Menge: 900 Stück).</p>
+    <div class="antwort-zeile">
+      <label for="db1">Deckungsbeitrag gesamt im Monat in €</label>
+      <input type="text" id="db1" inputmode="decimal" data-pruefer="deckung|b">
+      <div class="bewertung" id="b-db1"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="db2">Deckungsbeitrag in % vom Umsatz (z. B. 35 oder 35,0)</label>
+      <input type="text" id="db2" inputmode="decimal" data-pruefer="deckung|b">
+      <div class="bewertung" id="b-db2"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="db3">Betriebsergebnis im Monat in € (positiv = Gewinn, negativ = Verlust)</label>
+      <input type="text" id="db3" inputmode="decimal" data-pruefer="deckung|b">
+      <div class="bewertung" id="b-db3"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('deckung','b')">✅ Teil b) prüfen</button>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil b) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Umsatz</h4>
+        <p>900 × 80,00 = <strong>72.000,00 €</strong></p>
+        <h4>Schritt 2 — Variable Gesamtkosten</h4>
+        <p>900 × 52,00 = <strong>46.800,00 €</strong></p>
+        <h4>Schritt 3 — Deckungsbeitrag gesamt</h4>
+        <p>72.000,00 − 46.800,00 = <strong>25.200,00 €</strong><br>
+        Kurzer Weg dasselbe: 900 × 28,00 = 25.200,00 — wie ein Stück, nur
+        900-mal.</p>
+        <h4>Schritt 4 — Warum kommt hier KEINE Fixkosten vor?</h4>
+        <p>Weil der Deckungsbeitrag bewusst <em>nur</em> fragt: Was bleibt
+        <strong>bis hier unten nach den variablen Kosten</strong>? Die Fixkosten sind
+        für diese Rechnung noch „offen" — sie kommen erst im nächsten Schritt.</p>
+        <h4>Schritt 5 — Deckungsbeitrag in % vom Umsatz</h4>
+        <p>25.200,00 / 72.000,00 × 100 = <strong>35 %</strong><br>
+        Merksatz: Jeder Euro Umsatz trägt 35 Cent zu den Fixkosten bei.</p>
+        <h4>Schritt 6 — Betriebsergebnis</h4>
+        <p>25.200,00 − 19.600,00 = <strong>5.600,00 €</strong> — ein Gewinn.<br>
+        Wäre das Ergebnis unter 0, sähe man sofort: die verkauften Mengen
+        decken die laufenden Kosten nicht.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte" id="deckung-teil-c">
+    <p><strong>c)</strong> <span class="zaehler">(4 Punkte)</span> Eine Hotelfirma möchte
+    <strong>300 zusätzliche Stück</strong> im Monat abnehmen, aber nicht zum
+    Listenpreis — angeboten werden <strong>60,00 € netto je Stück</strong>. Die
+    Fertigung hat freie Kapazität, die Fixkosten des Betriebs bleiben unverändert.
+    Berechnen Sie den Deckungsbeitrag dieses Zusatzauftrags.</p>
+    <div class="antwort-zeile">
+      <label for="dc1">Deckungsbeitrag des Zusatzauftrags in €</label>
+      <input type="text" id="dc1" inputmode="decimal" data-pruefer="deckung|c">
+      <div class="bewertung" id="b-dc1"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('deckung','c')">✅ Teil c) prüfen</button>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil c) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Was ist gesucht?</h4>
+        <p>Nicht der ganze Betrieb — nur dieser eine Auftrag. Er soll zeigen, was
+        er selbst beiträgt.</p>
+        <h4>Schritt 2 — Warum darf man hier einfach weiterrechnen?</h4>
+        <p>Die variablen Kosten je Stück sind dieselben wie vorher (52,00 €), weil
+        es dieselbe Leuchte ist. Anders als beim <em>P</em>reis: Der Zusatzauftrag
+        zahlt nur 60,00 € statt 80,00 €.</p>
+        <h4>Schritt 3 — Rechnung</h4>
+        <p>60,00 − 52,00 = <strong>8,00 € je Stück</strong><br>
+        300 × 8,00 = <strong>2.400,00 €</strong></p>
+        <h4>Schritt 4 — Warum sind 8,00 € nicht „zu klein"?</h4>
+        <p>Weil bei einem Zusatzauftrag die <strong>Fixkosten schon da sind</strong>.
+        Sie fallen an diesen Auftrag nicht erneut an — man vergleicht den Preis
+        nur mit den variablen Kosten. 60,00 &gt; 52,00 → der Auftrag trägt
+        <strong>positiv</strong> bei.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte" id="deckung-teil-d">
+    <p><strong>d)</strong> <span class="zaehler">(4 Punkte)</span> <strong>Interpretationsfrage:</strong><br>
+    Soll die Geschäftsführung den Zusatzauftrag aus Teil c) annehmen?
+    Begründen Sie Ihre Antwort mit dem Deckungsbeitrag und nennen Sie
+    kurz, was mit dem Ergebnis des Monats passiert.</p>
+    <div class="antwort-zeile">
+      <label for="dd1">Ihre Antwort in eigenen Worten (2–3 Sätze genügen)</label>
+      <textarea id="dd1"></textarea>
+      <div class="bewertung" id="b-dd1"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('deckung','d')">✅ Teil d) prüfen</button>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil d) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Was ist eigentlich gefragt?</h4>
+        <p>Nicht Rechnen, sondern Urteilen: 2.400,00 € Deckungsbeitrag — ist das
+        ein Grund, den Auftrag anzunehmen?</p>
+        <h4>Schritt 2 — Die Kette laut denken</h4>
+        <p>Preis 60,00 € &gt; variable Kosten 52,00 € → der Auftrag deckt zuerst
+        seine eigenen Kosten, dann bleibt <strong>2.400,00 €</strong> Deckungsbeitrag
+        übrig. Diese 2.400,00 € sind <strong>kurzfristig reines Plus</strong>: Sie
+        schieben das Betriebsergebnis des Monats von 5.600,00 € auf
+        8.000,00 €. Die Fixkosten wären trotzdem schon da — der Auftrag macht sie
+        nicht schlimmer.</p>
+        <h4>Schritt 3 — Antworten in Reinform</h4>
+        <p><strong>Empfehlung: annehmen</strong>, wenn die Kapazität frei ist und
+        der laufende Verkauf bei 80,00 € nicht gestört wird (die neue Hotelfirma
+        zahlt schließlich weniger — der Rabatt darf kein Anlass werden, den
+        übrigen Kunden den Preis zu senken).</p>
+        <p><strong>Wann man trotzdem ablehnt:</strong> wenn die freie Kapazität
+        bald für volle Rechnungen bei 80,00 € gebraucht wird — dann kostet der
+        Zusatzauftrag Chancen, die man mit 2.400,00 € nicht wettmacht.</p>
+        <blockquote>Wichtig zu nennen: Deckungsbeitrag positiv (2.400,00 €) UND
+        Folge: Betriebsergebnis steigt um diesen Betrag.</blockquote>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte">
+    <button class="btn" onclick="bewerten('deckung')">✅ Antworten bewerten</button>
+    <div class="punkte" id="deckung-gesamterg"></div>
+    <button class="btn aufklapp" id="deckung-muster-knopf" onclick="musterUmschalten(this,'deckung')">▸ Musterlösung anzeigen</button>
+    <div class="hinweis" style="margin-top:calc(.5 * var(--abstand));">
+      Für einen neuen Übungsversuch: „Alles zurücksetzen" löscht Antworten, Bewertungen,
+      Punkte und die Stoppuhr.
+    </div>
+    <button class="btn zweit" type="button" onclick="allesZuruecksetzen('deckung')" id="deckung-reset-knopf">
+      ↺ Alles zurücksetzen</button>
+
+    <div class="muster karte" id="deckung-musterbox">
+      <h3>Musterlösung (Rechnungsschema)</h3>
+      <div class="tabellenbox">
+      <table>
+        <tr><th>Position</th><th>Rechnung</th><th class="zahl">Ergebnis in €</th></tr>
+        <tr><td>Nettoverkaufspreis je Stück</td><td>—</td><td class="zahl">80,00</td></tr>
+        <tr><td>− Materialkosten je Stück</td><td>—</td><td class="zahl">30,00</td></tr>
+        <tr><td>− Fertigungslöhne je Stück</td><td>—</td><td class="zahl">16,00</td></tr>
+        <tr><td>− Verpackung und Versand je Stück</td><td>—</td><td class="zahl">2,00</td></tr>
+        <tr><td>− Verkaufsprovision je Stück</td><td>80,00 × 0,05</td><td class="zahl">4,00</td></tr>
+        <tr><td>= variable Kosten je Stück</td><td>30,00 + 16,00 + 2,00 + 4,00</td><td class="zahl">52,00</td></tr>
+        <tr><td>= Deckungsbeitrag je Stück</td><td>80,00 − 52,00</td><td class="zahl">28,00</td></tr>
+        <tr><td>= Umsatz</td><td>900 × 80,00</td><td class="zahl">72.000,00</td></tr>
+        <tr><td>− variable Gesamtkosten</td><td>900 × 52,00</td><td class="zahl">46.800,00</td></tr>
+        <tr><td>= Deckungsbeitrag gesamt</td><td>72.000,00 − 46.800,00</td><td class="zahl">25.200,00</td></tr>
+        <tr><td>= Deckungsbeitrag in % vom Umsatz</td><td>25.200,00 / 72.000,00 × 100</td><td class="zahl">35 %</td></tr>
+        <tr><td>− Fixkosten</td><td>—</td><td class="zahl">19.600,00</td></tr>
+        <tr><td>= Betriebsergebnis</td><td>25.200,00 − 19.600,00</td><td class="zahl">5.600,00</td></tr>
+        <tr><td>Zusatzauftrag: DB je Stück</td><td>60,00 − 52,00</td><td class="zahl">8,00</td></tr>
+        <tr><td>Zusatzauftrag: DB gesamt</td><td>300 × 8,00</td><td class="zahl">2.400,00</td></tr>
+      </table>
+      </div>
+      <p><strong>Zu Teil d):</strong> Der Zusatzauftrag bringt 2.400,00 €
+      Deckungsbeitrag und macht das Monatsergebnis kurzfristig besser
+      (5.600,00 € → 8.000,00 €), weil die Fixkosten ohnehin anfallen und freie
+      Kapazität da ist. Deshalb: annehmen — solange der laufende Verkauf zum
+      Listenpreis und künftige Belegung der Kapazität nicht darunter leiden.</p>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<!-- ==================== THEMA: BREAK-EVEN ==================== -->
+<div class="thema-bereich" data-thema="breakeven" hidden>
+
+<section role="tabpanel" data-tab="nachlesen">
+  <h2>Break-even — die Gewinnschwelle</h2>
+
+  <div class="startbereich">
+    <p class="startbereich-frage">Bereit zum Üben?</p>
+    <button type="button" class="btn start-knopf">✍️ Zur Aufgabe üben</button>
+  </div>
+
+  <div class="karte">
+    <p><strong>Worum geht es?</strong><br>
+    Jedes verkaufte Stück bringt seinen <strong>Deckungsbeitrag je Stück</strong> mit
+    (vom Thema Deckungsbeitrag bekannt: Preis − variable Kosten je Stück). Diese
+    Beiträge sammeln sich und müssen zuerst die <strong>Fixkosten</strong> füllen.
+    Der <strong>Break-even</strong> (deutsch: Gewinnschwelle) ist genau der Moment,
+    in dem sie fertig sind: Es bleibt dann weder Gewinn noch Verlust — das
+    Betriebsergebnis ist 0. Nach dem Break-even ist <em>jedes weitere Stück</em>
+    Gewinn.</p>
+
+    <p><strong>Warum überhaupt rechnen?</strong><br>
+    Die Break-even-Menge ist die Antwort auf die Frage: <strong>Wie viele Stück
+    müssen wir mindestens verkaufen, damit wir keinen Verlust machen?</strong> Das
+    hilft der Geschäftsführung bei Zielen fürs Vertriebs-Team, beim Preisverhandeln
+    („Wir dürfen nicht unter so und so vielen Stücken landen") und beim Risiko-
+    check, ob eine teurere Maschine oder ein größerer Betrieb sich überhaupt lohnt —
+    denn eine neue Maschine kann die Fixkosten erhöhen und damit die Schwelle
+    nach oben schieben.</p>
+  </div>
+
+  <div class="karte">
+    <h3>Die wichtigsten Begriffe (Abkürzungen ausgeschrieben)</h3>
+    <dl>
+      <dt><strong>variable Kosten je Stück</strong></dt>
+      <dd>Material, Löhne, Verpackung, Provision — alles, was beim
+      <strong>weniger oder mehr</strong> Verkaufen mitschwingt.</dd>
+
+      <dt><strong>Fixkosten</strong></dt>
+      <dd>Miete, Gehälter der Verwaltung, Abschreibungen — fallen an, auch wenn
+      ein Monat lang nichts verkauft wird.</dd>
+
+      <dt><strong>Deckungsbeitrag je Stück (DB je Stück)</strong></dt>
+      <dd>Nettoverkaufspreis je Stück − variable Kosten je Stück. Das ist der
+      „Baustein", mit dem die Stücke die Fixkosten gemeinsam füllen.</dd>
+
+      <dt><strong>Break-even-Menge (BE-Menge)</strong></dt>
+      <dd>Die Menge in Stück, bei der die Summe der Deckungsbeiträge
+      <strong>genau</strong> die Fixkosten beträgt. Sie heißt auch
+      <strong>Gewinnschwelle</strong> oder <strong>kritische Menge</strong>.</dd>
+
+      <dt><strong>Break-even-Umsatz (BE-Umsatz)</strong></dt>
+      <dd>Break-even-Menge × Nettoverkaufspreis je Stück. Man rechnet ihn oft
+      daneben, weil das Vertriebs-Team auch einen Umsatz-Zielwert vergibt.</dd>
+
+      <dt><strong>Sicherheitsabstand (Puffer)</strong></dt>
+      <dd>Geplante Menge − Break-even-Menge. Wie viele Stücke kann man
+      verlieren, bevor es in den Verlust geht? Ein kleiner Puffer heißt:
+      Vorsicht, das Geschäft läuft knapp.</dd>
+    </dl>
+  </div>
+
+  <div class="karte">
+    <h3>So läuft die Rechnung ab (Grobbild)</h3>
+    <pre class="schema">Nettoverkaufspreis je Stück  −  variable Kosten je Stück  =  Deckungsbeitrag je Stück
+Fixkosten  ÷  Deckungsbeitrag je Stück  =  Break-even-Menge
+Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
+    <p><strong>Der 3-Schri­tte-Trick:</strong> 1. DB je Stück rechnen. 2. Fixkosten
+    durch den DB teilen → die Menge, die genau deckt. 3. Der Kontrolle halber:
+    diese Menge × Preis gibt den Break-even-Umsatz — und bei dieser Menge ist das
+    Betriebsergebnis exakt <strong>0</strong>. Liegt die geplante Menge drüber,
+    ist jeder weitere DB Gewinn.</p>
+    <blockquote>Hinweis: Die Formel funktioniert, weil die Fixkosten nicht mit der
+    Menge wachsen — deshalb „schlagen" sie sich auf <em>alle</em> Stücke um, die
+    gerade verkauft werden. Steigen die Fixkosten, steigt die Schwelle; steigt der
+    DB je Stück, sinkt sie.</blockquote>
+  </div>
+</section>
+
+<section role="tabpanel" data-tab="formeln">
+  <h2>Formeln — Break-even</h2>
+  <p class="hinweis">Alle Formeln des Themas in einer Übersicht — mit der
+  Fundstelle in der Formelsammlung: Kapitel 2 (Rechnungswesen).</p>
+
+  <div class="karte">
+    <p class="formel">Deckungsbeitrag je Stück = Nettoverkaufspreis je Stück − variable Kosten je Stück
+      <span class="hinweis">Der Baustein, mit dem jedes Stück zur Deckung der Fixkosten beiträgt.</span></p>
+    <p class="formel">Break-even-Menge = Fixkosten / Deckungsbeitrag je Stück
+      <span class="hinweis">Die Formel in Worten: Wie oft passt der „Beitrag je Stück" in die Fixkosten?</span></p>
+    <p class="formel">Break-even-Umsatz = Break-even-Menge × Nettoverkaufspreis je Stück
+      <span class="hinweis">Kontrolle: der Umsatz ganz genau an der Schwelle.</span></p>
+    <p class="formel">Betriebsergebnis = geplante Menge × Deckungsbeitrag je Stück − Fixkosten
+      <span class="hinweis">An der Break-even-Menge ergibt das exakt 0.</span></p>
+    <p class="formel">Sicherheitsabstand = geplante Menge − Break-even-Menge
+      <span class="hinweis">Wie viele Stücke kann man verlieren, bevor es in den Verlust geht.</span></p>
+  </div>
+</section>
+
+<section role="tabpanel" data-tab="bearbeiten">
+
+  <div class="karte">
+    <h3>Aufgabe 1 — Gewinnschwelle für das E-Bike „Volt 7"</h3>
+    <p><strong>Bearbeitungszeit: 20 Minuten</strong> &nbsp;·&nbsp; <strong>20 Punkte</strong></p>
+    <div class="stoppuhr">
+      <span class="zeit" id="breakeven-uhrzeit">00:00</span>
+      <button class="btn zweit" id="breakeven-uhr-knopf" onclick="uhrUmschalten('breakeven')">▶ Start</button>
+      <button class="btn zweit" onclick="uhrZurueck('breakeven')">↺ Zurücksetzen</button>
+      <span class="hinweis">Ziel: in unter 20 Minuten fertig sein.</span>
+      <span class="speicher-hinweis" id="breakeven-speicher-hinweis" aria-live="polite">✓ gespeichert</span>
+    </div>
+    <p class="fortschritt" id="breakeven-fortschritt" aria-live="polite"></p>
+  </div>
+
+  <div class="karte">
+    <h3>Ausgangssituation</h3>
+    <p>Die <strong>Nordrad Fahrradwerke GmbH</strong> baut das E-Bike-Modell
+    „Volt 7" in Serie. Die Geschäftsführung plant das kommende Quartal und
+    möchte wissen, <strong>wann die „Volt 7"-Produktion für sich allein kein
+    Verlust</strong> mehr macht — und wie es bei der geplanten Menge aussieht.</p>
+    <p>Sie arbeiten im Controlling und sollen für „Volt 7" die Gewinnschwelle
+    berechnen und zu den Plänen der Geschäftsführung Stellung nehmen.</p>
+
+    <h3>Anlage 1 — Geplante Zahlen zum Modell „Volt 7" (pro Monat)</h3>
+    <div class="tabellenbox">
+    <table>
+      <tr><th>Position</th><th class="zahl">Betrag</th></tr>
+      <tr><td>Nettoverkaufspreis je Stück</td><td class="zahl">1.600,00 €</td></tr>
+      <tr><td>Variable Kosten je Stück (Material, Löhne, Verpackung, Provision zusammengefasst)</td><td class="zahl">1.000,00 €</td></tr>
+      <tr><td>Fixkosten im Monat (Miete, Verwaltung, Abschreibungen)</td><td class="zahl">120.000,00 €</td></tr>
+      <tr><td>Geplante Absatzmenge im Monat</td><td class="zahl">260 Stück</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="karte" id="breakeven-teil-a">
+    <h3>Aufgabentext — Teilaufgaben a) bis d)</h3>
+
+    <p><strong>a)</strong> <span class="zaehler">(4 Punkte)</span> Berechnen Sie den
+    Deckungsbeitrag je Stück und die Break-even-Menge pro Monat.</p>
+    <div class="antwort-zeile">
+      <label for="ba1">Deckungsbeitrag je Stück in € (z. B. 600 oder 600,00)</label>
+      <input type="text" id="ba1" inputmode="decimal" data-pruefer="breakeven|a">
+      <div class="bewertung" id="b-ba1"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="ba2">Break-even-Menge pro Monat in Stück</label>
+      <input type="text" id="ba2" inputmode="decimal" data-pruefer="breakeven|a">
+      <div class="bewertung" id="b-ba2"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('breakeven','a')">✅ Teil a) prüfen</button>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil a) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Was ist gesucht?</h4>
+        <p>Zuerst der Baustein (DB je Stück), dann die Zahl der Bausteine, die
+        genau die Fixkosten füllen.</p>
+        <h4>Schritt 2 — Formel</h4>
+        <p>Break-even-Menge = Fixkosten / Deckungsbeitrag je Stück<br>
+        <span class="hinweis">Fundstelle in der Formelsammlung: Kapitel 2 (Rechnungswesen).</span></p>
+        <h4>Schritt 3 — Warum die Fixkosten durch den DB teilen?</h4>
+        <p>Jedes verkaufte Stück zahlt 600,00 € in die „Fixkosten-Kasse" ein. Wie
+        oft passt das Geld von einem Stück in die 120.000,00 €? Genau so oft —
+        das ergibt die Menge.</p>
+        <h4>Schritt 4 — Rechnung</h4>
+        <p>DB je Stück: 1.600,00 − 1.000,00 = <strong>600,00 €</strong><br>
+        BE-Menge: 120.000,00 / 600,00 = <strong>200 Stück pro Monat</strong></p>
+        <h4>Schritt 5 — Wie man das Ergebnis liest</h4>
+        <p>Ab dem 201. Stück wird aus „kein Verlust" Gewinn — alle 200 Stücke
+        davor arbeiten nur für die Fixkosten.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte" id="breakeven-teil-b">
+    <p><strong>b)</strong> <span class="zaehler">(8 Punkte)</span> Berechnen Sie den
+    Break-even-Umsatz sowie das Betriebsergebnis bei der geplanten Absatzmenge
+    von 260 Stück.</p>
+    <div class="antwort-zeile">
+      <label for="bb1">Break-even-Umsatz in €</label>
+      <input type="text" id="bb1" inputmode="decimal" data-pruefer="breakeven|b">
+      <div class="bewertung" id="b-bb1"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="bb2">Betriebsergebnis bei 260 Stück in €</label>
+      <input type="text" id="bb2" inputmode="decimal" data-pruefer="breakeven|b">
+      <div class="bewertung" id="b-bb2"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('breakeven','b')">✅ Teil b) prüfen</button>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil b) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Break-even-Umsatz</h4>
+        <p>200 × 1.600,00 = <strong>320.000,00 €</strong><br>
+        Das Vertriebs-Team darf also nicht unter 320.000 € Umsatz landen.</p>
+        <h4>Schritt 2 — Betriebsergebnis bei der geplanten Menge</h4>
+        <p>260 × 600,00 = 156.000,00 € DB gesamt<br>
+        156.000,00 − 120.000,00 Fixkosten = <strong>36.000,00 €</strong></p>
+        <h4>Schritt 3 — Warum funktioniert dieser Weg?</h4>
+        <p>Bei 260 Stück sind 200 Stücke „für die Fixkosten" verkauft — von den
+        verbleibenden 60 Stücken kommt jeder volle DB als Gewinn
+        (60 × 600,00 = 36.000,00; Kontrolle).</p>
+        <h4>Schritt 4 — Der Vergleich mit Teil a)</h4>
+        <p>Geplant 260, Schwelle 200 → Sicherheitsabstand 60 Stück. Das Vertriebs-Team
+        kann „60 Stück Umsatz verlieren", ohne in die rote Zone
+        zu rutschen.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte" id="breakeven-teil-c">
+    <p><strong>c)</strong> <span class="zaehler">(4 Punkte)</span> Die Geschäftsführung
+    plant eine zusätzliche automatische Montagestraße. Dadurch steigen die
+    Fixkosten im Monat um <strong>18.000,00 €</strong>. Es ändert sich nichts
+    sonst (gleicher Preis, gleiche variable Kosten je Stück). Berechnen Sie die
+    neue Break-even-Menge pro Monat.</p>
+    <div class="antwort-zeile">
+      <label for="bc1">Neue Break-even-Menge pro Monat in Stück</label>
+      <input type="text" id="bc1" inputmode="decimal" data-pruefer="breakeven|c">
+      <div class="bewertung" id="b-bc1"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('breakeven','c')">✅ Teil c) prüfen</button>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil c) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Was ändert sich?</h4>
+        <p>Nur die Fixkosten: 120.000,00 + 18.000,00 =
+        <strong>138.000,00 €</strong>. DB je Stück bleibt 600,00 €.</p>
+        <h4>Schritt 2 — Formel wieder anwenden</h4>
+        <p>138.000,00 / 600,00 = <strong>230 Stück pro Monat</strong></p>
+        <h4>Schritt 3 — Was zeigt dieser Satz?</h4>
+        <p>Die Schwelle steigt um 30 Stück (18.000,00 / 600,00 = 30). Die neue
+        Maschine muss also mindestens 30 verkaufte Stücke zusätzlich
+        verdienen, damit die Investition kurzfristig nicht ins Minus rutscht.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte" id="breakeven-teil-d">
+    <p><strong>d)</strong> <span class="zaehler">(4 Punkte)</span> <strong>Interpretationsfrage:</strong><br>
+    Die Geschäftsführung möchte die Break-even-Menge wieder senken,
+    <strong>ohne</strong> die Qualität des E-Bikes schlechter zu machen.
+    Nennen Sie <strong>zwei</strong> Möglichkeiten und erklären Sie kurz,
+    warum jeweils die Schwelle sinkt.</p>
+    <div class="antwort-zeile">
+      <label for="bd1">Ihre Antwort in eigenen Worten (2–3 Sätze genügen)</label>
+      <textarea id="bd1"></textarea>
+      <div class="bewertung" id="b-bd1"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('breakeven','d')">✅ Teil d) prüfen</button>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil d) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Was ist eigentlich gefragt?</h4>
+        <p>Nicht Rechnen, sondern Urteilen. Die Formel sagt Ihnen, woran die
+        Schwelle hängt: an Fixkosten und am DB je Stück (Preis, variable
+        Kosten). Genau diese drei Hebel sind die Antwort.</p>
+        <h4>Schritt 2 — Die drei Hebel</h4>
+        <p><strong>1. Preis erhöhen / besser argumentieren:</strong> Ein höherer
+        Nettoverkaufspreis vergrößert den DB je Stück — jedes Stück zahlt mehr
+        in die Fixkosten-Kasse, deshalb reichen weniger Stücke.
+        <strong>2. Variable Kosten senken:</strong> günstigeres Material (Ausschreibung,
+        Rabatt bei größeren Mengen), schlankere Prozesse, weniger Versandkosten —
+        auch das vergrößert den DB je Stück.
+        <strong>3. Fixkosten senken:</strong> zum Beispiel Verwaltung schlanker organisieren
+        — weniger Fixkonsen machen die Schwelle direkt kleiner, auch ohne neue
+        Menge.</p>
+        <blockquote>Zwei genügen. Der Denk-Weg lautet: Schwelle kleiner heißt
+        DB je Stück größer machen ODER Fixkosten kleiner machen.</blockquote>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte">
+    <button class="btn" onclick="bewerten('breakeven')">✅ Antworten bewerten</button>
+    <div class="punkte" id="breakeven-gesamterg"></div>
+    <button class="btn aufklapp" id="breakeven-muster-knopf" onclick="musterUmschalten(this,'breakeven')">▸ Musterlösung anzeigen</button>
+    <div class="hinweis" style="margin-top:calc(.5 * var(--abstand));">
+      Für einen neuen Übungsversuch: „Alles zurücksetzen" löscht Antworten, Bewertungen,
+      Punkte und die Stoppuhr.
+    </div>
+    <button class="btn zweit" type="button" onclick="allesZuruecksetzen('breakeven')" id="breakeven-reset-knopf">
+      ↺ Alles zurücksetzen</button>
+
+    <div class="muster karte" id="breakeven-musterbox">
+      <h3>Musterlösung (Rechnungsschema)</h3>
+      <div class="tabellenbox">
+      <table>
+        <tr><th>Position</th><th>Rechnung</th><th class="zahl">Ergebnis</th></tr>
+        <tr><td>Nettoverkaufspreis je Stück</td><td>—</td><td class="zahl">1.600,00 €</td></tr>
+        <tr><td>− variable Kosten je Stück</td><td>—</td><td class="zahl">1.000,00 €</td></tr>
+        <tr><td>= Deckungsbeitrag je Stück</td><td>1.600,00 − 1.000,00</td><td class="zahl">600,00 €</td></tr>
+        <tr><td>Fixkosten im Monat</td><td>—</td><td class="zahl">120.000,00 €</td></tr>
+        <tr><td>= Break-even-Menge</td><td>120.000,00 / 600,00</td><td class="zahl">200 Stück</td></tr>
+        <tr><td>= Break-even-Umsatz</td><td>200 × 1.600,00</td><td class="zahl">320.000,00 €</td></tr>
+        <tr><td>DB gesamt bei 260 Stück</td><td>260 × 600,00</td><td class="zahl">156.000,00 €</td></tr>
+        <tr><td>= Betriebsergebnis</td><td>156.000,00 − 120.000,00</td><td class="zahl">36.000,00 €</td></tr>
+        <tr><td>Sicherheitsabstand</td><td>260 − 200</td><td class="zahl">60 Stück</td></tr>
+        <tr><td>Fixkosten neu</td><td>120.000,00 + 18.000,00</td><td class="zahl">138.000,00 €</td></tr>
+        <tr><td>= Break-even-Menge neu</td><td>138.000,00 / 600,00</td><td class="zahl">230 Stück</td></tr>
+      </table>
+      </div>
+      <p><strong>Zu Teil d):</strong> Die Schwelle sinkt, wenn der DB je Stück
+      größer wird (höherer Nettoverkaufspreis oder geringere variable
+      Kosten — zum Beispiel günstigeres Material durch eine Ausschreibung oder
+      Mengenrabatt beim Einkauf) oder wenn die Fixkosten sinken (schlankere
+      Verwaltung, gemeinsam genutzte Maschinen). Preis oder variable Kosten
+      wirken über den DB je Stück, Fixkosten wirken direkt auf die Schwelle.</p>
+    </div>
+  </div>
+</section>
+
+</div>
+
 </main>
 
 <footer>
-  Version 1 · Zuschlagskalkulation (Rechnungswesen) ·
+  Version 1 · Zuschlagskalkulation · Deckungsbeitrag · Break-even (Rechnungswesen) ·
   Bewertung in V1: Zahlen mit Toleranz, Text über Schlüsselwörter · Antworten und Zeit werden
-  automatisch im Browser gespeichert (localStorage, nur auf diesem Gerät) · KI-Bewertung kommt später.
+  pro Thema automatisch im Browser gespeichert (localStorage, nur auf diesem Gerät) · KI-Bewertung kommt später.
 </footer>
 
 <script>
@@ -439,44 +1121,107 @@ function themaKnopfAuffrischen(){
   }
 })();
 
-/* ---------- Reiter umschalten ---------- */
+/* ---------- Aufgaben-Verzeichnis ----------
+   Jedes Thema hat eigene Antwortfelder, eigene Punkte und einen eigenen
+   Speicher-Ort — so stören sich die Übungsstände nicht gegenseitig. */
+var AUFGABEN = {
+  zuschlag: {
+    felder: ['a1','a2','b1','b2','c1','d1'],
+    maxPunkte: { a:4, b:8, c:4, d:4 },
+    gesamtpunkte: 20,
+    zielMinuten: 25,
+    speicherKey: 'pruefungstrainer-v1-stand'
+  },
+  deckung: {
+    felder: ['da1','da2','db1','db2','db3','dc1','dd1'],
+    maxPunkte: { a:4, b:8, c:4, d:4 },
+    gesamtpunkte: 20,
+    zielMinuten: 20,
+    speicherKey: 'pruefungstrainer-v1-stand-deckung'
+  },
+  breakeven: {
+    felder: ['ba1','ba2','bb1','bb2','bc1','bd1'],
+    maxPunkte: { a:4, b:8, c:4, d:4 },
+    gesamtpunkte: 20,
+    zielMinuten: 20,
+    speicherKey: 'pruefungstrainer-v1-stand-breakeven'
+  }
+};
+var TEIL_LISTE = ['a','b','c','d'];
+var aktuelleAufgabe = 'zuschlag';   /* welches Thema gerade sichtbar ist */
+var aktiverReiter = 'nachlesen';    /* welcher Reiter gerade sichtbar ist */
 
-/* Haupt-Knopf des Startbereichs: öffnet die Übungsaufgabe, indem er den
-   Reiter „Bearbeiten" wie einen normalen Reiter-Klick aktiviert. */
-document.getElementById('start-knopf').addEventListener('click', function(){
-  document.querySelector('nav.reiter button[data-tab="bearbeiten"]').click();
-});
+/* Themen-Dropdown wechseln: Bereich sichtbar machen, Wahl merken und den
+   zuletzt offenen Reiter (Nachlesen/Formeln/Bearbeiten) mitnehmen. */
+function themaWechseln(wert){
+  if (!AUFGABEN[wert]) wert = 'zuschlag';
+  aktuelleAufgabe = wert;
+  document.querySelectorAll('.thema-bereich').forEach(function(bereich){
+    bereich.hidden = bereich.dataset.thema !== wert;
+  });
+  try { localStorage.setItem('pruefungstrainer-thema', wert); } catch (e) { /* ohne Speicher weiter */ }
+  reiterZeigen(aktiverReiter);
+}
+
+/* ---------- Reiter umschalten ---------- */
+var REITER_NAMEN = ['nachlesen','formeln','bearbeiten'];
+
+function reiterZeigen(tab){
+  if (REITER_NAMEN.indexOf(tab) < 0) tab = 'nachlesen';
+  aktiverReiter = tab;
+  document.querySelectorAll('nav.reiter button').forEach(function(k){
+    k.setAttribute('aria-selected', k.dataset.tab === tab ? 'true' : 'false');
+  });
+  document.querySelectorAll('section[role="tabpanel"]').forEach(function(s){ s.classList.remove('aktiv'); });
+  var ziel = document.querySelector('.thema-bereich[data-thema="' + aktuelleAufgabe + '"] ' +
+      'section[role="tabpanel"][data-tab="' + tab + '"]');
+  if (ziel) ziel.classList.add('aktiv');
+  /* Den zuletzt offenen Reiter merken — beim nächsten öffnet die App direkt dort. */
+  try { localStorage.setItem('pruefungstrainer-reiter', tab); } catch (e) { /* ohne Speicher weiter */ }
+  window.scrollTo({top: 0});
+}
 
 document.querySelectorAll('nav.reiter button').forEach(function(knopf){
-  knopf.addEventListener('click', function(){
-    document.querySelectorAll('nav.reiter button').forEach(function(k){ k.setAttribute('aria-selected','false'); });
-    knopf.setAttribute('aria-selected','true');
-    document.querySelectorAll('section[role="tabpanel"]').forEach(function(s){ s.classList.remove('aktiv'); });
-    document.getElementById('tab-' + knopf.dataset.tab).classList.add('aktiv');
-    /* Den zuletzt offenen Reiter merken — beim nächsten öffnet die App direkt dort. */
-    try { localStorage.setItem('pruefungstrainer-reiter', knopf.dataset.tab); } catch (e) { /* ohne Speicher weiter */ }
-    window.scrollTo({top: 0});
-  });
+  knopf.addEventListener('click', function(){ reiterZeigen(knopf.dataset.tab); });
 });
 
-/* ---------- Stoppuhr ---------- */
-var sekunden = 0, uhrLaeuft = null;
-function uhrAnzeige(){
-  var m = String(Math.floor(sekunden/60)).padStart(2,'0');
-  var s = String(sekunden%60).padStart(2,'0');
-  var anzeige = document.getElementById('uhrzeit');
+/* Haupt-Knöpfe der Startbereiche (einer pro Thema): öffnen den Reiter
+   „Bearbeiten" wie einen normalen Reiter-Klick. */
+document.querySelectorAll('.start-knopf').forEach(function(knopf){
+  knopf.addEventListener('click', function(){ reiterZeigen('bearbeiten'); });
+});
+
+/* Themen-Dropdown am Kopf: jede Änderung wechselt das Thema. */
+document.getElementById('thema').addEventListener('change', function(){
+  themaWechseln(this.value);
+});
+
+/* ---------- Stoppuhr — eine pro Aufgabe ---------- */
+var uhren = { zuschlag: {sek:0, timer:null}, deckung: {sek:0, timer:null}, breakeven: {sek:0, timer:null} };
+
+function uhrAnzeige(t){
+  var u = uhren[t];
+  var anzeige = document.getElementById(t + '-uhrzeit');
+  if (!anzeige) return;
+  var m = String(Math.floor(u.sek/60)).padStart(2,'0');
+  var s = String(u.sek%60).padStart(2,'0');
   anzeige.textContent = m + ':' + s;
-  anzeige.classList.toggle('spät', sekunden > 25*60);
-  speichern();   /* Zeit sichern, solange die Uhr läuft */
+  anzeige.classList.toggle('spät', u.sek > AUFGABEN[t].zielMinuten * 60);
+  if (u.timer) speichern(t);   /* Zeit sichern, solange die Uhr läuft */
 }
-function uhrUmschalten(){
-  var knopf = document.getElementById('uhr-knopf');
-  if (uhrLaeuft){ clearInterval(uhrLaeuft); uhrLaeuft = null; knopf.textContent = '▶ Start'; }
-  else { uhrLaeuft = setInterval(function(){ sekunden++; uhrAnzeige(); }, 1000); knopf.textContent = '⏸ Stopp'; }
+function uhrUmschalten(t){
+  var u = uhren[t];
+  var knopf = document.getElementById(t + '-uhr-knopf');
+  if (u.timer){ clearInterval(u.timer); u.timer = null; knopf.textContent = '▶ Start'; }
+  else {
+    u.timer = setInterval(function(){ u.sek++; uhrAnzeige(t); }, 1000);
+    knopf.textContent = '⏸ Stopp';
+  }
 }
-function uhrZurueck(){
-  clearInterval(uhrLaeuft); uhrLaeuft = null; sekunden = 0; uhrAnzeige();
-  document.getElementById('uhr-knopf').textContent = '▶ Start';
+function uhrZurueck(t){
+  var u = uhren[t];
+  clearInterval(u.timer); u.timer = null; u.sek = 0; uhrAnzeige(t);
+  document.getElementById(t + '-uhr-knopf').textContent = '▶ Start';
 }
 
 /* ---------- Eingaben nach deutschem Zahlenformat lesen ---------- */
@@ -544,7 +1289,7 @@ function zahlFeldPruefen(feldId, boxId, beispiel){
    Jeder Teil prüft NUR seine eigenen Felder — so verraten die
    „Teil … prüfen“-Knöpfe keine Lösungen der anderen Teile. */
 
-function checkA(){
+function checkZuschlagA(){
   var p = 0;
   /* Prozentwerte, Toleranz ±0,5 Prozentpunkte.
      Erst die Felder prüfen: Leer oder unverständlich → Fehlermeldung am Feld. */
@@ -559,7 +1304,7 @@ function checkA(){
   return p;
 }
 
-function checkB(){
+function checkZuschlagB(){
   var p = 0;
   if (zahlFeldPruefen('b1','b-b1','960.000 oder 960.000,00')){
     p += ampel('b-b1', pruefen(960000, zuZahl(document.getElementById('b1').value), 960000*0.005), 4,
@@ -572,7 +1317,7 @@ function checkB(){
   return p;
 }
 
-function checkC(){
+function checkZuschlagC(){
   if (zahlFeldPruefen('c1','b-c1','168 oder 168,00')){
     return ampel('b-c1', pruefen(168, zuZahl(document.getElementById('c1').value), 0.8), 4,
         'Richtig: 160,00 × 1,05 = 168,00 € je Stück');
@@ -580,7 +1325,7 @@ function checkC(){
   return 0;
 }
 
-function checkD(){
+function checkZuschlagD(){
   /* Text über Schlüsselwörter — erst prüfen, ob überhaupt etwas drinsteht. */
   var rohAntwort = document.getElementById('d1').value || '';
   if (rohAntwort.trim() === ''){
@@ -612,76 +1357,229 @@ function checkD(){
   return ampel('b-d1', dErgebnis, 4, dHinweis);
 }
 
+/* ---------- Deckungsbeitrag — Prüfung ----------
+   Zahlen:
+   variable Kosten je Stück 30 + 16 + 2 + 4 (Provision 5 % von 80) = 52,00 €
+   Deckungsbeitrag je Stück 80 − 52 = 28,00 €
+   DB gesamt 900 × 28 = 25.200 € · DB % = 35 % · Betriebsergebnis 5.600 €
+   Zusatzauftrag: 300 × (60 − 52) = 2.400 € */
+
+function checkDeckungA(){
+  var p = 0;
+  if (zahlFeldPruefen('da1','b-da1','52 oder 52,00')){
+    p += ampel('b-da1', pruefen(52, zuZahl(document.getElementById('da1').value), 0.3), 2,
+        'Richtig: 30,00 Material + 16,00 Löhne + 2,00 Versand + 4,00 Provision (5 % von 80) = 52,00 €');
+  }
+  if (zahlFeldPruefen('da2','b-da2','28 oder 28,00')){
+    p += ampel('b-da2', pruefen(28, zuZahl(document.getElementById('da2').value), 0.3), 2,
+        'Richtig: 80,00 − 52,00 = 28,00 € Deckungsbeitrag je Stück');
+  }
+  return p;
+}
+
+function checkDeckungB(){
+  var p = 0;
+  if (zahlFeldPruefen('db1','b-db1','25.200 oder 25.200,00')){
+    p += ampel('b-db1', pruefen(25200, zuZahl(document.getElementById('db1').value), 25200*0.005), 3,
+        'Richtig: Umsatz 72.000 − variable Gesamtkosten 46.800 = 25.200 € (oder 900 × 28,00)');
+  }
+  if (zahlFeldPruefen('db2','b-db2','35 oder 35,0')){
+    p += ampel('b-db2', pruefen(35, zuZahl(document.getElementById('db2').value), 0.5), 2,
+        'Richtig: 25.200 / 72.000 × 100 = 35 % vom Umsatz');
+  }
+  if (zahlFeldPruefen('db3','b-db3','5.600 oder 5.600,00')){
+    p += ampel('b-db3', pruefen(5600, zuZahl(document.getElementById('db3').value), 5600*0.005), 3,
+        'Richtig: 25.200 Deckungsbeitrag − 19.600 Fixkosten = 5.600 €');
+  }
+  return p;
+}
+
+function checkDeckungC(){
+  if (zahlFeldPruefen('dc1','b-dc1','2.400 oder 2.400,00')){
+    return ampel('b-dc1', pruefen(2400, zuZahl(document.getElementById('dc1').value), 2400*0.005), 4,
+        'Richtig: je Stück 60,00 − 52,00 = 8,00 · 300 × 8,00 = 2.400 €');
+  }
+  return 0;
+}
+
+function checkDeckungD(){
+  var rohAntwort = document.getElementById('dd1').value || '';
+  if (rohAntwort.trim() === ''){
+    fehlerAmFeld('b-dd1', 'Das Feld ist leer — schreibe deine Antwort in 2–3 eigenen Sätzen: '
+        + 'erst der Deckungsbeitrag des Auftrags, dann dein Vorschlag (annehmen oder ablehnen) mit Grund.');
+    return 0;
+  }
+  var antwortText = rohAntwort.toLowerCase();
+  var schluessel = [
+    'deckungsbeitrag','db','fixkosten','annehm','ja','positiv','kapazit','kurzfristig',
+    'ergebnis','deckt','beitrag','2.400','2400','besser'
+  ];
+  var treffer = [];
+  schluessel.forEach(function(wort){
+    if (antwortText.indexOf(wort) !== -1 && treffer.indexOf(wort) === -1) treffer.push(wort);
+  });
+  var dErgebnis, dHinweis;
+  if (treffer.length >= 3){
+    dErgebnis = 'ok';
+    dHinweis = 'Dein Urteil und der Grund sind erkennbar (z. B.: ' + treffer.slice(0,4).join(', ') + ').';
+  } else if (treffer.length >= 1){
+    dErgebnis = 'nah';
+    dHinweis = 'Ein Baustein fehlt: der Deckungsbeitrag (2.400 € UND positiv!) mit der Folgerung — annehmen, weil das Monatsergebnis besser wird.';
+  } else {
+    dErgebnis = 'nein';
+    dHinweis = 'Nichts erkannt — schreibe in 2–3 Sätzen: Deckungsbeitrag 2.400 € UND was daraus folgt (annehmen oder ablehnen).';
+  }
+  return ampel('b-dd1', dErgebnis, 4, dHinweis);
+}
+
+/* ---------- Break-even — Prüfung ----------
+   Zahlen:
+   DB je Stück 1.600 − 1.000 = 600 €
+   BE-Menge 120.000 / 600 = 200 Stück · BE-Umsatz 200 × 1.600 = 320.000 €
+   Betriebsergebnis bei 260 Stück: 260 × 600 − 120.000 = 36.000 €
+   Neue BE-Menge: 138.000 / 600 = 230 Stück */
+
+function checkBreakevenA(){
+  var p = 0;
+  if (zahlFeldPruefen('ba1','b-ba1','600 oder 600,00')){
+    p += ampel('b-ba1', pruefen(600, zuZahl(document.getElementById('ba1').value), 3), 2,
+        'Richtig: 1.600,00 − 1.000,00 = 600,00 € Deckungsbeitrag je Stück');
+  }
+  if (zahlFeldPruefen('ba2','b-ba2','200 Stück')){
+    p += ampel('b-ba2', pruefen(200, zuZahl(document.getElementById('ba2').value), 1), 2,
+        'Richtig: 120.000 / 600,00 = 200 Stück pro Monat');
+  }
+  return p;
+}
+
+function checkBreakevenB(){
+  var p = 0;
+  if (zahlFeldPruefen('bb1','b-bb1','320.000 oder 320.000,00')){
+    p += ampel('b-bb1', pruefen(320000, zuZahl(document.getElementById('bb1').value), 320000*0.005), 4,
+        'Richtig: 200 Stück × 1.600,00 = 320.000 € Umsatz ganz genau an der Schwelle');
+  }
+  if (zahlFeldPruefen('bb2','b-bb2','36.000 oder 36.000,00')){
+    p += ampel('b-bb2', pruefen(36000, zuZahl(document.getElementById('bb2').value), 36000*0.005), 4,
+        'Richtig: 260 × 600,00 = 156.000 Deckungsbeitrag − 120.000 Fixkosten = 36.000 €');
+  }
+  return p;
+}
+
+function checkBreakevenC(){
+  if (zahlFeldPruefen('bc1','b-bc1','230 Stück')){
+    return ampel('b-bc1', pruefen(230, zuZahl(document.getElementById('bc1').value), 1), 4,
+        'Richtig: Fixkosten neu 120.000 + 18.000 = 138.000 · 138.000 / 600,00 = 230 Stück');
+  }
+  return 0;
+}
+
+function checkBreakevenD(){
+  var rohAntwort = document.getElementById('bd1').value || '';
+  if (rohAntwort.trim() === ''){
+    fehlerAmFeld('b-bd1', 'Das Feld ist leer — schreibe deine Antwort in eigenen Sätzen: '
+        + 'zwei Möglichkeiten UND kurz, warum jeweils die Schwelle sinkt.');
+    return 0;
+  }
+  var antwortText = rohAntwort.toLowerCase();
+  var schluessel = [
+    'preis','erhö','variabel','senk','fixkosten','deckungsbeitrag','einkauf','material',
+    'rabatt','reduzier','einspar','steiger','provision','höh','kosten'
+  ];
+  var treffer = [];
+  schluessel.forEach(function(wort){
+    if (antwortText.indexOf(wort) !== -1 && treffer.indexOf(wort) === -1) treffer.push(wort);
+  });
+  var dErgebnis, dHinweis;
+  if (treffer.length >= 3){
+    dErgebnis = 'ok';
+    dHinweis = 'Mehrere Ansätze erkannt (z. B.: ' + treffer.slice(0,4).join(', ') + ').';
+  } else if (treffer.length >= 1){
+    dErgebnis = 'nah';
+    dHinweis = 'Eine Möglichkeit erkannt — für Grün brauchst du ZWEI, z. B. Preis erhöhen (größerer DB je Stück) oder Fixkosten senken.';
+  } else {
+    dErgebnis = 'nein';
+    dHinweis = 'Nichts erkannt — denke an: Preis oder variable Kosten ändern den DB je Stück, Fixkosten ändern die Höhe der Schwelle.';
+  }
+  return ampel('b-bd1', dErgebnis, 4, dHinweis);
+}
+
+/* ---------- Wer prüft was? (Thema → Teilaufgabe) ---------- */
+var PRUEFER = {
+  zuschlag: { a: checkZuschlagA, b: checkZuschlagB, c: checkZuschlagC, d: checkZuschlagD },
+  deckung:  { a: checkDeckungA,  b: checkDeckungB,  c: checkDeckungC,  d: checkDeckungD },
+  breakeven:{ a: checkBreakevenA, b: checkBreakevenB, c: checkBreakevenC, d: checkBreakevenD }
+};
+
 /* ---------- Fortschritts-Zeile (über der Aufgabe) ----------
    Zeigt nach jeder Prüfung, wie weit das Üben ist:
    ✓ = volle Punkte, ◐ = teils, ✗ = 0 Punkte, · = noch nicht geprüft.
    (Die Zeichen tragen die Bedeutung — die Farbe ist nur zusätzliche Hilfe.) */
-var TEIL_LISTE = ['a','b','c','d'];
-var TEIL_MAX = { a:4, b:8, c:4, d:4 };
-
 /* Merkt sich Punkte und Stand einer Teilaufgabe direkt an ihrer Karte. */
-function teilErgebnisMerken(t, punkte){
-  var karte = document.getElementById('teil-' + t);
+function teilErgebnisMerken(thema, teil, punkte){
+  var karte = document.getElementById(thema + '-teil-' + teil);
   if (!karte) return;
   karte.dataset.punkte = String(punkte);
   karte.dataset.geprueft = '1';
 }
 
 /* Baut die Zeile „a ✓ · b ◐ · c · d — 12/20 Punkte" neu. */
-function fortschrittZeigen(){
-  var ziel = document.getElementById('fortschritt');
+function fortschrittZeigen(thema){
+  var ziel = document.getElementById(thema + '-fortschritt');
   if (!ziel) return;
   var summe = 0;
-  var zeile = TEIL_LISTE.map(function(t){
-    var karte = document.getElementById('teil-' + t);
-    if (!karte || karte.dataset.geprueft !== '1') return t + ' ·';
+  var zeile = TEIL_LISTE.map(function(teil){
+    var karte = document.getElementById(thema + '-teil-' + teil);
+    if (!karte || karte.dataset.geprueft !== '1') return teil + ' ·';
     var p = parseInt(karte.dataset.punkte, 10) || 0;
     summe += p;
     var farbe, zeichen;
-    if (p >= TEIL_MAX[t])      { farbe = 'var(--farbe-erfolg)'; zeichen = '✓'; }
-    else if (p > 0)            { farbe = 'var(--farbe-warnung)'; zeichen = '◐'; }
-    else                       { farbe = 'var(--farbe-fehler)'; zeichen = '✗'; }
-    return '<span style="color:' + farbe + ';">' + t + ' ' + zeichen + '</span>';
+    if (p >= AUFGABEN[thema].maxPunkte[teil]) { farbe = 'var(--farbe-erfolg)'; zeichen = '✓'; }
+    else if (p > 0)                           { farbe = 'var(--farbe-warnung)'; zeichen = '◐'; }
+    else                                      { farbe = 'var(--farbe-fehler)'; zeichen = '✗'; }
+    return '<span style="color:' + farbe + ';">' + teil + ' ' + zeichen + '</span>';
   }).join(' · ');
-  ziel.innerHTML = zeile + ' — <strong>' + summe + '/20 Punkte</strong>';
+  ziel.innerHTML = zeile + ' — <strong>' + summe + '/' + AUFGABEN[thema].gesamtpunkte + ' Punkte</strong>';
 }
 
-/* Einzelne Teilaufgaben prüfen (Knöpfe an den Teilaufgaben). */
-function pruefeA(){ teilErgebnisMerken('a', checkA()); fortschrittZeigen(); speichern(); }
-function pruefeB(){ teilErgebnisMerken('b', checkB()); fortschrittZeigen(); speichern(); }
-function pruefeC(){ teilErgebnisMerken('c', checkC()); fortschrittZeigen(); speichern(); }
-function pruefeD(){ teilErgebnisMerken('d', checkD()); fortschrittZeigen(); speichern(); }
+/* Einzelne Teilaufgaben prüfen (Knöpfe an den Teilaufgaben und Enter im Feld). */
+function pruefe(thema, teil){
+  teilErgebnisMerken(thema, teil, PRUEFER[thema][teil]());
+  fortschrittZeigen(thema);
+  speichern(thema);
+}
 
 /* ---------- Hauptbewertung (Knopf unten) ---------- */
-function bewerten(){
-  var punkte = { a: checkA(), b: checkB(), c: checkC(), d: checkD() };
-  var gesamt = TEIL_LISTE.reduce(function(s, t){ return s + punkte[t]; }, 0);
-  TEIL_LISTE.forEach(function(t){ teilErgebnisMerken(t, punkte[t]); });
-  fortschrittZeigen();
+function bewerten(thema){
+  var punkte = {};
+  var gesamt = 0;
+  TEIL_LISTE.forEach(function(teil){
+    punkte[teil] = PRUEFER[thema][teil]();
+    gesamt += punkte[teil];
+  });
+  TEIL_LISTE.forEach(function(teil){ teilErgebnisMerken(thema, teil, punkte[teil]); });
+  fortschrittZeigen(thema);
   var rueckmeldung;
   if (gesamt >= 18)      rueckmeldung = '🟢 Prüfungsreif!';
   else if (gesamt >= 10) rueckmeldung = '🟡 Solide Grundlage — schau in die Lösungswege, wo Punkte fehlen.';
   else                   rueckmeldung = '🔴 Lösungswege aufklappen und noch einmal versuchen.';
-  document.getElementById('gesamterg').textContent =
-      'Gesamtergebnis: ' + gesamt + ' / 20 Punkte — ' + rueckmeldung;
-  speichern();
+  document.getElementById(thema + '-gesamterg').textContent =
+      'Gesamtergebnis: ' + gesamt + ' / ' + AUFGABEN[thema].gesamtpunkte + ' Punkte — ' + rueckmeldung;
+  speichern(thema);
 }
 
 /* ---------- Automatisches Speichern (speichert im Browser, kein Server nötig) ---------- */
 
-var SPEICHER_KEY = 'pruefungstrainer-v1-stand';
-
-/* Alle Antworten, Ergebnisse und die Zeit sammeln und im Browser ablegen. */
-function speichern(){
-  var ids = ['a1','a2','b1','b2','c1','d1'];
-  var stand = { felder: {}, bewertungen: {}, uhr: sekunden,
-                gesamt: document.getElementById('gesamterg').textContent,
+/* Alle Antworten, Ergebnisse und die Zeit EINES Themas sammeln und im Browser ablegen. */
+function speichern(thema){
+  var aufgabe = AUFGABEN[thema];
+  var stand = { felder: {}, bewertungen: {}, uhr: uhren[thema].sek,
+                gesamt: (document.getElementById(thema + '-gesamterg') || {}).textContent || '',
                 teilStand: {} };
-  TEIL_LISTE.forEach(function(t){
-    var karte = document.getElementById('teil-' + t);
-    if (karte && karte.dataset.geprueft === '1') stand.teilStand[t] = karte.dataset.punkte;
+  TEIL_LISTE.forEach(function(teil){
+    var karte = document.getElementById(thema + '-teil-' + teil);
+    if (karte && karte.dataset.geprueft === '1') stand.teilStand[teil] = karte.dataset.punkte;
   });
-  ids.forEach(function(id){
+  aufgabe.felder.forEach(function(id){
     stand.felder[id] = document.getElementById(id).value;
     var box = document.getElementById('b-' + id);
     stand.bewertungen[id] = {
@@ -690,23 +1588,25 @@ function speichern(){
       sichtbar: box.classList.contains('sichtbar')
     };
   });
-  try { localStorage.setItem(SPEICHER_KEY, JSON.stringify(stand)); speicherHinweisZeigen(); } catch (e) { /* ohne Speicher weiter arbeiten */ }
+  try { localStorage.setItem(aufgabe.speicherKey, JSON.stringify(stand)); speicherHinweisZeigen(thema); } catch (e) { /* ohne Speicher weiter arbeiten */ }
 }
 
 /* Zeigt „✓ gespeichert" neben der Stoppuhr für ein paar Sekunden. */
-var hinweisTimer = null;
-function speicherHinweisZeigen(){
-  var h = document.getElementById('speicher-hinweis');
+var hinweisTimer = {};
+function speicherHinweisZeigen(thema){
+  var h = document.getElementById(thema + '-speicher-hinweis');
   if (!h) return;
   h.classList.add('sichtbar');
-  if (hinweisTimer) clearTimeout(hinweisTimer);
-  hinweisTimer = setTimeout(function(){ h.classList.remove('sichtbar'); }, 2000);
+  if (hinweisTimer[thema]) clearTimeout(hinweisTimer[thema]);
+  hinweisTimer[thema] = setTimeout(function(){ h.classList.remove('sichtbar'); }, 2000);
 }
 
-/* Beim Öffnen der App alles zurückholen, was beim letzten Mal stand. */
-function laden(){
+/* Beim Öffnen der App alles zurückholen, was beim letzten Mal stand —
+   getrennt für jedes Thema. */
+function laden(thema){
+  var aufgabe = AUFGABEN[thema];
   var roh = null;
-  try { roh = localStorage.getItem(SPEICHER_KEY); } catch (e) { return; }
+  try { roh = localStorage.getItem(aufgabe.speicherKey); } catch (e) { return; }
   if (!roh) return;
   var stand;
   try { stand = JSON.parse(roh); } catch (e) { return; }
@@ -723,70 +1623,69 @@ function laden(){
       if (b.sichtbar) box.classList.add('sichtbar');
     }
   });
-  if (typeof stand.uhr === 'number' && stand.uhr > 0) sekunden = Math.floor(stand.uhr);
-  if (stand.gesamt) document.getElementById('gesamterg').textContent = stand.gesamt;
-  Object.keys(stand.teilStand || {}).forEach(function(t){
-    var karte = document.getElementById('teil-' + t);
-    if (karte){ karte.dataset.punkte = stand.teilStand[t]; karte.dataset.geprueft = '1'; }
-  });
-  fortschrittZeigen();
-
-  /* Den zuletzt offenen Reiter wiederherstellen (ohne ihn: Start bei „Nachlesen“). */
-  var letzterReiter = null;
-  try { letzterReiter = localStorage.getItem('pruefungstrainer-reiter'); } catch (e) { /* ohne Speicher weiter */ }
-  if (letzterReiter){
-    var reiterKnopf = document.querySelector('nav.reiter button[data-tab="' + letzterReiter + '"]');
-    if (reiterKnopf) reiterKnopf.click();
+  if (typeof stand.uhr === 'number' && stand.uhr > 0) uhren[thema].sek = Math.floor(stand.uhr);
+  if (stand.gesamt){
+    var zielGesamt = document.getElementById(thema + '-gesamterg');
+    if (zielGesamt) zielGesamt.textContent = stand.gesamt;
   }
+  Object.keys(stand.teilStand || {}).forEach(function(teil){
+    var karte = document.getElementById(thema + '-teil-' + teil);
+    if (karte){ karte.dataset.punkte = stand.teilStand[teil]; karte.dataset.geprueft = '1'; }
+  });
+  fortschrittZeigen(thema);
 }
 
-/* Jede Eingabe in den Antwortfeldern sichern. */
+/* Jede Eingabe in den Antwortfeldern sichern — im eigenen Thema. */
 document.querySelectorAll('.antwort-zeile input, .antwort-zeile textarea').forEach(function(feld){
-  feld.addEventListener('input', speichern);
+  var bereich = feld.closest('.thema-bereich');
+  var thema = bereich ? bereich.dataset.thema : aktuelleAufgabe;
+  feld.addEventListener('input', function(){ speichern(thema); });
 });
 
 /* Enter in einem Antwortfeld prüft direkt das eigene Teil — so wie der
    Prüfen-Knopf. Nur bei den Zahlenfeldern: Das Textfeld d) braucht Enter
-   für Zeilenumbrüche. */
-var ENTER_PRUEFER = { a1: 'pruefeA', a2: 'pruefeA', b1: 'pruefeB', b2: 'pruefeB', c1: 'pruefeC' };
-document.querySelectorAll('.antwort-zeile input').forEach(function(feld){
-  var pruefer = ENTER_PRUEFER[feld.id];
-  if (!pruefer) return;
+   für Zeilenumbrüche. Welches Thema und Teil geprüft wird, steht am Feld
+   (data-pruefer="thema|teil"). */
+document.querySelectorAll('.antwort-zeile input[data-pruefer]').forEach(function(feld){
+  var ziel = feld.dataset.pruefer.split('|');
+  if (ziel.length !== 2 || !PRUEFER[ziel[0]] || !PRUEFER[ziel[0]][ziel[1]]) return;
   feld.addEventListener('keydown', function(e){
-    if (e.key === 'Enter'){ e.preventDefault(); window[pruefer](); }
+    if (e.key === 'Enter'){ e.preventDefault(); pruefe(ziel[0], ziel[1]); }
   });
 });
 
-function musterUmschalten(knopf){
-  var zeigt = document.getElementById('musterbox').classList.toggle('sichtbar');
+function musterUmschalten(knopf, thema){
+  var zeigt = document.getElementById(thema + '-musterbox').classList.toggle('sichtbar');
   knopf.textContent = zeigt ? '▾ Musterlösung ausblenden' : '▸ Musterlösung anzeigen';
 }
 
 /* ---------- Alles zurücksetzen — für einen neuen Übungsversuch ----------
    Löscht alle Antworten, Ampeln, Punkte, die Musterlösung-Anzeige und die
    Stoppuhr — erst nach Bestätigung, weil dabei auch Gespeichertes verschwindet. */
-function allesZuruecksetzen(){
+function allesZuruecksetzen(thema){
+  var aufgabe = AUFGABEN[thema];
   var sicher = confirm('Wirklich alles zurücksetzen? Antworten, Bewertungen, Punkte und die Stoppuhr werden gelöscht.');
   if (!sicher) return;
-  ['a1','a2','b1','b2','c1','d1'].forEach(function(id){
+  aufgabe.felder.forEach(function(id){
     var feld = document.getElementById(id);
     if (feld) feld.value = '';
+    var box = document.getElementById('b-' + id);
+    if (box){
+      box.innerHTML = '';
+      box.style.borderColor = '';
+      box.classList.remove('sichtbar');
+    }
   });
-  document.querySelectorAll('.bewertung').forEach(function(box){
-    box.innerHTML = '';
-    box.style.borderColor = '';
-    box.classList.remove('sichtbar');
-  });
-  document.getElementById('gesamterg').textContent = '';
-  TEIL_LISTE.forEach(function(t){
-    var karte = document.getElementById('teil-' + t);
+  document.getElementById(thema + '-gesamterg').textContent = '';
+  TEIL_LISTE.forEach(function(teil){
+    var karte = document.getElementById(thema + '-teil-' + teil);
     if (karte){ delete karte.dataset.punkte; karte.dataset.geprueft = '0'; }
   });
-  fortschrittZeigen();
-  document.getElementById('musterbox').classList.remove('sichtbar');
-  document.getElementById('muster-knopf').textContent = '▸ Musterlösung anzeigen';
-  uhrZurueck();
-  speichern();   /* den leeren Stand sofort sichern */
+  fortschrittZeigen(thema);
+  document.getElementById(thema + '-musterbox').classList.remove('sichtbar');
+  document.getElementById(thema + '-muster-knopf').textContent = '▸ Musterlösung anzeigen';
+  uhrZurueck(thema);
+  speichern(thema);   /* den leeren Stand sofort sichern */
 }
 
 /* ---------- Taschenrechner — einer hinter jeder Teilaufgabe ---------- */
@@ -1184,9 +2083,24 @@ function trDruecke(r, t){
   trLagerZeigen(r);
 }
 
-laden();        /* Gespeicherten Stand zurückholen — danach zeigt uhrAnzeige() die alte Zeit */
-fortschrittZeigen();   /* Fortschritts-Zeile — auch beim allerersten Mal zeigen (0/20) */
-uhrAnzeige();
+/* ---------- Start der App ----------
+   Zuletzt gewähltes Thema zurückholen, Bereich anzeigen, dann Stand und
+   Reiter des Themas wiederherstellen. */
+var startThema = 'zuschlag';
+try { startThema = localStorage.getItem('pruefungstrainer-thema') || startThema; } catch (e) { /* ohne Speicher weiter */ }
+if (!AUFGABEN[startThema]) startThema = 'zuschlag';
+document.getElementById('thema').value = startThema;
+
+themaWechseln(startThema);
+
+/* Den zuletzt offenen Reiter wiederherstellen (ohne ihn: Start bei „Nachlesen“). */
+var letzterReiter = null;
+try { letzterReiter = localStorage.getItem('pruefungstrainer-reiter'); } catch (e) { /* ohne Speicher weiter */ }
+if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
+
+laden(startThema);              /* Gespeicherten Stand zurückholen — danach zeigt uhrAnzeige() die alte Zeit */
+fortschrittZeigen(startThema);  /* Fortschritts-Zeile — auch beim allerersten Mal zeigen (0/20) */
+uhrAnzeige(startThema);
 </script>
 </body>
 </html>

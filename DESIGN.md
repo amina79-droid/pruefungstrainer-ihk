@@ -250,6 +250,15 @@ und farbschwache Personen erkennen den Zustand zusätzlich am Text.
 
 Derselbe Bauplan gilt für die Stufe „teils richtig“ mit `--farbe-warnung`.
 
+### Speicher-Hinweis
+
+Ein kurzer Text neben der Stoppuhr, der zeigt: Die Eingaben sind gesichert.
+Er ist normalerweise unsichtbar und erscheint nach jedem Speichern für wenige
+Sekunden, danach verschwindet er wieder.
+
+- Text: `✓ gespeichert`, Farbe `--farbe-erfolg`, Schriftgröße `--text-normal`
+- Keine Fläche, kein Rand — nur der kurze Text, damit die Seite ruhig bleibt
+
 ---
 
 ## 3. Regeln

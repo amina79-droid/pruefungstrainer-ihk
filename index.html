@@ -154,6 +154,7 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
       <button class="btn zweit" id="uhr-knopf" onclick="uhrUmschalten()">▶ Start</button>
       <button class="btn zweit" onclick="uhrZurueck()">↺ Zurücksetzen</button>
       <span class="hinweis">Ziel: in unter 25 Minuten fertig sein.</span>
+      <span class="speicher-hinweis" id="speicher-hinweis" aria-live="polite">✓ gespeichert</span>
     </div>
   </div>
 
@@ -332,7 +333,13 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
   <div class="karte">
     <button class="btn" onclick="bewerten()">✅ Antworten bewerten</button>
     <div class="punkte" id="gesamterg"></div>
-    <button class="btn aufklapp" onclick="musterUmschalten(this)">▸ Musterlösung anzeigen</button>
+    <button class="btn aufklapp" id="muster-knopf" onclick="musterUmschalten(this)">▸ Musterlösung anzeigen</button>
+    <div class="hinweis" style="margin-top:calc(.5 * var(--abstand));">
+      Für einen neuen Übungsversuch: „Alles zurücksetzen" löscht Antworten, Bewertungen,
+      Punkte und die Stoppuhr.
+    </div>
+    <button class="btn zweit" type="button" onclick="allesZuruecksetzen()" id="reset-knopf">
+      ↺ Alles zurücksetzen</button>
 
     <div class="muster karte" id="musterbox">
       <h3>Musterlösung (Kalkulationsschema)</h3>
@@ -445,6 +452,8 @@ document.querySelectorAll('nav.reiter button').forEach(function(knopf){
     knopf.setAttribute('aria-selected','true');
     document.querySelectorAll('section[role="tabpanel"]').forEach(function(s){ s.classList.remove('aktiv'); });
     document.getElementById('tab-' + knopf.dataset.tab).classList.add('aktiv');
+    /* Den zuletzt offenen Reiter merken — beim nächsten öffnet die App direkt dort. */
+    try { localStorage.setItem('pruefungstrainer-reiter', knopf.dataset.tab); } catch (e) { /* ohne Speicher weiter */ }
     window.scrollTo({top: 0});
   });
 });
@@ -593,7 +602,17 @@ function speichern(){
       sichtbar: box.classList.contains('sichtbar')
     };
   });
-  try { localStorage.setItem(SPEICHER_KEY, JSON.stringify(stand)); } catch (e) { /* ohne Speicher weiter arbeiten */ }
+  try { localStorage.setItem(SPEICHER_KEY, JSON.stringify(stand)); speicherHinweisZeigen(); } catch (e) { /* ohne Speicher weiter arbeiten */ }
+}
+
+/* Zeigt „✓ gespeichert" neben der Stoppuhr für ein paar Sekunden. */
+var hinweisTimer = null;
+function speicherHinweisZeigen(){
+  var h = document.getElementById('speicher-hinweis');
+  if (!h) return;
+  h.classList.add('sichtbar');
+  if (hinweisTimer) clearTimeout(hinweisTimer);
+  hinweisTimer = setTimeout(function(){ h.classList.remove('sichtbar'); }, 2000);
 }
 
 /* Beim Öffnen der App alles zurückholen, was beim letzten Mal stand. */
@@ -618,6 +637,14 @@ function laden(){
   });
   if (typeof stand.uhr === 'number' && stand.uhr > 0) sekunden = Math.floor(stand.uhr);
   if (stand.gesamt) document.getElementById('gesamterg').textContent = stand.gesamt;
+
+  /* Den zuletzt offenen Reiter wiederherstellen (ohne ihn: Start bei „Nachlesen“). */
+  var letzterReiter = null;
+  try { letzterReiter = localStorage.getItem('pruefungstrainer-reiter'); } catch (e) { /* ohne Speicher weiter */ }
+  if (letzterReiter){
+    var reiterKnopf = document.querySelector('nav.reiter button[data-tab="' + letzterReiter + '"]');
+    if (reiterKnopf) reiterKnopf.click();
+  }
 }
 
 /* Jede Eingabe in den Antwortfeldern sichern. */
@@ -628,6 +655,28 @@ document.querySelectorAll('.antwort-zeile input, .antwort-zeile textarea').forEa
 function musterUmschalten(knopf){
   var zeigt = document.getElementById('musterbox').classList.toggle('sichtbar');
   knopf.textContent = zeigt ? '▾ Musterlösung ausblenden' : '▸ Musterlösung anzeigen';
+}
+
+/* ---------- Alles zurücksetzen — für einen neuen Übungsversuch ----------
+   Löscht alle Antworten, Ampeln, Punkte, die Musterlösung-Anzeige und die
+   Stoppuhr — erst nach Bestätigung, weil dabei auch Gespeichertes verschwindet. */
+function allesZuruecksetzen(){
+  var sicher = confirm('Wirklich alles zurücksetzen? Antworten, Bewertungen, Punkte und die Stoppuhr werden gelöscht.');
+  if (!sicher) return;
+  ['a1','a2','b1','b2','c1','d1'].forEach(function(id){
+    var feld = document.getElementById(id);
+    if (feld) feld.value = '';
+  });
+  document.querySelectorAll('.bewertung').forEach(function(box){
+    box.innerHTML = '';
+    box.style.borderColor = '';
+    box.classList.remove('sichtbar');
+  });
+  document.getElementById('gesamterg').textContent = '';
+  document.getElementById('musterbox').classList.remove('sichtbar');
+  document.getElementById('muster-knopf').textContent = '▸ Musterlösung anzeigen';
+  uhrZurueck();
+  speichern();   /* den leeren Stand sofort sichern */
 }
 
 /* ---------- Taschenrechner — einer hinter jeder Teilaufgabe ---------- */

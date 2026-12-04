@@ -213,6 +213,8 @@ details[open] summary{border-radius:var(--ecke) var(--ecke) 0 0;}
 .zeit{font-variant-numeric:tabular-nums;font-size:var(--text-titel);font-weight:700;}
 .zeit.spät{color:var(--farbe-fehler);}
 .punkte{font-size:var(--text-gross);font-weight:700;margin-top:calc(.75 * var(--abstand));}
+.speicher-hinweis{visibility:hidden;color:var(--farbe-erfolg);font-size:var(--text-normal);}
+.speicher-hinweis.sichtbar{visibility:visible;}
 
 /* ---------- Sonstiges ---------- */
 .muster{display:none;}

@@ -1,3 +1,5 @@
+Live ansehen: pruefungstrainer-ihk.vercel.app
+
 # Prüfungstrainer IHK
 
 Ein Prüfungstrainer für die IHK-Weiterbildung: Er zeigt eine Prüfungsaufgabe und führt per Klick Schritt für Schritt durch den Lösungsweg — mit Formel, Fundstelle und Erklärung „Was mache ich — und warum?".

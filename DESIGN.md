@@ -38,7 +38,7 @@ im Browser gemerkt (localStorage).
 | `--farbe-rand` | `#dde1e6` | `#343b46` | Dünne Linien und Ränder von Karten, Feldern und Tabellen. |
 | `--farbe-erfolg` | `#1e7b4a` | `#4ade80` | Die Farbe für „richtig / geschafft“ — nur für Rand und Text, nie als Füllfläche. |
 | `--farbe-fehler` | `#b42318` | `#f87171` | Die Farbe für „falsch / fehlt etwas“ — nur für Rand und Text, nie als Füllfläche. |
-| `--farbe-warnung` | `#b7791f` | `#fbbf24` | Die Farbe für „teils richtig / fast geschafft“ — nur für Rand und Text, nie als Füllfläche. |
+| `--farbe-warnung` | `#966113` | `#fbbf24` | Die Farbe für „teils richtig / fast geschafft“ — nur für Rand und Text, nie als Füllfläche. Der helle Ton ist bewusst dunkel gewählt, damit sein Kontrast auf Karten mindestens 4,5:1 beträgt. |
 
 Voller Token-Block (hell + dunkel) zum Übernehmen:
 
@@ -54,7 +54,7 @@ Voller Token-Block (hell + dunkel) zum Übernehmen:
   --farbe-text-leise: #59626e;
   --farbe-rand: #dde1e6;
   --farbe-erfolg: #1e7b4a;
-  --farbe-warnung: #b7791f;
+  --farbe-warnung: #966113;
   --farbe-fehler: #b42318;
   --schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --text-normal: 16px;

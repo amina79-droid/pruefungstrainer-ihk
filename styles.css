@@ -59,6 +59,58 @@
   color-scheme:dark;
 }
 
+/* ---------- Farbwelt „Winter" — zweite Farbpalette, es ändern sich nur
+   die Farb-Tokens (Schrift, Größen und Abstände bleiben unverändert).
+   Eingeschaltet wird sie über data-farbwelt="winter" am html-Element
+   (Umschalter auf der Styleguide-Seite). Das Kopfbanner bleibt blau. ---------- */
+:root[data-farbwelt="winter"]{
+  --farbe-haupt:#2c6e9e;               /* Eisblau statt Grün */
+  --farbe-kopf:#1e4e8c;                /* kälteres Blau fürs Banner */
+  --farbe-auf-haupt:#ffffff;
+  --farbe-haupt-text:#1f4d7a;
+  --farbe-hintergrund:#eef3f8;
+  --farbe-flaeche:#ffffff;
+  --farbe-text:#1c2430;
+  --farbe-text-leise:#56637a;
+  --farbe-rand:#d3dce8;
+  --farbe-erfolg:#1e7b4a;
+  --farbe-warnung:#966113;
+  --farbe-fehler:#b42318;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="hell"])[data-farbwelt="winter"]{
+    --farbe-haupt:#2c6e9e;
+    --farbe-kopf:#1e4e8c;
+    --farbe-auf-haupt:#ffffff;
+    --farbe-haupt-text:#7fb3d8;
+    --farbe-hintergrund:#12161e;
+    --farbe-flaeche:#1a212c;
+    --farbe-text:#e6ecf4;
+    --farbe-text-leise:#a0adc0;
+    --farbe-rand:#323d4d;
+    --farbe-erfolg:#4ade80;
+    --farbe-warnung:#fbbf24;
+    --farbe-fehler:#f87171;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dunkel"][data-farbwelt="winter"]{
+  --farbe-haupt:#2c6e9e;
+  --farbe-kopf:#1e4e8c;
+  --farbe-auf-haupt:#ffffff;
+  --farbe-haupt-text:#7fb3d8;
+  --farbe-hintergrund:#12161e;
+  --farbe-flaeche:#1a212c;
+  --farbe-text:#e6ecf4;
+  --farbe-text-leise:#a0adc0;
+  --farbe-rand:#323d4d;
+  --farbe-erfolg:#4ade80;
+  --farbe-warnung:#fbbf24;
+  --farbe-fehler:#f87171;
+  color-scheme:dark;
+}
+
 /* ---------- Grundlagen ---------- */
 *{box-sizing:border-box;}
 body{

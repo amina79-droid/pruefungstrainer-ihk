@@ -16,6 +16,10 @@ Design überall gleich und lässt sich an einer Stelle ändern.
 
 ### Farben (hell / dunkel)
 
+Diese Tabelle beschreibt die Farbwelt **Standard**. Daneben gibt es die zweite
+Farbwelt **„Winter"** (nur andere Farb-Tokens) samt ihrem Umschalter — siehe
+Abschnitt „Umschalter für die Farbwelt" unter Komponenten.
+
 Die dunklen Werte greifen automatisch, wenn das Gerät auf den dunklen Modus
 gestellt ist — dank `@media (prefers-color-scheme: dark)` am Ende des
 Token-Blocks. In der App selbst muss dafür nichts umgeschaltet werden.
@@ -147,7 +151,36 @@ bekommt eine unsichtbare Beschriftung nur für Screenreader
 eine eigene Wahl setzt `data-theme` am `html`-Element und wird im Browser
 gemerkt.
 
+### Umschalter für die Farbwelt (Standard ↔ Winter)
+
+Ein Neben-Knopf, der neben dem Hell/Dunkel-Umschalter im Banner sitzt (bisher
+nur auf der Styleguide-Seite). Er zeigt mit `❄️` bzw. `🌸` (nur Symbol) die
+Farbwelt, die ein Klick **einschaltet**, und bekommt eine unsichtbare
+Beschriftung nur für Screenreader (Klasse `.nur-sprache`). Die Wahl wird im
+Browser gemerkt (localStorage, eigener Speicherplatz von Hell/Dunkel).
+
+Die zweite Farbwelt **„Winter"** setzt am `html`-Element nur das Attribut
+`data-farbwelt="winter"` — es ändern sich ausschließlich die Werte der
+Farb-Tokens in `styles.css`, Schrift, Größen und Abstandsregeln bleiben
+unverändert. Hell/Dunkel funktioniert in beiden Farbwelten gleich (dieselben
+`data-theme`-Regeln wie im Standard). Das Kopfbanner bleibt auch im Winter
+blau — nur kälter im Ton.
+
+| Token | Winter (hell) | Winter (dunkel) |
+|---|---|---|
+| `--farbe-haupt` | `#2c6e9e` (Eisblau statt Grün) | wie rechts |
+| `--farbe-kopf` | `#1e4e8c` | wie rechts |
+| `--farbe-auf-haupt` | `#ffffff` | `#ffffff` |
+| `--farbe-haupt-text` | `#1f4d7a` | `#7fb3d8` |
+| `--farbe-hintergrund` | `#eef3f8` | `#12161e` |
+| `--farbe-flaeche` | `#ffffff` | `#1a212c` |
+| `--farbe-text` | `#1c2430` | `#e6ecf4` |
+| `--farbe-text-leise` | `#56637a` | `#a0adc0` |
+| `--farbe-rand` | `#d3dce8` | `#323d4d` |
+| `--farbe-erfolg` / `--farbe-warnung` / `--farbe-fehler` | wie im Standard (geprüfte Kontraste bleiben erhalten) | wie im Standard |
+
 ### Startbereich (erster Bildschirm)
+
 
 Der erste Bildschirm leitet mit drei Ebenen — oben klar, darunter alles zurückhaltend:
 

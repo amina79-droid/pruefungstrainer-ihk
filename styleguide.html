@@ -33,6 +33,10 @@
 <header>
   <div class="kopf-oben">
     <h1>🎨 Design-Guide</h1>
+    <button type="button" id="farbwelt-knopf" class="btn zweit thema-knopf">
+      <span id="farbwelt-symbol" aria-hidden="true">❄️</span>
+      <span id="farbwelt-ankuendigung" class="nur-sprache">Winter-Farben einschalten</span>
+    </button>
     <button type="button" id="thema-knopf" class="btn zweit thema-knopf">
       <span id="thema-symbol" aria-hidden="true">🌙</span>
       <span id="thema-ankuendigung" class="nur-sprache">Dunkle Farben einschalten</span>
@@ -49,7 +53,8 @@
   <h2>Farben</h2>
   <p class="hinweis">Jede Farbe der App ist ein Token aus <code>styles.css</code>.
   Die Werte wechseln mit hell und dunkel — mit dem 🌙/☀️-Knopf oben kannst du
-  beides ansehen.</p>
+  beides ansehen. Mit dem ❄️-Knopf daneben schaltest du die zweite Farbwelt
+  „Winter“ um (nur andere Farb-Tokens, alles sonst bleibt gleich).</p>
 
   <div class="swatches" style="margin-top:calc(1.5 * var(--abstand));">
     <div class="swatch"><div class="swatch-chip" style="background:var(--farbe-haupt);"></div>
@@ -218,6 +223,43 @@
 </footer>
 
 <script>
+/* ---------- Farbwelt-Umschalter (Standard ↔ Winter, siehe DESIGN.md) ---------- */
+var FARWELT_SPEICHER = 'pruefungstrainer-farbwelt';
+
+function farweltKnopfAuffrischen(){
+  var symbol = document.getElementById('farbwelt-symbol');
+  var text = document.getElementById('farbwelt-ankuendigung');
+  if (!symbol || !text) return;
+  var istWinter = document.documentElement.getAttribute('data-farbwelt') === 'winter';
+  if (istWinter){
+    symbol.textContent = '🌸';
+    text.textContent = 'Standard-Farben einschalten';
+  } else {
+    symbol.textContent = '❄️';
+    text.textContent = 'Winter-Farben einschalten';
+  }
+}
+(function(){
+  var knopf = document.getElementById('farbwelt-knopf');
+  var gewaehlt = null;
+  try { gewaehlt = localStorage.getItem(FARWELT_SPEICHER); } catch (e) { /* ohne Speicher weiter */ }
+  if (gewaehlt === 'winter'){
+    document.documentElement.setAttribute('data-farbwelt', 'winter');
+  }
+  farweltKnopfAuffrischen();
+  knopf.addEventListener('click', function(){
+    var einschalten = document.documentElement.getAttribute('data-farbwelt') !== 'winter';
+    if (einschalten){
+      document.documentElement.setAttribute('data-farbwelt', 'winter');
+    } else {
+      document.documentElement.removeAttribute('data-farbwelt');
+    }
+    try { localStorage.setItem(FARWELT_SPEICHER, einschalten ? 'winter' : 'standard'); } catch (e) { /* ohne Speicher weiter */ }
+    farweltKnopfAuffrischen();
+    farbwerteEintragen();
+  });
+})();
+
 /* ---------- Hell/Dunkel-Umschalter (gleiche Logik wie index.html) ---------- */
 var THEMEN_SPEICHER = 'pruefungstrainer-theme';
 

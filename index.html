@@ -512,37 +512,82 @@ function ampel(feldId, ergebnis, vollePunkte, richtigText){
   return punkte;
 }
 
+/* ---------- Fehlermeldung direkt am Feld ----------
+   Wenn ein Feld leer ist oder keine erkennbare Zahl enthält, sagt die
+   Meldung genau, was falsch ist und wie man es behebt — nach demselben
+   Bauplan wie der Fehler-Hinweis (roter Rand und roter Text, keine Fläche).
+   Liefert true zurück, wenn mit dem Feld gerechnet werden darf. */
+function fehlerAmFeld(boxId, text){
+  var box = document.getElementById(boxId);
+  var farbe = 'var(--farbe-fehler)';
+  box.classList.add('sichtbar');
+  box.style.borderColor = farbe;
+  box.innerHTML = '<strong style="color:' + farbe + ';">● fehlt noch</strong> — ' + text;
+}
+
+function zahlFeldPruefen(feldId, boxId, beispiel){
+  var roh = document.getElementById(feldId).value;
+  if (String(roh).trim() === ''){
+    fehlerAmFeld(boxId, 'Das Feld ist leer — schreibe hier eine Zahl, zum Beispiel ' + beispiel + '.');
+    return false;
+  }
+  if (isNaN(zuZahl(roh))){
+    fehlerAmFeld(boxId, 'Das ist keine erkennbare Zahl — nutze das deutsche Format: '
+        + 'Punkt für Tausender, Komma für Nachkommastellen, zum Beispiel ' + beispiel + '.');
+    return false;
+  }
+  return true;
+}
+
 /* ---------- Bewertung, aufgeteilt nach Teilaufgaben ----------
    Jeder Teil prüft NUR seine eigenen Felder — so verraten die
    „Teil … prüfen“-Knöpfe keine Lösungen der anderen Teile. */
 
 function checkA(){
   var p = 0;
-  /* Prozentwerte, Toleranz ±0,5 Prozentpunkte */
-  p += ampel('b-a1', pruefen(50,  zuZahl(document.getElementById('a1').value), 0.5), 2,
-      'Richtig: 125.000 / 250.000 × 100 = 50 % (Basis: Materialeinzelkosten!)');
-  p += ampel('b-a2', pruefen(120, zuZahl(document.getElementById('a2').value), 0.5), 2,
-      'Richtig: 216.000 / 180.000 × 100 = 120 % (Basis: Fertigungslöhne!)');
+  /* Prozentwerte, Toleranz ±0,5 Prozentpunkte.
+     Erst die Felder prüfen: Leer oder unverständlich → Fehlermeldung am Feld. */
+  if (zahlFeldPruefen('a1','b-a1','50 oder 50,0')){
+    p += ampel('b-a1', pruefen(50,  zuZahl(document.getElementById('a1').value), 0.5), 2,
+        'Richtig: 125.000 / 250.000 × 100 = 50 % (Basis: Materialeinzelkosten!)');
+  }
+  if (zahlFeldPruefen('a2','b-a2','120 oder 120,0')){
+    p += ampel('b-a2', pruefen(120, zuZahl(document.getElementById('a2').value), 0.5), 2,
+        'Richtig: 216.000 / 180.000 × 100 = 120 % (Basis: Fertigungslöhne!)');
+  }
   return p;
 }
 
 function checkB(){
   var p = 0;
-  p += ampel('b-b1', pruefen(960000, zuZahl(document.getElementById('b1').value), 960000*0.005), 4,
-      'Richtig: Herstellkosten 800.000 + 64.000 Verwaltung + 96.000 Vertrieb = 960.000 €');
-  p += ampel('b-b2', pruefen(160,    zuZahl(document.getElementById('b2').value), 0.8), 4,
-      'Richtig: 960.000 / 6.000 = 160,00 € je Stück');
+  if (zahlFeldPruefen('b1','b-b1','960.000 oder 960.000,00')){
+    p += ampel('b-b1', pruefen(960000, zuZahl(document.getElementById('b1').value), 960000*0.005), 4,
+        'Richtig: Herstellkosten 800.000 + 64.000 Verwaltung + 96.000 Vertrieb = 960.000 €');
+  }
+  if (zahlFeldPruefen('b2','b-b2','160 oder 160,00')){
+    p += ampel('b-b2', pruefen(160,    zuZahl(document.getElementById('b2').value), 0.8), 4,
+        'Richtig: 960.000 / 6.000 = 160,00 € je Stück');
+  }
   return p;
 }
 
 function checkC(){
-  return ampel('b-c1', pruefen(168, zuZahl(document.getElementById('c1').value), 0.8), 4,
-      'Richtig: 160,00 × 1,05 = 168,00 € je Stück');
+  if (zahlFeldPruefen('c1','b-c1','168 oder 168,00')){
+    return ampel('b-c1', pruefen(168, zuZahl(document.getElementById('c1').value), 0.8), 4,
+        'Richtig: 160,00 × 1,05 = 168,00 € je Stück');
+  }
+  return 0;
 }
 
 function checkD(){
-  /* Text über Schlüsselwörter */
-  var antwortText = (document.getElementById('d1').value || '').toLowerCase();
+  /* Text über Schlüsselwörter — erst prüfen, ob überhaupt etwas drinsteht. */
+  var rohAntwort = document.getElementById('d1').value || '';
+  if (rohAntwort.trim() === ''){
+    fehlerAmFeld('b-d1', 'Das Feld ist leer — schreibe deine Antwort in 2–3 eigenen Sätzen: '
+        + 'erst das Problem (unser Preis ist höher), dann zwei mögliche Reaktionen.');
+    return 0;
+  }
+  var antwortText = rohAntwort.toLowerCase();
   var schluessel = [
     'kosten','senk','einkauf','material','auslastung','effizienz','produktivität',
     'gewinn','aufschlag','niedriger','kleiner','reduzier','qualität','nutzen','mehrwert',

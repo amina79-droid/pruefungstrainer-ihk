@@ -338,6 +338,8 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
   <div class="karte">
     <button class="btn" onclick="bewerten('zuschlag')">✅ Antworten bewerten</button>
     <div class="punkte" id="zuschlag-gesamterg"></div>
+    <button class="btn zweit" type="button" id="zuschlag-ki-knopf" onclick="kiPruefen('zuschlag')">🤖 Mit KI prüfen</button>
+    <div class="bewertung" id="zuschlag-ki-status"></div>
     <button class="btn aufklapp" id="zuschlag-muster-knopf" onclick="musterUmschalten(this,'zuschlag')">▸ Musterlösung anzeigen</button>
     <div class="hinweis" style="margin-top:calc(.5 * var(--abstand));">
       Für einen neuen Übungsversuch: „Alles zurücksetzen" löscht Antworten, Bewertungen,
@@ -695,6 +697,8 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
   <div class="karte">
     <button class="btn" onclick="bewerten('deckung')">✅ Antworten bewerten</button>
     <div class="punkte" id="deckung-gesamterg"></div>
+    <button class="btn zweit" type="button" id="deckung-ki-knopf" onclick="kiPruefen('deckung')">🤖 Mit KI prüfen</button>
+    <div class="bewertung" id="deckung-ki-status"></div>
     <button class="btn aufklapp" id="deckung-muster-knopf" onclick="musterUmschalten(this,'deckung')">▸ Musterlösung anzeigen</button>
     <div class="hinweis" style="margin-top:calc(.5 * var(--abstand));">
       Für einen neuen Übungsversuch: „Alles zurücksetzen" löscht Antworten, Bewertungen,
@@ -1019,6 +1023,8 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
   <div class="karte">
     <button class="btn" onclick="bewerten('breakeven')">✅ Antworten bewerten</button>
     <div class="punkte" id="breakeven-gesamterg"></div>
+    <button class="btn zweit" type="button" id="breakeven-ki-knopf" onclick="kiPruefen('breakeven')">🤖 Mit KI prüfen</button>
+    <div class="bewertung" id="breakeven-ki-status"></div>
     <button class="btn aufklapp" id="breakeven-muster-knopf" onclick="musterUmschalten(this,'breakeven')">▸ Musterlösung anzeigen</button>
     <div class="hinweis" style="margin-top:calc(.5 * var(--abstand));">
       Für einen neuen Übungsversuch: „Alles zurücksetzen" löscht Antworten, Bewertungen,
@@ -1062,7 +1068,8 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
 <footer>
   Version 1 · Zuschlagskalkulation · Deckungsbeitrag · Break-even (Rechnungswesen) ·
   Bewertung in V1: Zahlen mit Toleranz, Text über Schlüsselwörter · Antworten und Zeit werden
-  pro Thema automatisch im Browser gespeichert (localStorage, nur auf diesem Gerät) · KI-Bewertung kommt später.
+  pro Thema automatisch im Browser gespeichert (localStorage, nur auf diesem Gerät) · KI-Bewertung
+  zusätzlich über den kleinen Server-Teil — der Zugangsschlüssel bleibt immer auf dem Server.
 </footer>
 
 <script>
@@ -1583,6 +1590,85 @@ function bewerten(thema){
   speichern(thema);
 }
 
+/* ---------- KI-Bewertung (über den kleinen Server-Teil, /api/pruefen) ----------
+   Der Browser schickt nur Themenname, Feldnamen und Antworten — die Aufgaben,
+   Musterlösungen und der Zugangsschlüssel bleiben auf dem Server. Die KI
+   bewertet hier zusätzlich zu den lokalen Prüfungen: Sinn statt Wortlaut,
+   auch für die Textantworten. */
+
+function kiTextSichern(text){
+  return String(text).replace(/[&<>"']/g, function(z){
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[z];
+  });
+}
+
+function kiStatusZeigen(thema, farbe, kopf, text){
+  var box = document.getElementById(thema + '-ki-status');
+  box.classList.add('sichtbar');
+  box.style.borderColor = farbe || '';
+  box.innerHTML = (kopf
+      ? '<strong style="color:' + farbe + ';">● ' + kopf + '</strong> — '
+      : '') + text;
+}
+
+function kiPruefen(thema){
+  var antworten = [];
+  AUFGABEN[thema].felder.forEach(function(id){
+    var text = document.getElementById(id).value.trim();
+    if (text !== '') antworten.push({ feld: id, antwort: text });
+  });
+  var knopf = document.getElementById(thema + '-ki-knopf');
+  if (antworten.length === 0){
+    kiStatusZeigen(thema, 'var(--farbe-warnung)', 'nichts zu prüfen',
+        'Trage zuerst Antworten ein — leer gelassene Felder überspringt die KI.');
+    return;
+  }
+  knopf.disabled = true;
+  knopf.textContent = '⏳ Die KI liest deine Antworten …';
+  kiStatusZeigen(thema, '', '', '<span class="hinweis">Die KI bewertet ' + antworten.length +
+      ' Antwort(en) — das dauert ein paar Sekunden.</span>');
+  fetch('/api/pruefen', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ thema: thema, antworten: antworten })
+  })
+  .then(function(antwort){
+    return antwort.json().then(function(data){ return { ok: antwort.ok, data: data }; });
+  })
+  .then(function(ergebnis){
+    knopf.disabled = false;
+    knopf.textContent = '🤖 Mit KI prüfen';
+    if (!ergebnis.ok){
+      kiStatusZeigen(thema, 'var(--farbe-fehler)', 'KI-Auswertung nicht möglich',
+          kiTextSichern((ergebnis.data && ergebnis.data.fehler) || 'Bitte später noch einmal versuchen.'));
+      return;
+    }
+    var punkte = 0;
+    (ergebnis.data.ergebnisse || []).forEach(function(r){
+      punkte += r.punkte;
+      var farbe, urteil;
+      if (r.urteil === 'richtig')      { farbe = 'var(--farbe-erfolg)';  urteil = 'richtig'; }
+      else if (r.urteil === 'teils')   { farbe = 'var(--farbe-warnung)'; urteil = 'teils richtig'; }
+      else                             { farbe = 'var(--farbe-fehler)';  urteil = 'falsch'; }
+      var box = document.getElementById('b-' + r.feld);
+      box.classList.add('sichtbar');
+      box.style.borderColor = farbe;
+      box.innerHTML = '<strong style="color:' + farbe + ';">● ' + urteil + ' (KI)</strong> — ' +
+          r.punkte + ' / ' + r.maxpunkte + ' Punkte' +
+          '<br><span class="hinweis">' + kiTextSichern(r.begruendung) + '</span>';
+    });
+    document.getElementById(thema + '-gesamterg').textContent =
+        'Gesamtergebnis (KI): ' + punkte + ' / ' + AUFGABEN[thema].gesamtpunkte + ' Punkte';
+    speichern(thema);
+  })
+  .catch(function(){
+    knopf.disabled = false;
+    knopf.textContent = '🤖 Mit KI prüfen';
+    kiStatusZeigen(thema, 'var(--farbe-fehler)', 'keine Verbindung',
+        'Die KI-Auswertung ist gerade nicht erreichbar — bitte später noch einmal versuchen.');
+  });
+}
+
 /* ---------- Automatisches Speichern (speichert im Browser, kein Server nötig) ---------- */
 
 /* Alle Antworten, Ergebnisse und die Zeit EINES Themas sammeln und im Browser ablegen. */
@@ -1695,6 +1781,12 @@ function allesZuruecksetzen(thema){
     }
   });
   document.getElementById(thema + '-gesamterg').textContent = '';
+  var kiBox = document.getElementById(thema + '-ki-status');
+  if (kiBox){
+    kiBox.innerHTML = '';
+    kiBox.style.borderColor = '';
+    kiBox.classList.remove('sichtbar');
+  }
   TEIL_LISTE.forEach(function(teil){
     var karte = document.getElementById(thema + '-teil-' + teil);
     if (karte){ delete karte.dataset.punkte; karte.dataset.geprueft = '0'; }

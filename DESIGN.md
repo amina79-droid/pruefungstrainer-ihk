@@ -421,6 +421,34 @@ a ✓ · b ◐ · c · d — 12/20 Punkte
 - Punktangabe „(4 Punkte)" in der Aufgabenstellung (`.zaehler`) steht
   dazupassend leise in `--farbe-text-leise`.
 
+### KI-Prüf-Knopf (Auswerten-Karte)
+
+Ein Neben-Knopf in der Auswerten-Karte jedes Themas, neben dem Haupt-Knopf
+„Antworten bewerten" die zweite Art zu prüfen: eine KI liest alle ausgefüllten
+Felder zusätzlich und bewertet den Sinn der Antwort — auch bei den
+Textaufgaben. Der Knopf allein macht nichts Kaputt: Er ersetzt nichts, die
+lokalen Prüfungen bleiben wie sie sind.
+
+```
+[ ✅ Antworten bewerten ]
+Gesamtergebnis: …
+[ 🤖 Mit KI prüfen ]        ← Neben-Knopf (.btn zweit), während der Prüfung
+                              deaktiviert mit Text „⏳ Die KI liest deine Antworten …"
+```
+
+- Knopf: vorhandener Neben-Knopf `.btn zweit`, Beschriftung `🤖 Mit KI prüfen`,
+  kein neuer Token, keine neue Farbe.
+- Status- und Ergebnis-Zeile darunter: vorhandene Bewertung-Box
+  (`.bewertung` / `.sichtbar`) nach dem Ampel-Bauplan — farbiger Rand und
+  farbiges `● richtig (KI)` / `teils richtig (KI)` / `falsch (KI)` plus Punkte
+  und Begründung, nie eine gefüllte Farbfläche.
+- Die KI-Bewertung landet in denselben Bewertung-Boxen unter den Feldern wie
+  die lokale Prüfung und wird mit denselben Regeln gespeichert.
+- Technisch läuft die KI nur auf dem Server (`/api/pruefen`); der
+  Zugangsschlüssel kommt nie in die App im Browser. Ist der Schlüssel auf dem
+  Server nicht gesetzt, zeigt der Knopf eine freundliche Fehlermeldung nach dem
+  Fehler-Bauplan, der Rest der App bleibt benutzbar.
+
 ---
 
 ## 3. Regeln

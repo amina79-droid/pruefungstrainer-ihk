@@ -1163,6 +1163,13 @@ function themaWechseln(wert){
   });
   try { localStorage.setItem('pruefungstrainer-thema', wert); } catch (e) { /* ohne Speicher weiter */ }
   reiterZeigen(aktiverReiter);
+  /* Genau wie beim Öffnen der App den gespeicherten Stand zurückholen —
+     Antworten, Ampeln, Punkte, Uhr und Fortschritt gehören zum Thema mit.
+     So bleibt der Übungsstand auch nach Neuladen bei jedem Thema erhalten,
+     nicht nur beim Thema, mit dem die App gestartet ist. */
+  laden(wert);
+  fortschrittZeigen(wert);
+  uhrAnzeige(wert);
 }
 
 /* ---------- Reiter umschalten ---------- */
@@ -1211,14 +1218,21 @@ function uhrAnzeige(t){
   anzeige.classList.toggle('spät', u.sek > AUFGABEN[t].zielMinuten * 60);
   if (u.timer) speichern(t);   /* Zeit sichern, solange die Uhr läuft */
 }
+/* Uhr laufen lassen — der Takt wird nur angelegt, wenn nicht schon einer
+   läuft (wichtig: beim Zurückholen eines „läuft“-Standes darf die Uhr nicht
+   doppelt ticken, sonst zählt sie doppelt so schnell). */
+function uhrStarten(t){
+  var u = uhren[t];
+  if (u.timer) return;
+  var knopf = document.getElementById(t + '-uhr-knopf');
+  u.timer = setInterval(function(){ u.sek++; uhrAnzeige(t); }, 1000);
+  if (knopf) knopf.textContent = '⏸ Stopp';
+}
 function uhrUmschalten(t){
   var u = uhren[t];
   var knopf = document.getElementById(t + '-uhr-knopf');
   if (u.timer){ clearInterval(u.timer); u.timer = null; knopf.textContent = '▶ Start'; }
-  else {
-    u.timer = setInterval(function(){ u.sek++; uhrAnzeige(t); }, 1000);
-    knopf.textContent = '⏸ Stopp';
-  }
+  else { uhrStarten(t); }
 }
 function uhrZurueck(t){
   var u = uhren[t];
@@ -1575,6 +1589,7 @@ function bewerten(thema){
 function speichern(thema){
   var aufgabe = AUFGABEN[thema];
   var stand = { felder: {}, bewertungen: {}, uhr: uhren[thema].sek,
+                uhrLaeuft: !!uhren[thema].timer,
                 gesamt: (document.getElementById(thema + '-gesamterg') || {}).textContent || '',
                 teilStand: {} };
   TEIL_LISTE.forEach(function(teil){
@@ -1625,7 +1640,8 @@ function laden(thema){
       if (b.sichtbar) box.classList.add('sichtbar');
     }
   });
-  if (typeof stand.uhr === 'number' && stand.uhr > 0) uhren[thema].sek = Math.floor(stand.uhr);
+  if (typeof stand.uhr === 'number') uhren[thema].sek = Math.floor(stand.uhr);
+  if (stand.uhrLaeuft) uhrStarten(thema);   /* lief die Uhr beim Schließen, läuft sie gleich weiter */
   if (stand.gesamt){
     var zielGesamt = document.getElementById(thema + '-gesamterg');
     if (zielGesamt) zielGesamt.textContent = stand.gesamt;
@@ -2086,8 +2102,9 @@ function trDruecke(r, t){
 }
 
 /* ---------- Start der App ----------
-   Zuletzt gewähltes Thema zurückholen, Bereich anzeigen, dann Stand und
-   Reiter des Themas wiederherstellen. */
+   Zuletzt gewähltes Thema zurückholen und Bereich anzeigen. themaWechseln()
+   holt Stand, Fortschritt und Stoppuhr jetzt selbst zurück — für das
+   Startthema und für jedes Thema, zu dem man später wechselt. */
 var startThema = 'zuschlag';
 try { startThema = localStorage.getItem('pruefungstrainer-thema') || startThema; } catch (e) { /* ohne Speicher weiter */ }
 if (!AUFGABEN[startThema]) startThema = 'zuschlag';
@@ -2099,10 +2116,6 @@ themaWechseln(startThema);
 var letzterReiter = null;
 try { letzterReiter = localStorage.getItem('pruefungstrainer-reiter'); } catch (e) { /* ohne Speicher weiter */ }
 if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
-
-laden(startThema);              /* Gespeicherten Stand zurückholen — danach zeigt uhrAnzeige() die alte Zeit */
-fortschrittZeigen(startThema);  /* Fortschritts-Zeile — auch beim allerersten Mal zeigen (0/20) */
-uhrAnzeige(startThema);
 </script>
 
 <script>

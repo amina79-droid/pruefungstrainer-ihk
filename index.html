@@ -15,7 +15,7 @@
       <span id="thema-symbol" aria-hidden="true">🌙</span>
       <span id="thema-ankuendigung" class="nur-sprache">Dunkle Farben einschalten</span>
     </button>
-    <a class="btn zweit" id="hilfe-knopf" href="hilfe.html"><span class="kopf-frage" aria-hidden="true">?</span>
+    <a class="btn zweit" href="hilfe.html"><span class="kopf-frage" aria-hidden="true">?</span>
       <span class="nur-sprache">Hilfe-Seite öffnen</span></a>
   </div>
   <p class="kopf-beschreibung">Übe Prüfungsaufgaben für die IHK-Weiterbildung —
@@ -1121,19 +1121,6 @@ function themaKnopfAuffrischen(){
     if (frage.addEventListener) frage.addEventListener('change', mitwandern);
     else if (frage.addListener) frage.addListener(mitwandern);
   }
-})();
-
-/* ---------- Vorschau frisch halten ----------
-   Der Browser merkt sich Seiten manchmal länger als er sollte und zeigt
-   dann eine alte Version (ohne den Hilfe-Knopf). Ein Zeitstempel in der
-   Adresse zwingt ihn, jede verlinkte Seite neu zu laden. */
-(function(){
-  var k = document.getElementById('hilfe-knopf');
-  if (!k) return;
-  var ziel = k.getAttribute('href');
-  k.addEventListener('click', function(){
-    k.href = ziel + '?z=' + Date.now();
-  });
 })();
 
 /* ---------- Aufgaben-Verzeichnis ----------

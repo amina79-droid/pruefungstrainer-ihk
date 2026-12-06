@@ -11,9 +11,9 @@
 <header>
   <div class="kopf-oben">
     <h1>🔎 Prüfungstrainer IHK</h1>
-    <button type="button" id="thema-knopf" class="btn zweit thema-knopf">
-      <span id="thema-symbol" aria-hidden="true">🌙</span>
-      <span id="thema-ankuendigung" class="nur-sprache">Dunkle Farben einschalten</span>
+    <button type="button" id="dunkel-knopf" class="btn zweit thema-knopf">
+      <span id="dunkel-symbol" aria-hidden="true">🌙</span>
+      <span id="dunkel-ankuendigung" class="nur-sprache">Dunkle Farben einschalten</span>
     </button>
     <a class="btn zweit" href="hilfe.html"><span class="kopf-frage" aria-hidden="true">?</span>
       <span class="nur-sprache">Hilfe-Seite öffnen</span></a>
@@ -1083,8 +1083,8 @@ function aktivesThema(){
 /* Knopf auf das sichtbare Motiv einstellen: Symbol + Screenreader-Text
    zeigen an, was ein Klick als nächstes einschaltet. */
 function themaKnopfAuffrischen(){
-  var symbol = document.getElementById('thema-symbol');
-  var text   = document.getElementById('thema-ankuendigung');
+  var symbol = document.getElementById('dunkel-symbol');
+  var text   = document.getElementById('dunkel-ankuendigung');
   if (!symbol || !text) return;
   if (aktivesThema() === 'dunkel'){
     symbol.textContent = '☀️';
@@ -1096,7 +1096,7 @@ function themaKnopfAuffrischen(){
 }
 
 (function(){
-  var knopf = document.getElementById('thema-knopf');
+  var knopf = document.getElementById('dunkel-knopf');
   /* Beim Öffnen: gemerkte Wahl zurückholen (oder ohne Wahl dem Gerät folgen). */
   var gewaehlt = null;
   try { gewaehlt = localStorage.getItem(THEMEN_SPEICHER); } catch (e) { /* ohne Speicher weiter */ }

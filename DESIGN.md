@@ -438,8 +438,9 @@ Diese Regeln gelten überall und ohne Ausnahme:
 4. **Text ist mindestens 16 Pixel** (`--text-normal`). Kleinere Schrift gibt es
    nicht — auch Hinweise und Fußzeilen nicht.
 5. **Kontrast ist mindestens 4,5 zu 1** — jeder Text auf seinem Hintergrund.
-   Die Hell/Dunkel-Paare der Tokens sollen noch einmal gesondert mit einem
-   Kontrastprüfer nachgemessen werden (offener Punkt).
+   Erledigt: alle Hell/Dunkel-Paare wurden mit einem Skript nachgemessen
+   (4.12.2026) — jedes Paar erreicht mindestens 4,5:1; die helle Warnfarbe
+   wurde dabei auf `#966113` korrigiert (jetzt in der Tabelle oben).
 6. **Knöpfe sind mindestens 44 Pixel hoch** (Daumen-regel für Touch-Geräte);
    das gilt auch für Tab-Reiter, Eingabefelder und andere Elemente, die man
    antippt.

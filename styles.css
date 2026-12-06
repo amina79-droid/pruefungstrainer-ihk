@@ -164,6 +164,7 @@ select option{background:var(--farbe-flaeche);color:var(--farbe-text);}
 .kopf-oben{display:flex;align-items:flex-start;gap:var(--abstand);}
 .kopf-oben h1{flex:1;}
 .thema-knopf{flex:none;padding:calc(.5 * var(--abstand)) var(--abstand);}
+.kopf-oben a{flex:none;}
 /* Unsichtbar fürs Auge, sichtbar für den Screenreader */
 .nur-sprache{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;
   clip:rect(0 0 0 0);white-space:nowrap;}

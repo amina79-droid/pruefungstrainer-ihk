@@ -20,7 +20,7 @@
 </header>
 
 <main>
-  <a class="btn zweit" href="index.html">← Zurück zur Startseite</a>
+  <a class="btn zweit" id="zurueck-knopf" href="index.html">← Zurück zur Startseite</a>
 
   <div class="karte">
     <h3>Was macht dieser Prüfungstrainer?</h3>
@@ -63,6 +63,15 @@
 </footer>
 
 <script>
+/* --------- Zurück-Link immer frisch laden ---------
+   Der Browser merkt sich Seiten manchmal länger als er sollte und zeigt
+   dann eine alte Version der Startseite (ohne den Hilfe-Knopf). Ein
+   Zeitstempel in der Adresse zwingt ihn, sie jedes Mal neu zu laden. */
+(function(){
+  var z = document.getElementById('zurueck-knopf');
+  if (z) z.href = 'index.html?z=' + Date.now();
+})();
+
 /* --------- Hell/Dunkel-Umschalter (genau wie auf der Startseite) --------- */
 var THEMEN_SPEICHER = 'pruefungstrainer-theme';
 

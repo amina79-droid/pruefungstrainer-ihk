@@ -222,6 +222,10 @@ Der erste Bildschirm leitet mit drei Ebenen — oben klar, darunter alles zurüc
   „Antworten bewerten" (siehe Regel: ein Haupt-Knopf pro Sicht).
 - **Alles andere tritt zurück:** Themenwahl als schmales Dropdown im Banner,
   Reiter als Neben-Flächen, Erklärungen als Karten unterhalb.
+- **Hilfe-Verweis im Banner:** ein Neben-Knopf mit „?" neben dem
+  Hell/Dunkel-Umschalter (Link auf `hilfe.html`) — unsichtbare Beschriftung
+  „Hilfe-Seite öffnen" für Screenreader (Klasse `.nur-sprache`), sonst wie
+  jeder Neben-Knopf.
 
 ### Entwurf: Poster-Startseite (entwurf.html)
 

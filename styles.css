@@ -163,8 +163,10 @@ select option{background:var(--farbe-flaeche);color:var(--farbe-text);}
 /* ---------- Umschalter für helle und dunkle Farben ---------- */
 .kopf-oben{display:flex;align-items:flex-start;gap:var(--abstand);}
 .kopf-oben h1{flex:1;}
-.thema-knopf{flex:none;padding:calc(.5 * var(--abstand)) var(--abstand);}
-.kopf-oben a{flex:none;padding:calc(.5 * var(--abstand)) var(--abstand);}
+/* Symbol-Knöpfe im Kopf (🌙 und ?) sind gleich groß: Inhalt zentriert und
+   mindestens 3 × --abstand (48px) breit — so hoch wie jeder Knopf (44px). */
+.kopf-oben .btn{flex:none;display:flex;align-items:center;justify-content:center;
+  padding:calc(.5 * var(--abstand));min-width:calc(3 * var(--abstand));}
 .kopf-frage{color:var(--farbe-fehler);font-weight:700;}
 /* Unsichtbar fürs Auge, sichtbar für den Screenreader */
 .nur-sprache{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;

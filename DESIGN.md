@@ -224,10 +224,11 @@ Der erste Bildschirm leitet mit drei Ebenen — oben klar, darunter alles zurüc
   Reiter als Neben-Flächen, Erklärungen als Karten unterhalb.
 - **Hilfe-Verweis im Banner:** ein Neben-Knopf mit „?" (Klasse `.kopf-frage`,
   Farbe `--farbe-fehler`, fett) neben dem Hell/Dunkel-Umschalter (Link auf
-  `hilfe.html`) — gleiches Maß und gleiche Innenabstände wie der
-  Hell/Dunkel-Umschalter, unsichtbare Beschriftung „Hilfe-Seite öffnen" für
-  Screenreader (Klasse `.nur-sprache`). Das Rot dient hier rein als Blickfang
-  für die Hilfe, nicht als Zustandsfarbe.
+  `hilfe.html`) — unsichtbare Beschriftung „Hilfe-Seite öffnen" für
+  Screenreader (Klasse `.nur-sprache`). **Beide Kopf-Symbol-Knöpfe (🌙 und ?)
+  sind gleich groß:** Inhalt zentriert, mindestens 3 × `--abstand` breit,
+  Knopf-Mindesthöhe 44px. Das Rot dient hier rein als Blickfang für die
+  Hilfe, nicht als Zustandsfarbe.
 
 ### Entwurf: Poster-Startseite (entwurf.html)
 

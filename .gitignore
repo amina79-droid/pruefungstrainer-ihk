@@ -5,6 +5,7 @@
 *.key
 
 # Persönliche Einstellungen und Ordner des Editors
+.gitconfig
 .claude/
 .claude.json
 .config/

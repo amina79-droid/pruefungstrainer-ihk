@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prüfungstrainer IHK — Hilfe und häufige Fragen</title>
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 
@@ -20,7 +20,7 @@
 </header>
 
 <main>
-  <a class="btn zweit" href="index.html">← Zurück zur Startseite</a>
+  <a class="btn zweit" id="zurueck-link" href="index.html">← Zurück zur Startseite</a>
 
   <div class="karte">
     <h3>Was macht dieser Prüfungstrainer?</h3>
@@ -108,6 +108,17 @@ function themaKnopfAuffrischen(){
     if (frage.addEventListener) frage.addEventListener('change', mitwandern);
     else if (frage.addListener) frage.addListener(mitwandern);
   }
+})();
+</script>
+
+<script>
+/* --------- Gegen alte Kopien im Browser-Zwischenspeicher ---------
+   Der Zurück-Link bekommt beim Öffnen eine einmalige Adresse
+   (Zeitstempel), damit der Browser die Startseite frisch holt,
+   statt eine alte Kopie zu zeigen, in der der Hilfe-Knopf fehlt. */
+(function(){
+  var link = document.getElementById('zurueck-link');
+  if (link) link.href = 'index.html?frisch=' + new Date().getTime();
 })();
 </script>
 </body>

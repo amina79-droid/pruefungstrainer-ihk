@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prüfungstrainer IHK (V1)</title>
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 
@@ -2103,6 +2103,17 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
 laden(startThema);              /* Gespeicherten Stand zurückholen — danach zeigt uhrAnzeige() die alte Zeit */
 fortschrittZeigen(startThema);  /* Fortschritts-Zeile — auch beim allerersten Mal zeigen (0/20) */
 uhrAnzeige(startThema);
+</script>
+
+<script>
+/* --------- Gegen alte Kopien im Browser-Zwischenspeicher ---------
+   Der Hilfe-Link bekommt beim Öffnen eine einmalige Adresse
+   (Zeitstempel), damit der Browser die Hilfe-Seite frisch holt,
+   statt eine alte Kopie zu zeigen. */
+(function(){
+  var link = document.querySelector('a[href="hilfe.html"]');
+  if (link) link.href = 'hilfe.html?frisch=' + new Date().getTime();
+})();
 </script>
 </body>
 </html>

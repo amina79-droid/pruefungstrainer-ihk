@@ -240,3 +240,48 @@ create policy notiz_eintragen on public.notiz
               and notiz is not null
               and length(trim(notiz)) > 0);
 
+-- ------------------------------------------------------------------
+-- Block 11 (7. Dezember 2026): Neue Tabelle notiz_erledigt — Erledigt-
+-- Haken für gemerkte Notizen (Ding 7 aus DATEN.md). Eine Notiz wie
+-- „Zuschlagssätze nochmal üben" lässt sich als erledigt abhaken. Die
+-- Hausregeln verbieten das ÄNDERN von Zeilen — darum ist ein Haken
+-- keine Änderung der Notiz, sondern eine NEUE Zeile in dieser kleinen
+-- Tabelle: nur Wer (Person-Kennung) und welche Notiz (Nummer). Ein
+-- Haken bleibt (Ändern und Löschen sind verboten, auch der App) —
+-- so bleibt er als Teil der Geschichte wie alle anderen Zeilen.
+-- Hausregeln wie bei person, versuch und notiz: Lesen = alle,
+-- Eintragen = alle, Ändern = niemand, Löschen = niemand. Die Person-
+-- Erkennung beim Eintragen folgt demselben Muster wie in Block 9 und
+-- 10 (sonst meldet der Security-Berater wieder „RLS Policy Always
+-- True").
+-- Mehrfach ausführbar: „if not exists" und „drop policy if exists".
+-- ------------------------------------------------------------------
+
+create table if not exists public.notiz_erledigt (
+  id bigint generated always as identity primary key,
+  created_at timestamptz default now(),
+  person_kennung text not null references public.person (kennung),
+  notiz_id bigint not null references public.notiz (id)
+);
+
+alter table public.notiz_erledigt enable row level security;
+
+revoke all on public.notiz_erledigt from anon, authenticated, public;
+revoke all on sequence public.notiz_erledigt_id_seq from anon, authenticated, public;
+
+grant select, insert on public.notiz_erledigt to anon, authenticated;
+grant usage on sequence public.notiz_erledigt_id_seq to anon, authenticated;
+
+drop policy if exists notiz_erledigt_lesen on public.notiz_erledigt;
+create policy notiz_erledigt_lesen on public.notiz_erledigt
+  for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists notiz_erledigt_eintragen on public.notiz_erledigt;
+create policy notiz_erledigt_eintragen on public.notiz_erledigt
+  for insert
+  to anon, authenticated
+  with check (person_kennung ~ '^person-[0-9]{4}$'
+              and notiz_id is not null);
+

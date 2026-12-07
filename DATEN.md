@@ -149,6 +149,31 @@ Felder:
 
 ---
 
+## Ding 7: Erledigt-Haken zu einer Notiz (seit 7. Dezember 2026)
+
+Eine gemerkte Notiz kann als **erledigt abgehakt** werden (Knopf „✓ erledigt"
+an jedem Listen-Eintrag). Weil die Hausregeln das Ändern von Zeilen
+verbieten, ist der Haken **keine Änderung der Notiz**, sondern ein eigener
+Eintrag in der neuen Tabelle `notiz_erledigt` (`datenbank.sql` Block 11) —
+genau einer pro Häkchen. Ein Haken bleibt für immer (Ändern oder Löschen
+gibt es auch hier nicht); die Notiz selbst und ihre Geschichte bleiben
+unberührt.
+
+Felder:
+
+| Feld | Beispiel (erfunden) |
+|---|---|
+| Person-Kennung | `person-4821` |
+| Notiz-Nummer (welche Notiz) | `3` |
+| Gehakt am | `2026-12-08 09:15` |
+
+**Wer darf das sehen/ändern?**
+- **Sehen:** dieselben Hausregeln wie bei Notiz und Versuch.
+- **Ändern/Löschen:** niemand. Ein versehentlicher Haken bleibt — das ist
+  mit der Hausregel (kein Ändern, kein Löschen) heute so gewollt.
+
+---
+
 ## Wer die Daten bei der KI-Bewertung sonst noch sieht
 
 Beim „🤖 KI prüft"-Knopf schickt der Server-Teil die getippte Antwort plus
@@ -183,5 +208,7 @@ der id-Spalte), und je eine Lesen- und eine Eintragen-Policy für beide Rollen.
 Für Ändern und Löschen gibt es dort weder Policy noch Recht. Die Tabellen sind
 die zwei wichtigsten Dinge aus dieser Datei: Ding 1 (Nutzende Person → Tabelle
 `person`) und Ding 2 (Versuch → Tabelle `versuch`). Seit 7. Dezember 2026
-gehört auch die Tabelle `notiz` dazu (Ding 6 — Notiz zur Aufgabe), mit
-denselben Regeln und demselben Aufbau.
+gehören auch die Tabelle `notiz` dazu (Ding 6 — Notiz zur Aufgabe) und —
+ebenfalls seit 7. Dezember 2026 — die Tabelle `notiz_erledigt` (Ding 7 —
+Erledigt-Haken zu einer Notiz), jeweils mit denselben Regeln und demselben
+Aufbau.

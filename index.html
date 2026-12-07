@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prüfungstrainer IHK (V1)</title>
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 
@@ -37,6 +37,7 @@
 </nav>
 
 <main>
+<p class="hinweis" id="lern-zaehler"></p>
 
 <!-- ==================== THEMA: ZUSCHLAGSKALKULATION ==================== -->
 <div class="thema-bereich" data-thema="zuschlag">
@@ -404,6 +405,16 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     <p class="hinweis" id="zuschlag-notiz-anzahl" aria-live="polite"></p>
     <ul class="notiz-liste" id="zuschlag-notiz-liste" hidden></ul>
     <p class="hinweis" id="zuschlag-notiz-leer">Noch keine Notiz gemerkt.</p>
+  </div>
+
+  <div class="karte">
+    <h3>Deine letzten Übungsstände</h3>
+    <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
+    Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
+    macht die Datenbank).</p>
+    <p class="hinweis" id="zuschlag-staende-anzahl" aria-live="polite"></p>
+    <ul class="notiz-liste" id="zuschlag-staende-liste" hidden></ul>
+    <p class="hinweis" id="zuschlag-staende-leer">Noch kein Üben gespeichert.</p>
   </div>
 </section>
 
@@ -792,6 +803,16 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     <ul class="notiz-liste" id="deckung-notiz-liste" hidden></ul>
     <p class="hinweis" id="deckung-notiz-leer">Noch keine Notiz gemerkt.</p>
   </div>
+
+  <div class="karte">
+    <h3>Deine letzten Übungsstände</h3>
+    <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
+    Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
+    macht die Datenbank).</p>
+    <p class="hinweis" id="deckung-staende-anzahl" aria-live="polite"></p>
+    <ul class="notiz-liste" id="deckung-staende-liste" hidden></ul>
+    <p class="hinweis" id="deckung-staende-leer">Noch kein Üben gespeichert.</p>
+  </div>
 </section>
 
 </div>
@@ -1143,6 +1164,16 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     <ul class="notiz-liste" id="breakeven-notiz-liste" hidden></ul>
     <p class="hinweis" id="breakeven-notiz-leer">Noch keine Notiz gemerkt.</p>
   </div>
+
+  <div class="karte">
+    <h3>Deine letzten Übungsstände</h3>
+    <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
+    Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
+    macht die Datenbank).</p>
+    <p class="hinweis" id="breakeven-staende-anzahl" aria-live="polite"></p>
+    <ul class="notiz-liste" id="breakeven-staende-liste" hidden></ul>
+    <p class="hinweis" id="breakeven-staende-leer">Noch kein Üben gespeichert.</p>
+  </div>
 </section>
 
 </div>
@@ -1276,6 +1307,7 @@ function themaWechseln(wert){
      nicht nur beim Thema, mit dem die App gestartet ist. */
   laden(wert);
   notizLaden(wert);
+  staendeLaden(wert);
   fortschrittZeigen(wert);
   uhrAnzeige(wert);
 }
@@ -2055,6 +2087,7 @@ function notizMerken(thema){
     }
     notizHinweisZeigen(thema, '✓ Notiz gemerkt', false);
     notizLaden(thema);
+    lernZaehlerLaden();   /* die Notiz-Zahl im Lern-Zähler oben frischt sich auf */
   });
 }
 
@@ -2082,7 +2115,7 @@ function notizLaden(thema){
   if (!liste || !db) return;
   var text = (notizSuche[thema] || '').trim();
   var frage = db.from('notiz')
-    .select('notiz, created_at', { count: 'exact' })
+    .select('id, notiz, created_at', { count: 'exact' })
     .eq('person_kennung', kennungHolen())
     .eq('thema', thema);
   if (text){
@@ -2091,42 +2124,92 @@ function notizLaden(thema){
        die Suche sie als normale Buchstaben behandelt. */
     frage = frage.ilike('notiz', '%' + text.replace(/([%_\\])/g, '\\$1') + '%');
   }
-  frage.order('created_at', { ascending: false })
+  /* Nicht versprochene Dinge: welche Notizen hat diese Person schon als
+     erledigt abgehakt? Auch das meldet die Datenbank (Liste der Notiz-
+     Nummern). Ist die Tabelle noch nicht da (Block 11 im SQL Editor
+     nicht ausgeführt), bleibt alles wie ohne Haken und es wird nur im
+     Fehler-Protokoll gemeldet. */
+  var haken = db.from('notiz_erledigt')
+    .select('notiz_id')
+    .eq('person_kennung', kennungHolen());
+  hauptNotizHolen(thema, frage, haken, liste, leer, anzahl, text);
+}
+
+/* Der eigentliche Lese-Auftrag: die Datenbank sortiert (neueste zuerst),
+   sucht und zählt — beides kommt in einem Gang zurück. */
+function hauptNotizHolen(thema, frage, haken, liste, leer, anzahl, text){
+  var haupt = frage
+    .order('created_at', { ascending: false })
     .order('id', { ascending: false })   /* bei gleicher Sekunde zählt der spätere Eintrag mehr */
-    .limit(NOTIZ_LISTE_ANZAHL)
+    .limit(NOTIZ_LISTE_ANZAHL);
+  Promise.all([haupt, haken]).then(function(ergebnisse){
+    var antwort = ergebnisse[0];
+    if (antwort.error){
+      console.error('Datenbank meldet beim Lesen der Notizen (thema ' + thema + '):', antwort.error.message);
+      return;
+    }
+    if (ergebnisse[1].error){
+      console.error('Datenbank meldet beim Lesen der Erledigt-Haken (thema ' + thema + '):', ergebnisse[1].error.message);
+    }
+    var fertig = {};
+    ((ergebnisse[1].data) || []).forEach(function(zeile){ fertig[zeile.notiz_id] = true; });
+    var notizen = antwort.data || [];
+    var treffer = (typeof antwort.count === 'number') ? antwort.count : notizen.length;
+    var mehrHinweis = (!text && treffer > NOTIZ_LISTE_ANZAHL)
+      ? ' — die Liste zeigt die neuesten ' + NOTIZ_LISTE_ANZAHL : '';
+    liste.innerHTML = '';
+    notizen.forEach(function(zeile){
+      var punkt = document.createElement('li');
+      var datum = document.createElement('span');
+      datum.className = 'datum';
+      datum.textContent = notizDatum(zeile.created_at);
+      punkt.appendChild(datum);
+      punkt.appendChild(document.createTextNode(zeile.notiz));
+      if (fertig[zeile.id]){
+        var zchen = document.createElement('span');
+        zchen.className = 'erledigt-zeichen';
+        zchen.textContent = ' ✓ erledigt';
+        punkt.appendChild(zchen);
+      } else {
+        var knopf = document.createElement('button');
+        knopf.type = 'button';
+        knopf.className = 'btn aufklapp';
+        knopf.textContent = '✓ erledigt';
+        knopf.addEventListener('click', function(){ notizErledigt(thema, zeile.id); });
+        punkt.appendChild(knopf);
+      }
+      liste.appendChild(punkt);
+    });
+    liste.hidden = notizen.length === 0;
+    if (leer){
+      leer.hidden = notizen.length > 0;
+      leer.textContent = text ? 'Keine Notiz passt zu dieser Suche.' : 'Noch keine Notiz gemerkt.';
+    }
+    if (anzahl){
+      anzahl.textContent = text
+        ? treffer + ((treffer === 1) ? ' passende Notiz gefunden' : ' passende Notizen gefunden')
+        : treffer + ((treffer === 1) ? ' Notiz gemerkt' : ' Notizen gemerkt') + mehrHinweis;
+    }
+    /* Das Notizfeld bekommt nur die neueste Notiz als Vorgabe —
+       nicht das erste Suchergebnis. */
+    var feld = notizFeld(thema);
+    if (feld && !text && typeof notizen[0] === 'object' && notizen[0]) feld.value = notizen[0].notiz;
+  });
+}
+
+/* Ein Haken ist — wie alles bei den Hausregeln — eine NEUE Zeile in der
+   Tabelle notiz_erledigt, kein Ändern einer alten. */
+function notizErledigt(thema, notizId){
+  if (!db) return;
+  db.from('notiz_erledigt')
+    .insert({ person_kennung: kennungHolen(), notiz_id: notizId })
     .then(function(antwort){
       if (antwort.error){
-        console.error('Datenbank meldet beim Lesen der Notizen (thema ' + thema + '):', antwort.error.message);
+        console.error('Datenbank meldet beim Eintragen des Erledigt-Hakens (thema ' + thema + '):', antwort.error.message);
+        notizHinweisZeigen(thema, '⚠️ Haken nicht gemerkt — bitte noch einmal drücken', true);
         return;
       }
-      var notizen = antwort.data || [];
-      var treffer = (typeof antwort.count === 'number') ? antwort.count : notizen.length;
-      var mehrHinweis = (!text && treffer > NOTIZ_LISTE_ANZAHL)
-        ? ' — die Liste zeigt die neuesten ' + NOTIZ_LISTE_ANZAHL : '';
-      liste.innerHTML = '';
-      notizen.forEach(function(zeile){
-        var punkt = document.createElement('li');
-        var datum = document.createElement('span');
-        datum.className = 'datum';
-        datum.textContent = notizDatum(zeile.created_at);
-        punkt.appendChild(datum);
-        punkt.appendChild(document.createTextNode(zeile.notiz));
-        liste.appendChild(punkt);
-      });
-      liste.hidden = notizen.length === 0;
-      if (leer){
-        leer.hidden = notizen.length > 0;
-        leer.textContent = text ? 'Keine Notiz passt zu dieser Suche.' : 'Noch keine Notiz gemerkt.';
-      }
-      if (anzahl){
-        anzahl.textContent = text
-          ? treffer + ((treffer === 1) ? ' passende Notiz gefunden' : ' passende Notizen gefunden')
-          : treffer + ((treffer === 1) ? ' Notiz gemerkt' : ' Notizen gemerkt') + mehrHinweis;
-      }
-      /* Das Notizfeld bekommt nur die neueste Notiz als Vorgabe —
-         nicht das erste Suchergebnis. */
-      var feld = notizFeld(thema);
-      if (feld && !text && typeof notizen[0] === 'object' && notizen[0]) feld.value = notizen[0].notiz;
+      notizLaden(thema);
     });
 }
 
@@ -2142,6 +2225,104 @@ NOTIZ_THEMEN.forEach(function(thema){
     notizSucheTimer[thema] = setTimeout(function(){ notizLaden(thema); }, 300);
   });
 });
+
+/* ---------- Übungsstände-Liste ----------
+   Die Datenbank merkt jeden Speicher-Stand als eigene Zeile in versuch
+   (Hausregel: Ändern verboten — darum immer neue Zeilen, die Geschichte
+   bleibt erhalten). Die Liste zeigt die neuesten fünf mit Ergebnis und
+   Dauer; Sortieren, Begrenzen und Zählen macht die Datenbank. */
+var STANDE_LISTE_ANZAHL = 5;   /* so viele Übungsstände zeigt die Liste */
+var THEMA_NAMEN = {
+  zuschlag: 'Zuschlagskalkulation',
+  deckung: 'Deckungsbeitrag',
+  breakeven: 'Break-even'
+};
+
+function staendeLaden(thema){
+  var liste = document.getElementById(thema + '-staende-liste');
+  var leer = document.getElementById(thema + '-staende-leer');
+  var anzahl = document.getElementById(thema + '-staende-anzahl');
+  if (!liste || !db) return;
+  db.from('versuch')
+    .select('gesamtergebnis, stoppuhr_sekunden, created_at', { count: 'exact' })
+    .eq('person_kennung', kennungHolen())
+    .eq('thema', thema)
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .limit(STANDE_LISTE_ANZAHL)
+    .then(function(antwort){
+      if (antwort.error){
+        console.error('Datenbank meldet beim Lesen der Übungsstände (thema ' + thema + '):', antwort.error.message);
+        return;
+      }
+      var staende = antwort.data || [];
+      var insg = (typeof antwort.count === 'number') ? antwort.count : staende.length;
+      var mehrHinweis = insg > STANDE_LISTE_ANZAHL
+        ? ' — die Liste zeigt die neuesten ' + STANDE_LISTE_ANZAHL : '';
+      if (anzahl){
+        anzahl.textContent = insg +
+          ((insg === 1) ? ' Übungsstand insgesamt' : ' Übungsstände insgesamt') + mehrHinweis;
+      }
+      liste.innerHTML = '';
+      staende.forEach(function(zeile){
+        var punkt = document.createElement('li');
+        var datum = document.createElement('span');
+        datum.className = 'datum';
+        datum.textContent = notizDatum(zeile.created_at);
+        punkt.appendChild(datum);
+        var dauer = (typeof zeile.stoppuhr_sekunden === 'number') ? zeile.stoppuhr_sekunden : 0;
+        var zeit = String(Math.floor(dauer / 60)).padStart(2, '0') + ':' + String(dauer % 60).padStart(2, '0');
+        punkt.appendChild(document.createTextNode((zeile.gesamtergebnis || '— noch nicht bewertet') +
+          ' · Dauer ' + zeit));
+        liste.appendChild(punkt);
+      });
+      liste.hidden = staende.length === 0;
+      if (leer) leer.hidden = staende.length > 0;
+    });
+}
+
+/* ---------- Lern-Zähler über den Themen ----------
+   Eine ermutigende Zeile oben über den Themen: wie viele Übungsstände
+   und gemerkte Notizen die Person schon hat und wann zuletzt geübt
+   wurde. Alle Zahlen zählt und sortiert die Datenbank. */
+function lernZaehlerLaden(){
+  var zeile = document.getElementById('lern-zaehler');
+  if (!zeile || !db) return;
+  var person = kennungHolen();
+  var staende = db.from('versuch')
+    .select('created_at', { count: 'exact' })
+    .eq('person_kennung', person);
+  var notizen = db.from('notiz')
+    .select('created_at', { count: 'exact' })
+    .eq('person_kennung', person);
+  var zuletzt = db.from('versuch')
+    .select('created_at, thema')
+    .eq('person_kennung', person)
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .limit(1);
+  Promise.all([staende, notizen, zuletzt]).then(function(ergebnisse){
+    ergebnisse.forEach(function(a){
+      if (a.error) console.error('Datenbank meldet beim Lesen des Lern-Zählers:', a.error.message);
+    });
+    var standZahl = (typeof ergebnisse[0].count === 'number') ? ergebnisse[0].count : 0;
+    var notizZahl = (typeof ergebnisse[1].count === 'number') ? ergebnisse[1].count : 0;
+    var letzte = (ergebnisse[2].data && ergebnisse[2].data[0]) || null;
+    var text;
+    if (standZahl === 0 && notizZahl === 0){
+      text = 'Noch alles offen — leg los, die Datenbank merkt jeden Schritt mit.';
+    } else {
+      text = 'Du hast schon ' + standZahl +
+        ((standZahl === 1) ? ' Übungsstand' : ' Übungsstände') + ' und ' + notizZahl +
+        ((notizZahl === 1) ? ' gemerkte Notiz' : ' gemerkte Notizen') + '.';
+      if (letzte){
+        text += ' Zuletzt geübt: ' + notizDatum(letzte.created_at) + ' (' +
+          (THEMA_NAMEN[letzte.thema] || letzte.thema) + ')';
+      }
+    }
+    zeile.textContent = text;
+  });
+}
 
 /* Jede Eingabe in den Antwortfeldern sichern — im eigenen Thema. */
 document.querySelectorAll('.antwort-zeile input, .antwort-zeile textarea').forEach(function(feld){
@@ -2607,6 +2788,8 @@ if (!AUFGABEN[startThema]) startThema = 'zuschlag';
 document.getElementById('thema').value = startThema;
 
 themaWechseln(startThema);
+/* Den Lern-Zähler oben füllen — die Zählung macht die Datenbank. */
+lernZaehlerLaden();
 /* Die Person einmalig in der Datenbank bekannt machen (oder ohne
    Verbindung einfach weiter — dann zeigt die App beim Speichern eine
    verständliche Meldung). */

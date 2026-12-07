@@ -245,6 +245,11 @@ textarea{max-width:420px;min-height:110px;}
   overflow-wrap:anywhere;}
 .notiz-liste .datum{display:block;color:var(--farbe-text-leise);
   margin-bottom:calc(.25 * var(--abstand));}
+/* Erledigt-Knopf in der Notizliste: Optik wie ein Aufklapper, nur
+   kompakter, damit er in den Listen-Eintrag passt (mind. 44px hoch). */
+.notiz-liste .btn.aufklapp{padding:calc(.25 * var(--abstand)) calc(.25 * var(--abstand));
+  min-height:44px;}
+.notiz-liste .erledigt-zeichen{color:var(--farbe-erfolg);font-weight:700;}
 
 /* ---------- Aufklapper: Lösungsweg ---------- */
 details{margin:calc(.5 * var(--abstand)) 0;}

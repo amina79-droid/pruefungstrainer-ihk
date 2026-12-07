@@ -444,6 +444,8 @@ In den gemerkten Notizen suchen      ← Suchfeld (Suchtext eingeben)
 ┌────────────────────────────────────┐
 │ 07.12.2026, 10:05                  │   ← Datum, --farbe-text-leise
 │ Zuschlagssätze nochmal üben        │   ← Notiztext, --farbe-text
+│ [ ✓ erledigt ]                     │   ← Unter-Knopf je Eintrag (offen)
+│ …  ✓ erledigt                      │   ← gehakt: --farbe-erfolg, fett
 └────────────────────────────────────┘
 ```
 
@@ -464,9 +466,61 @@ In den gemerkten Notizen suchen      ← Suchfeld (Suchtext eingeben)
   `--farbe-flaeche`, Eckradius `--ecke`; links ein ruhiger Merk-Streifen in
   `--farbe-haupt-text`; oben Datum/Uhrzeit in `--farbe-text-leise`, darunter
   der Notiztext in `--farbe-text` mit Wortumbruch (auch lange Wörter brechen)
+- Erledigt-Haken je Listen-Eintrag: offen als Aufklapper-Knopf
+  (`.btn.aufklapp`, in der Liste kompakter gepolstert, min. 44px hoch,
+  Beschriftung „✓ erledigt"); gehakt ersetzt der Knopf durch Text
+  „✓ erledigt" in `--farbe-erfolg` und fett. Der Haken ist eine neue
+  Zeile in der Datenbank (kein Ändern der Notiz) und bleibt.
 - Leere Liste: kurzer leiser Hinweis statt leerer Fläche — ohne Suche
   „Noch keine Notiz gemerkt.", bei Suche ohne Treffer „Keine Notiz passt
   zu dieser Suche."
+
+### Übungsstände-Liste (Bearbeiten-Reiter)
+
+Eine eigene Karte unter der Notiz-Karte jedes Themas, die die Geschichte
+aus der Datenbank zeigt: Jedes Speichern legt den Stand als neue Zeile in
+`versuch` ab — hier erscheinen die neuesten fünf mit Datum, Ergebnis und
+Dauer (neueste oben). Sortieren, Begrenzen und Zählen macht die Datenbank.
+
+```
+Deine letzten Übungsstände
+Jedes Speichern legt deinen Stand als neuen Eintrag in der
+Datenbank ab — hier siehst du die neuesten fünf.
+7 Übungsstände insgesamt — die Liste zeigt die neuesten 5
+┌────────────────────────────────────┐
+│ 07.12.2026, 10:05                  │   ← Datum, --farbe-text-leise
+│ 16 von 20 Punkten · Dauer 24:47    │   ← --farbe-text
+└────────────────────────────────────┘
+```
+
+- Aufbau, Rand und Füllung der Einträge wie in der Notizliste
+  (`.notiz-liste` wiederverwendet) — kein neuer Baustein, kein neuer Token
+- Anzahl-Zeile: `.hinweis` direkt über der Liste, mit `aria-live="polite"`;
+  „X Übungsstand/Übungsstände insgesamt", mit mehr als 5 Ständen dazu
+  „— die Liste zeigt die neuesten 5"
+- Ohne Bewertung steht „— noch nicht bewertet" statt des Ergebnisses;
+  Dauer als „mm:ss" mit Tabellen-Ziffern-Feel (0-gepolstert)
+- Leere Liste: leiser Hinweis „Noch kein Üben gespeichert."
+
+### Lern-Zähler (über den Themen)
+
+Ein leiser Hinweis-Absatz ganz oben im Inhaltsbereich (vor dem ersten
+Themen-Titel, `.hinweis`), der auf dem Startbildschirm und auf allen Reitern
+sichtbar ist. Er zählt, was die Person in der Datenbank schon zusammenhat —
+Zählung und „zuletzt geübt" macht die Datenbank (`count exact` und die
+neueste `versuch`-Zeile).
+
+```
+Du hast schon 7 Übungsstände und 3 gemerkte Notizen. Zuletzt geübt:
+07.12.2026, 10:02 (Zuschlagskalkulation)
+```
+
+- Stil: `.hinweis` (`--farbe-text-leise`, `--text-normal`), kein Rand,
+  keine Fläche — bleibt so ruhig wie der Speicher-Hinweis
+- Ganz am Anfang (noch nichts verübt): „Noch alles offen — leg los, die
+  Datenbank merkt jeden Schritt mit."
+- Er frischt sich automatisch auf, wenn eine Notiz gemerkt wird; die
+  Übungsstände zählt er beim Öffnen der App
 
 ### Fortschritts-Zeile (Bearbeiten-Reiter)
 

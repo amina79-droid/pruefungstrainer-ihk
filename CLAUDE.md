@@ -22,6 +22,14 @@ Die App ist ein Prüfungstrainer für die IHK-Weiterbildung (Technische Betriebs
 - Die `.env` muss immer in der `.gitignore` stehen.
 - Lade nichts zu GitHub hoch, ohne mich vorher zu fragen.
 
+## Datenbank
+
+- Die Daten liegen in **Supabase**. Tabellen und Hausregeln stehen in `datenbank.sql`. Jede Änderung an Tabellen schreibst du zuerst als neuen Block in `datenbank.sql` und zeigst ihn mir — ich führe ihn selbst im SQL Editor aus.
+- Jede neue Tabelle bekommt **Row Level Security**, Policies und passende Grants.
+- Im Code steht nur der **Publishable Key** aus `config.js`. Einen Secret Key (`sb_secret_` oder `service_role`) oder das Datenbank-Passwort schreibst du nie in eine Datei. Die `.env` liest du nicht.
+- Nur **erfundene Testdaten**.
+- Jeder Block in `datenbank.sql` lässt sich mehrmals ohne Fehler ausführen.
+
 ## Regeln für den Umgang
 
 - Antworte auf Deutsch und in einfacher Sprache — die Nutzerin ist Anfängerin.

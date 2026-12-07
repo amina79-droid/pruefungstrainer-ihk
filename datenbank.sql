@@ -285,3 +285,30 @@ create policy notiz_erledigt_eintragen on public.notiz_erledigt
   with check (person_kennung ~ '^person-[0-9]{4}$'
               and notiz_id is not null);
 
+-- ------------------------------------------------------------------
+-- Block 12 (7. Dezember 2026): Supabase Realtime für die Tabelle notiz.
+-- Wunsch: Neue gemerkte Notizen sollen bei allen sofort erscheinen,
+-- ohne Neuladen der Seite. Supabase Realtime meldet den angeschlossenen
+-- Apps jede neue Zeile — dafür muss die Tabelle in einer Veröffentlich-
+-- ung namens supabase_realtime stehen (das ist die Haus-Meldezentrale
+-- von Supabase). Diese Anweisung schaltet das frei; Lesen und
+-- Eintragen an der Tabelle selbst ändert sich nicht, die Hausregeln
+-- (Lesen = alle, Eintragen = alle, Ändern = niemand, Löschen = niemand)
+-- bleiben. Realtime beachtet beim Senden die Lesen-Regel der Tabelle —
+-- „Lesen = alle" heißt, die Meldung darf zu allen Apps gehen.
+-- Mehrfach ausführbar: erst prüfen (pg_publication_tables), nur dann
+-- hinzufügen — ein zweiter Lauf läuft durch, ohne einen Fehler.
+-- ------------------------------------------------------------------
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'notiz'
+  ) then
+    alter publication supabase_realtime add table public.notiz;
+  end if;
+end$$;
+

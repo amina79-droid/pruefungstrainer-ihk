@@ -2795,6 +2795,28 @@ lernZaehlerLaden();
    verständliche Meldung). */
 personSicherstellen(function(){ /* Person sitzt (sofern Verbindung da war) */ });
 
+/* ---------- Echtzeit: neue Notizen sofort sichtbar ----------
+   Die App hört der Tabelle notiz zu (Supabase Realtime, Kanal
+   „notizen-live"). Kommt eine neue gemerkte Notiz für diese Person an,
+   frischt sich die Liste des passenden Themas und der Lern-Zähler oben
+   von selbst auf — ohne Neuladen der Seite. Die Tabelle wurde dafür
+   im SQL-Block 12 freigegeben (Veröffentlichung supabase_realtime).
+   Hört die Meldung einer ANDEREN Person, macht die App nichts. */
+if (db && db.channel){
+  db.channel('notizen-live')
+    .on('postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'notiz' },
+        function(nachricht){
+          var zeile = nachricht && nachricht.new;
+          if (!zeile || zeile.person_kennung !== kennungHolen()) return;
+          if (zeile.thema && document.getElementById(zeile.thema + '-notiz-liste')){
+            notizLaden(zeile.thema);   /* Liste des Themas sofort neu holen */
+          }
+          lernZaehlerLaden();          /* Zahl oben sofort neu zählen */
+        })
+    .subscribe();
+}
+
 /* Den zuletzt offenen Reiter wiederherstellen (ohne ihn: Start bei „Nachlesen“). */
 var letzterReiter = null;
 try { letzterReiter = localStorage.getItem('pruefungstrainer-reiter'); } catch (e) { /* ohne Speicher weiter */ }

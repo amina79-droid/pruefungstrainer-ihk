@@ -397,6 +397,11 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </div>
     <button class="btn zweit" type="button" id="zuschlag-notiz-knopf" onclick="notizMerken('zuschlag')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="zuschlag-notiz-hinweis" aria-live="polite"></span>
+    <div class="notiz-zeile">
+      <label for="notiz-suche-zuschlag">In den gemerkten Notizen suchen</label>
+      <input type="text" id="notiz-suche-zuschlag">
+    </div>
+    <p class="hinweis" id="zuschlag-notiz-anzahl" aria-live="polite"></p>
     <ul class="notiz-liste" id="zuschlag-notiz-liste" hidden></ul>
     <p class="hinweis" id="zuschlag-notiz-leer">Noch keine Notiz gemerkt.</p>
   </div>
@@ -779,6 +784,11 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     </div>
     <button class="btn zweit" type="button" id="deckung-notiz-knopf" onclick="notizMerken('deckung')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="deckung-notiz-hinweis" aria-live="polite"></span>
+    <div class="notiz-zeile">
+      <label for="notiz-suche-deckung">In den gemerkten Notizen suchen</label>
+      <input type="text" id="notiz-suche-deckung">
+    </div>
+    <p class="hinweis" id="deckung-notiz-anzahl" aria-live="polite"></p>
     <ul class="notiz-liste" id="deckung-notiz-liste" hidden></ul>
     <p class="hinweis" id="deckung-notiz-leer">Noch keine Notiz gemerkt.</p>
   </div>
@@ -1125,6 +1135,11 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     </div>
     <button class="btn zweit" type="button" id="breakeven-notiz-knopf" onclick="notizMerken('breakeven')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="breakeven-notiz-hinweis" aria-live="polite"></span>
+    <div class="notiz-zeile">
+      <label for="notiz-suche-breakeven">In den gemerkten Notizen suchen</label>
+      <input type="text" id="notiz-suche-breakeven">
+    </div>
+    <p class="hinweis" id="breakeven-notiz-anzahl" aria-live="polite"></p>
     <ul class="notiz-liste" id="breakeven-notiz-liste" hidden></ul>
     <p class="hinweis" id="breakeven-notiz-leer">Noch keine Notiz gemerkt.</p>
   </div>
@@ -1991,6 +2006,7 @@ function standAnwenden(thema, stand){
    Vorgabe im Feld. */
 
 var NOTIZ_LISTE_ANZAHL = 10;   /* so viele gemerkte Notizen zeigt die Liste */
+var NOTIZ_THEMEN = ['zuschlag', 'deckung', 'breakeven'];
 
 function notizFeld(thema){
   return document.getElementById('notiz-' + thema);
@@ -2050,17 +2066,33 @@ function notizDatum(wert){
          ', ' + zeitpunkt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 }
 
-/* Liste der zuletzt gemerkten Notizen holen: neueste Einträge oben;
-   der neueste Eintrag füllt zugleich das Notizfeld als Vorgabe. */
+/* Liste der zuletzt gemerkten Notizen holen. Die DATENBANK macht die
+   schwere Arbeit: Sortieren (neueste zuerst), Suchen (Groß- und
+   Kleinschreibung egal) und Zählen. Ohne Suchtext zeigt die Anzahl-
+   Zeile über der Liste, wie viele Notizen es insgesamt gibt — mit
+   Suchtext, wie viele Notizen zu der Suche passen. Es werden immer
+   nur die neuesten 10 gelistet, gezählt wird aber alles. */
+var notizSuche = {};        /* thema → Text im Suchfeld */
+var notizSucheTimer = {};   /* thema → kurze Pause nach dem Tippen */
+
 function notizLaden(thema){
   var liste = document.getElementById(thema + '-notiz-liste');
   var leer = document.getElementById(thema + '-notiz-leer');
+  var anzahl = document.getElementById(thema + '-notiz-anzahl');
   if (!liste || !db) return;
-  db.from('notiz')
-    .select('notiz, created_at')
+  var text = (notizSuche[thema] || '').trim();
+  var frage = db.from('notiz')
+    .select('notiz, created_at', { count: 'exact' })
     .eq('person_kennung', kennungHolen())
-    .eq('thema', thema)
-    .order('created_at', { ascending: false })
+    .eq('thema', thema);
+  if (text){
+    /* ilike = Suche ohne Groß-/Kleinschreibung. Die Zeichen % _ \ sind
+       im Suchtext auch erlaubt — sie werden vorher geschützt, damit
+       die Suche sie als normale Buchstaben behandelt. */
+    frage = frage.ilike('notiz', '%' + text.replace(/([%_\\])/g, '\\$1') + '%');
+  }
+  frage.order('created_at', { ascending: false })
+    .order('id', { ascending: false })   /* bei gleicher Sekunde zählt der spätere Eintrag mehr */
     .limit(NOTIZ_LISTE_ANZAHL)
     .then(function(antwort){
       if (antwort.error){
@@ -2068,6 +2100,9 @@ function notizLaden(thema){
         return;
       }
       var notizen = antwort.data || [];
+      var treffer = (typeof antwort.count === 'number') ? antwort.count : notizen.length;
+      var mehrHinweis = (!text && treffer > NOTIZ_LISTE_ANZAHL)
+        ? ' — die Liste zeigt die neuesten ' + NOTIZ_LISTE_ANZAHL : '';
       liste.innerHTML = '';
       notizen.forEach(function(zeile){
         var punkt = document.createElement('li');
@@ -2079,11 +2114,34 @@ function notizLaden(thema){
         liste.appendChild(punkt);
       });
       liste.hidden = notizen.length === 0;
-      if (leer) leer.hidden = notizen.length > 0;
+      if (leer){
+        leer.hidden = notizen.length > 0;
+        leer.textContent = text ? 'Keine Notiz passt zu dieser Suche.' : 'Noch keine Notiz gemerkt.';
+      }
+      if (anzahl){
+        anzahl.textContent = text
+          ? treffer + ((treffer === 1) ? ' passende Notiz gefunden' : ' passende Notizen gefunden')
+          : treffer + ((treffer === 1) ? ' Notiz gemerkt' : ' Notizen gemerkt') + mehrHinweis;
+      }
+      /* Das Notizfeld bekommt nur die neueste Notiz als Vorgabe —
+         nicht das erste Suchergebnis. */
       var feld = notizFeld(thema);
-      if (feld && typeof notizen[0] === 'object' && notizen[0]) feld.value = notizen[0].notiz;
+      if (feld && !text && typeof notizen[0] === 'object' && notizen[0]) feld.value = notizen[0].notiz;
     });
 }
+
+/* Suchfelder verbinden: beim Tippen kurze Pause, dann sucht die
+   DATENBANK neu (Groß- und Kleinschreibung egal) und die Liste und
+   die Anzahl-Zeile frischen sich auf. */
+NOTIZ_THEMEN.forEach(function(thema){
+  var suchfeld = document.getElementById('notiz-suche-' + thema);
+  if (!suchfeld) return;
+  suchfeld.addEventListener('input', function(){
+    notizSuche[thema] = suchfeld.value;
+    if (notizSucheTimer[thema]) clearTimeout(notizSucheTimer[thema]);
+    notizSucheTimer[thema] = setTimeout(function(){ notizLaden(thema); }, 300);
+  });
+});
 
 /* Jede Eingabe in den Antwortfeldern sichern — im eigenen Thema. */
 document.querySelectorAll('.antwort-zeile input, .antwort-zeile textarea').forEach(function(feld){

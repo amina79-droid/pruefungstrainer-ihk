@@ -423,6 +423,11 @@ Tippen. Gemerkte Notizen erscheinen darunter als kleine Liste (neueste oben),
 die beim Öffnen aus der Datenbank gefüllt wird; der neueste Eintrag steht
 zugleich als Vorgabe im Feld.
 
+**Die Datenbank macht die Arbeit:** Sortieren (neueste zuerst), Suchen
+(Groß- und Kleinschreibung egal) und Zählen passieren in der Datenbank,
+nicht im Browser. Die Liste zeigt die neuesten 10 Notizen, gezählt wird
+aber immer alles.
+
 ```
 Meine Notiz zu dieser Aufgabe
 Deine eigene Notiz zu dieser Aufgabe
@@ -430,6 +435,12 @@ Deine eigene Notiz zu dieser Aufgabe
 │ Zuschlagssätze nochmal üben …      │   ← Textfeld (mehrzeilig)
 └────────────────────────────────────┘
 [ ✓ Notiz merken ]  ✓ Notiz gemerkt
+
+In den gemerkten Notizen suchen      ← Suchfeld (Suchtext eingeben)
+┌────────────────────────────────────┐
+│ üben                               │
+└────────────────────────────────────┘
+2 passende Notizen gefunden          ← Anzahl-Zeile, --farbe-text-leise
 ┌────────────────────────────────────┐
 │ 07.12.2026, 10:05                  │   ← Datum, --farbe-text-leise
 │ Zuschlagssätze nochmal üben        │   ← Notiztext, --farbe-text
@@ -442,11 +453,20 @@ Deine eigene Notiz zu dieser Aufgabe
   min. 110px hoch, Fokus-Umrandung `--farbe-haupt-text`)
 - Merk-Knopf: Neben-Knopf (`.btn.zweit`), mindestens 44px hoch
 - „✓ Notiz gemerkt": wie der Speicher-Hinweis (`--farbe-erfolg`, sonst unsichtbar)
+- Suchfeld: einzeiliges Eingabefeld wie das Eingabefeld mit Beschriftung
+  (`input type="text"` im `.notiz-zeile`-Aufbau); beim Tippen kurze Pause
+  (300 ms), dann sucht die Datenbank neu — Groß- und Kleinschreibung egal
+- Anzahl-Zeile: `.hinweis` (`--farbe-text-leise`, `--text-normal`) direkt
+  über der Liste, mit `aria-live="polite"`; ohne Suche „X Notizen gemerkt",
+  bei Suche „X passende Notizen gefunden"; ohne Suche mit mehr als 10
+  Notizen fügt sie hinzu „— die Liste zeigt die neuesten 10"
 - Liste: schlichte Karten mit Rand `1px solid var(--farbe-rand)`, Füllung
   `--farbe-flaeche`, Eckradius `--ecke`; links ein ruhiger Merk-Streifen in
   `--farbe-haupt-text`; oben Datum/Uhrzeit in `--farbe-text-leise`, darunter
   der Notiztext in `--farbe-text` mit Wortumbruch (auch lange Wörter brechen)
-- Leere Liste: kurzer leiser Hinweis „Noch keine Notiz gemerkt." statt leerer Fläche
+- Leere Liste: kurzer leiser Hinweis statt leerer Fläche — ohne Suche
+  „Noch keine Notiz gemerkt.", bei Suche ohne Treffer „Keine Notiz passt
+  zu dieser Suche."
 
 ### Fortschritts-Zeile (Bearbeiten-Reiter)
 

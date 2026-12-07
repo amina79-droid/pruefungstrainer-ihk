@@ -449,6 +449,27 @@ Gesamtergebnis: …
   Server nicht gesetzt, zeigt der Knopf eine freundliche Fehlermeldung nach dem
   Fehler-Bauplan, der Rest der App bleibt benutzbar.
 
+**Variante: KI-Knopf je Teilaufgabe.** Zusätzlich zum großen Knopf in der
+Auswerten-Karte bekommt jede Teilaufgabe-Karte (a, b, c, d) ihren eigenen
+KI-Knopf unter dem „✅ Teil x) prüfen"-Knopf:
+
+```
+[ ✅ Teil a) prüfen ]
+[ 🤖 KI prüft Teil a) ]      ← Neben-Knopf (.btn zweit), gleiches Aussehen
+                                wie der große KI-Knopf, kleinerer Wortsinn:
+                                prüft nur die Felder dieses Teils
+[ Status-Box der KI ]        ← Bewertung-Box nach dem Ampel-Bauplan, wie oben
+```
+
+- Beschriftung: `🤖 KI prüft Teil a)` usw. (Teil-Buchstabe passt sich an);
+  gleiches Neben-Knopf-Aussehen, kein neuer Token, keine neue Farbe.
+- Die KI-Bewertung landet wie gehabt in den Bewertung-Boxen unter den Feldern
+  des Teils; die Status-Box des Teils zeigt als Gesamtbild nur, wie viele
+  Punkte der Teil von der KI bekommen hat (● Erfolg/Warnung/Fehler, Text
+  „Teil a) von der KI geprüft — 4 / 4 Punkte").
+- Der große „Mit KI prüfen"-Knopf in der Auswerten-Karte bleibt zusätzlich
+  bestehen und prüft alle Teils auf einmal.
+
 ---
 
 ## 3. Regeln

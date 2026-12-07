@@ -119,6 +119,36 @@ ignoriert — das haben wir geprüft).
 
 ---
 
+## Ding 6: Notiz zur Aufgabe (seit 7. Dezember 2026)
+
+Die lernende Person kann zu jeder der drei Aufgaben eine eigene, mehrzeilige
+Notiz festhalten (zum Beispiel „Zuschlagssätze nochmal üben"). Geschrieben
+wird sie im Notizfeld am Ende des Bearbeiten-Reiters, gemerkt wird sie nur
+mit dem Knopf **„Notiz merken"** — beim bloßen Tippen wird nichts mitgespeichert.
+
+Jede gemerkte Notiz ist ein **eigener Eintrag mit Datum** (eine Zeile in der
+neuen Tabelle `notiz` — `datenbank.sql` Block 10). Die Liste unter der
+Aufgabe zeigt die zuletzt gemerkten Notizen (neueste oben, 10 St.); der
+neueste Eintrag steht zugleich im Notizfeld, wenn die App neu geöffnet wird.
+
+Felder:
+
+| Feld | Beispiel (erfunden, Thema Zuschlagskalkulation) |
+|---|---|
+| Person-Kennung | `person-4821` |
+| Thema | `zuschlag` |
+| Notiz-Text | `Zuschlagssätze nochmal üben` |
+| Gemerkt am | `2026-12-07 11:30` |
+
+**Wer darf das sehen/ändern?**
+- **Sehen:** dieselben Hausregeln wie bei Versuch — in der Datenbank
+  darf heute jeder lesen; in der App sieht eine Person die Notizen zur
+  eigenen Person-Kennung.
+- **Ändern/Löschen:** niemand (auch die App nicht). Eine korrigierte Notiz
+  ist einfach ein neuer Eintrag — die alte bleibt in der Geschichte.
+
+---
+
 ## Wer die Daten bei der KI-Bewertung sonst noch sieht
 
 Beim „🤖 KI prüft"-Knopf schickt der Server-Teil die getippte Antwort plus
@@ -152,4 +182,6 @@ nur für Lesen (select) und Eintragen (insert — dazu USAGE auf dem Nummern-Zä
 der id-Spalte), und je eine Lesen- und eine Eintragen-Policy für beide Rollen.
 Für Ändern und Löschen gibt es dort weder Policy noch Recht. Die Tabellen sind
 die zwei wichtigsten Dinge aus dieser Datei: Ding 1 (Nutzende Person → Tabelle
-`person`) und Ding 2 (Versuch → Tabelle `versuch`).
+`person`) und Ding 2 (Versuch → Tabelle `versuch`). Seit 7. Dezember 2026
+gehört auch die Tabelle `notiz` dazu (Ding 6 — Notiz zur Aufgabe), mit
+denselben Regeln und demselben Aufbau.

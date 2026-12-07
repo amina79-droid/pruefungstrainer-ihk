@@ -414,6 +414,40 @@ was die Datenbank gerade macht, seit die App zu Supabase verbunden ist.
 - Keine Fläche, kein Rand; der genaue technische Fehler steht in der Konsole.
   Farbe trägt nie allein die Bedeutung — der Text erklärt es immer mit.
 
+### Notizbereich (Bearbeiten-Reiter)
+
+Eine eigene Karte am Ende jedes Themen-Bereichs, in der die lernende Person
+eine eigene Notiz zur Aufgabe festhält — mehrzeilig, auch für längere Texte.
+Gespeichert wird nur über den Knopf „Notiz merken" (Neben-Knopf), nicht beim
+Tippen. Gemerkte Notizen erscheinen darunter als kleine Liste (neueste oben),
+die beim Öffnen aus der Datenbank gefüllt wird; der neueste Eintrag steht
+zugleich als Vorgabe im Feld.
+
+```
+Meine Notiz zu dieser Aufgabe
+Deine eigene Notiz zu dieser Aufgabe
+┌────────────────────────────────────┐
+│ Zuschlagssätze nochmal üben …      │   ← Textfeld (mehrzeilig)
+└────────────────────────────────────┘
+[ ✓ Notiz merken ]  ✓ Notiz gemerkt
+┌────────────────────────────────────┐
+│ 07.12.2026, 10:05                  │   ← Datum, --farbe-text-leise
+│ Zuschlagssätze nochmal üben        │   ← Notiztext, --farbe-text
+└────────────────────────────────────┘
+```
+
+- Beschriftung: wie beim Eingabefeld mit Beschriftung (`--text-normal`,
+  `--farbe-text`, halbfett, oberhalb des Feldes)
+- Textfeld: wie `textarea` im Eingabefeld-Abschnitt (Mehrzeilig, min. 44px,
+  min. 110px hoch, Fokus-Umrandung `--farbe-haupt-text`)
+- Merk-Knopf: Neben-Knopf (`.btn.zweit`), mindestens 44px hoch
+- „✓ Notiz gemerkt": wie der Speicher-Hinweis (`--farbe-erfolg`, sonst unsichtbar)
+- Liste: schlichte Karten mit Rand `1px solid var(--farbe-rand)`, Füllung
+  `--farbe-flaeche`, Eckradius `--ecke`; links ein ruhiger Merk-Streifen in
+  `--farbe-haupt-text`; oben Datum/Uhrzeit in `--farbe-text-leise`, darunter
+  der Notiztext in `--farbe-text` mit Wortumbruch (auch lange Wörter brechen)
+- Leere Liste: kurzer leiser Hinweis „Noch keine Notiz gemerkt." statt leerer Fläche
+
 ### Fortschritts-Zeile (Bearbeiten-Reiter)
 
 Eine schmale Zeile in der Stoppuhr-Karte, die zeigt, wie weit das Üben ist.

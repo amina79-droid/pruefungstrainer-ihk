@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prüfungstrainer IHK (V1)</title>
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 
@@ -386,6 +386,20 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
       Lebensdauer oder Service begründen.</p>
     </div>
   </div>
+
+  <div class="karte">
+    <h3>Meine Notiz zu dieser Aufgabe</h3>
+    <p class="hinweis">Deine eigenen Gedanken zu dieser Aufgabe — zum Beispiel, was
+    du nochmal üben willst. Die Notiz bleibt bei deinen Übungsständen gespeichert.</p>
+    <div class="notiz-zeile">
+      <label for="notiz-zuschlag">Deine Notiz (mehrzeilig möglich)</label>
+      <textarea id="notiz-zuschlag"></textarea>
+    </div>
+    <button class="btn zweit" type="button" id="zuschlag-notiz-knopf" onclick="notizMerken('zuschlag')">✓ Notiz merken</button>
+    <span class="speicher-hinweis" id="zuschlag-notiz-hinweis" aria-live="polite"></span>
+    <ul class="notiz-liste" id="zuschlag-notiz-liste" hidden></ul>
+    <p class="hinweis" id="zuschlag-notiz-leer">Noch keine Notiz gemerkt.</p>
+  </div>
 </section>
 
 </div>
@@ -754,6 +768,20 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
       Listenpreis und künftige Belegung der Kapazität nicht darunter leiden.</p>
     </div>
   </div>
+
+  <div class="karte">
+    <h3>Meine Notiz zu dieser Aufgabe</h3>
+    <p class="hinweis">Deine eigenen Gedanken zu dieser Aufgabe — zum Beispiel, was
+    du nochmal üben willst. Die Notiz bleibt bei deinen Übungsständen gespeichert.</p>
+    <div class="notiz-zeile">
+      <label for="notiz-deckung">Deine Notiz (mehrzeilig möglich)</label>
+      <textarea id="notiz-deckung"></textarea>
+    </div>
+    <button class="btn zweit" type="button" id="deckung-notiz-knopf" onclick="notizMerken('deckung')">✓ Notiz merken</button>
+    <span class="speicher-hinweis" id="deckung-notiz-hinweis" aria-live="polite"></span>
+    <ul class="notiz-liste" id="deckung-notiz-liste" hidden></ul>
+    <p class="hinweis" id="deckung-notiz-leer">Noch keine Notiz gemerkt.</p>
+  </div>
 </section>
 
 </div>
@@ -1086,6 +1114,20 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
       wirken über den DB je Stück, Fixkosten wirken direkt auf die Schwelle.</p>
     </div>
   </div>
+
+  <div class="karte">
+    <h3>Meine Notiz zu dieser Aufgabe</h3>
+    <p class="hinweis">Deine eigenen Gedanken zu dieser Aufgabe — zum Beispiel, was
+    du nochmal üben willst. Die Notiz bleibt bei deinen Übungsständen gespeichert.</p>
+    <div class="notiz-zeile">
+      <label for="notiz-breakeven">Deine Notiz (mehrzeilig möglich)</label>
+      <textarea id="notiz-breakeven"></textarea>
+    </div>
+    <button class="btn zweit" type="button" id="breakeven-notiz-knopf" onclick="notizMerken('breakeven')">✓ Notiz merken</button>
+    <span class="speicher-hinweis" id="breakeven-notiz-hinweis" aria-live="polite"></span>
+    <ul class="notiz-liste" id="breakeven-notiz-liste" hidden></ul>
+    <p class="hinweis" id="breakeven-notiz-leer">Noch keine Notiz gemerkt.</p>
+  </div>
 </section>
 
 </div>
@@ -1218,6 +1260,7 @@ function themaWechseln(wert){
      So bleibt der Übungsstand auch nach Neuladen bei jedem Thema erhalten,
      nicht nur beim Thema, mit dem die App gestartet ist. */
   laden(wert);
+  notizLaden(wert);
   fortschrittZeigen(wert);
   uhrAnzeige(wert);
 }
@@ -1937,6 +1980,109 @@ function standAnwenden(thema, stand){
     if (karte){ karte.dataset.punkte = stand.teilStand[teil]; karte.dataset.geprueft = '1'; }
   });
   fortschrittZeigen(thema);
+}
+
+/* ---------- Notiz zur Aufgabe ----------
+   Ein eigenes Notizfeld je Thema (mehrzeilig). Gespeichert wird
+   bewusst nur auf Knopfdruck „Notiz merken" — jede gemerkte Notiz
+   wird eine eigene Zeile in der Tabelle notiz (Hausregeln: nur Lesen
+   und Eintragen). Beim Öffnen holt die App die zuletzt gemerkten
+   Notizen in die Liste; der neueste Eintrag steht zugleich als
+   Vorgabe im Feld. */
+
+var NOTIZ_LISTE_ANZAHL = 10;   /* so viele gemerkte Notizen zeigt die Liste */
+
+function notizFeld(thema){
+  return document.getElementById('notiz-' + thema);
+}
+
+/* „✓ Notiz gemerkt" bzw. ein kurzer Fehler-Hinweis für einige Sekunden —
+   Bauplan wie der Speicher-Hinweis: nur Text, keine Farbfläche. */
+var notizHinweisTimer = {};
+function notizHinweisZeigen(thema, text, fehler){
+  var h = document.getElementById(thema + '-notiz-hinweis');
+  if (!h) return;
+  h.textContent = text;
+  h.style.color = fehler ? 'var(--farbe-fehler)' : '';
+  h.classList.add('sichtbar');
+  if (notizHinweisTimer[thema]) clearTimeout(notizHinweisTimer[thema]);
+  notizHinweisTimer[thema] = setTimeout(function(){
+    h.classList.remove('sichtbar');
+    h.textContent = '';
+    h.style.color = '';
+  }, 3500);
+}
+
+function notizMerken(thema){
+  var feld = notizFeld(thema);
+  if (!feld) return;
+  var text = feld.value.trim();
+  if (text === ''){
+    notizHinweisZeigen(thema, 'Erst etwas in das Feld schreiben', true);
+    return;
+  }
+  if (!db){
+    notizHinweisZeigen(thema, '⚠️ Notiz gerade nicht möglich — Datenbank nicht erreichbar', true);
+    console.error('Kein Datenbank-Client (db) vorhanden — Notiz konnte nicht gespeichert werden (thema ' + thema + ').');
+    return;
+  }
+  db.from('notiz').insert({
+    person_kennung: kennungHolen(),
+    thema: thema,
+    notiz: text
+  })
+  .then(function(antwort){
+    if (antwort.error){
+      console.error('Datenbank meldet beim Eintragen der Notiz (thema ' + thema + '):', antwort.error.message);
+      notizHinweisZeigen(thema, '⚠️ Notiz nicht gemerkt — bitte noch einmal drücken', true);
+      return;
+    }
+    notizHinweisZeigen(thema, '✓ Notiz gemerkt', false);
+    notizLaden(thema);
+  });
+}
+
+/* Datum für einen Listen-Eintrag, lesbar in deutscher Schreibweise. */
+function notizDatum(wert){
+  var zeitpunkt = new Date(wert);
+  if (!zeitpunkt.getTime()) return '';
+  return zeitpunkt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+         ', ' + zeitpunkt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+}
+
+/* Liste der zuletzt gemerkten Notizen holen: neueste Einträge oben;
+   der neueste Eintrag füllt zugleich das Notizfeld als Vorgabe. */
+function notizLaden(thema){
+  var liste = document.getElementById(thema + '-notiz-liste');
+  var leer = document.getElementById(thema + '-notiz-leer');
+  if (!liste || !db) return;
+  db.from('notiz')
+    .select('notiz, created_at')
+    .eq('person_kennung', kennungHolen())
+    .eq('thema', thema)
+    .order('created_at', { ascending: false })
+    .limit(NOTIZ_LISTE_ANZAHL)
+    .then(function(antwort){
+      if (antwort.error){
+        console.error('Datenbank meldet beim Lesen der Notizen (thema ' + thema + '):', antwort.error.message);
+        return;
+      }
+      var notizen = antwort.data || [];
+      liste.innerHTML = '';
+      notizen.forEach(function(zeile){
+        var punkt = document.createElement('li');
+        var datum = document.createElement('span');
+        datum.className = 'datum';
+        datum.textContent = notizDatum(zeile.created_at);
+        punkt.appendChild(datum);
+        punkt.appendChild(document.createTextNode(zeile.notiz));
+        liste.appendChild(punkt);
+      });
+      liste.hidden = notizen.length === 0;
+      if (leer) leer.hidden = notizen.length > 0;
+      var feld = notizFeld(thema);
+      if (feld && typeof notizen[0] === 'object' && notizen[0]) feld.value = notizen[0].notiz;
+    });
 }
 
 /* Jede Eingabe in den Antwortfeldern sichern — im eigenen Thema. */

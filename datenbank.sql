@@ -164,3 +164,79 @@ from (values
        ampel_a, ampel_b, ampel_c, ampel_d, punkte_a, punkte_b, punkte_c, punkte_d,
        gesamtergebnis, stoppuhr_sekunden, stoppuhr_laeuft, zuletzt_geaendert_am)
 where not exists (select 1 from public.versuch);
+
+-- ------------------------------------------------------------------
+-- Block 9 (7. Dezember 2026): Korrektur der Security-Advisor-Warnung
+-- „RLS Policy Always True". Der Berater meldet: Die bisherigen
+-- Eintragen-Regeln prüften mit „with check (true)" nichts und ließen
+-- deshalb jede denkbare Zeile durch (auch Müll). Die Hausregel
+-- „Eintragen: alle" bleibt — aber künftig wird eine neue Zeile nur
+-- angenommen, wenn die Person-Erkennung zum Muster der App passt
+-- („person-" plus genau vier Ziffern, zum Beispiel person-3026).
+-- Weil die Bedingung dann echte Arbeit leistet (nicht mehr
+-- immer-wahr), schweigt der Berater zu dieser Stelle.
+-- Die Lesen-Regeln mit „using (true)" bleiben: öffentliches Lesen
+-- ist gewollt und war von der Warnung ausdrücklich ausgenommen.
+-- Mehrfach ausführbar: zuerst „drop policy if exists".
+-- ------------------------------------------------------------------
+drop policy if exists person_eintragen on public.person;
+create policy person_eintragen on public.person
+  for insert
+  to anon, authenticated
+  with check (kennung ~ '^person-[0-9]{4}$');
+
+drop policy if exists versuch_eintragen on public.versuch;
+create policy versuch_eintragen on public.versuch
+  for insert
+  to anon, authenticated
+  with check (person_kennung ~ '^person-[0-9]{4}$');
+
+-- ------------------------------------------------------------------
+-- Block 10 (7. Dezember 2026): Neue Tabelle notiz — freiwillige
+-- Notizen der lernenden Person zu einer Aufgabe (Ding 6 aus DATEN.md).
+-- Der Nutzer wünscht ein Notizfeld je Aufgabe. Mehrere Notizen mit
+-- Datum brauchen eigene Zeilen — eine Spalte bei versuch könnte nur
+-- EINEN Wert je Stand merken. Darum eine eigene kleine Tabelle:
+-- eine Zeile = eine gemerkte Notiz. Gemerkt wird nur über den Knopf
+-- „Notiz merken", die Liste zeigt die zuletzt gemerkten Notizen.
+-- Die App trägt nie automatisch Zeilen hier ein — nur auf Knopfdruck,
+-- dadurch bleibt jede Notiz als ein sauberer Eintrag erhalten.
+-- Hausregeln wie bei person und versuch: Lesen = alle, Eintragen =
+-- alle, Ändern = niemand, Löschen = niemand. Die Person-Erkennung
+-- beim Eintragen folgt demselben Muster wie in Block 9 (sonst meldet
+-- der Security-Berater wieder „RLS Policy Always True").
+-- Mehrfach ausführbar: „if not exists" und „drop policy if exists".
+-- Die alten Einträge in person und versuch bleiben unberührt.
+-- ------------------------------------------------------------------
+
+create table if not exists public.notiz (
+  id bigint generated always as identity primary key,
+  created_at timestamptz default now(),
+  person_kennung text not null references public.person (kennung),
+  thema text not null check (thema in ('zuschlag', 'deckung', 'breakeven')),
+  notiz text                                  -- der eigene Notiz-Text (mehrzeilig möglich)
+);
+
+alter table public.notiz enable row level security;
+
+revoke all on public.notiz from anon, authenticated, public;
+revoke all on sequence public.notiz_id_seq from anon, authenticated, public;
+
+grant select, insert on public.notiz to anon, authenticated;
+grant usage on sequence public.notiz_id_seq to anon, authenticated;
+
+drop policy if exists notiz_lesen on public.notiz;
+create policy notiz_lesen on public.notiz
+  for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists notiz_eintragen on public.notiz;
+create policy notiz_eintragen on public.notiz
+  for insert
+  to anon, authenticated
+  with check (person_kennung ~ '^person-[0-9]{4}$'
+              and thema in ('zuschlag', 'deckung', 'breakeven')
+              and notiz is not null
+              and length(trim(notiz)) > 0);
+

@@ -234,6 +234,18 @@ textarea{max-width:420px;min-height:110px;}
   border:1px solid var(--farbe-rand);background:var(--farbe-flaeche);}
 .bewertung.sichtbar{display:block;}
 
+/* ---------- Notizbereich: eigenes Notizfeld und Liste der gemerkten Notizen ---------- */
+.notiz-zeile{margin:calc(.75 * var(--abstand)) 0;}
+.notiz-zeile label{display:block;margin-bottom:calc(.25 * var(--abstand));font-weight:600;}
+.notiz-liste{list-style:none;margin:calc(.5 * var(--abstand)) 0 0 0;padding:0;max-width:420px;}
+.notiz-liste li{border:1px solid var(--farbe-rand);border-left:4px solid var(--farbe-haupt-text);
+  background:var(--farbe-flaeche);border-radius:var(--ecke);
+  padding:calc(.5 * var(--abstand)) calc(.75 * var(--abstand));
+  margin:calc(.5 * var(--abstand)) 0;font-size:var(--text-normal);color:var(--farbe-text);
+  overflow-wrap:anywhere;}
+.notiz-liste .datum{display:block;color:var(--farbe-text-leise);
+  margin-bottom:calc(.25 * var(--abstand));}
+
 /* ---------- Aufklapper: Lösungsweg ---------- */
 details{margin:calc(.5 * var(--abstand)) 0;}
 summary{cursor:pointer;font-weight:600;min-height:44px;

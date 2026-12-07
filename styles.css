@@ -310,6 +310,11 @@ details[open] summary{border-radius:var(--ecke) var(--ecke) 0 0;}
 .speicher-hinweis{visibility:hidden;color:var(--farbe-erfolg);font-size:var(--text-normal);}
 .speicher-hinweis.sichtbar{visibility:visible;}
 
+/* ---------- Datenbank-Status (siehe DESIGN.md) ---------- */
+.db-status{color:var(--farbe-text-leise);font-size:var(--text-normal);}
+.db-status.db-laeuft{color:var(--farbe-text-leise);}
+.db-status.db-fehler{color:var(--farbe-fehler);}
+
 /* ---------- Fortschritts-Zeile (siehe DESIGN.md) ---------- */
 .fortschritt{margin:calc(.5 * var(--abstand)) 0 0;font-size:var(--text-normal);
   color:var(--farbe-text-leise);}

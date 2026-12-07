@@ -402,6 +402,18 @@ Sekunden, danach verschwindet er wieder.
 - Text: `✓ gespeichert`, Farbe `--farbe-erfolg`, Schriftgröße `--text-normal`
 - Keine Fläche, kein Rand — nur der kurze Text, damit die Seite ruhig bleibt
 
+### Datenbank-Status
+
+Ein kurzer Text neben der Stoppuhr (nach dem Speicher-Hinweis), der erklärt,
+was die Datenbank gerade macht, seit die App zu Supabase verbunden ist.
+
+- Zustand „Lädt …": Farbe `--farbe-text-leise`, Schriftgröße `--text-normal`
+- Zustand „verstanden" (kein Text): bleibt leer und verschwindet
+- Zustand Fehler: kurzer Satz in einfacher Sprache (z. B. „Datenbank nicht
+  erreichbar — …"), Farbe `--farbe-fehler`, Schriftgröße `--text-normal`
+- Keine Fläche, kein Rand; der genaue technische Fehler steht in der Konsole.
+  Farbe trägt nie allein die Bedeutung — der Text erklärt es immer mit.
+
 ### Fortschritts-Zeile (Bearbeiten-Reiter)
 
 Eine schmale Zeile in der Stoppuhr-Karte, die zeigt, wie weit das Üben ist.

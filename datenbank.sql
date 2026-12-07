@@ -1,0 +1,166 @@
+-- datenbank.sql — Einrichtung der Supabase-Datenbank für den Prüfungstrainer
+-- Aufbau nach DATEN.md: die zwei wichtigsten Dinge (Nutzende Person, Versuch).
+-- Hausregeln (7.12.2026): Lesen = alle, Eintragen = alle, Ändern = niemand,
+-- Löschen = niemand. Die Datei darf mehrmals nacheinander laufen, ohne Fehler.
+
+-- ------------------------------------------------------------------
+-- Block 1: Tabelle person — die lernende Person (Ding 1 aus DATEN.md).
+-- ------------------------------------------------------------------
+create table if not exists public.person (
+  id bigint generated always as identity primary key,
+  created_at timestamptz default now(),
+  kennung text not null unique,             -- feste, eindeutige Erkennung, z. B. "person-4821"
+  angezeigter_name text not null,           -- Name, den die App zeigt (nur erfundene Beispiele!)
+  ansprech_thema text,                      -- Thema, das zuletzt offen war, z. B. "deckung"
+  zuletzt_geoeffnet_am timestamptz          -- wann die Person zuletzt da war
+);
+
+-- ------------------------------------------------------------------
+-- Block 2: Tabelle versuch — der Übungsstand für ein Thema
+-- (Ding 2 aus DATEN.md). Eine Person hat je Thema genau einen Versuch.
+-- ------------------------------------------------------------------
+create table if not exists public.versuch (
+  id bigint generated always as identity primary key,
+  created_at timestamptz default now(),
+  person_kennung text not null references public.person (kennung),
+  thema text not null check (thema in ('zuschlag', 'deckung', 'breakeven')),
+  antwort_a text,                           -- Antwort zu Teil a), z. B. "50 %"
+  antwort_b text,                           -- Antwort zu Teil b)
+  antwort_c text,                           -- Antwort zu Teil c)
+  antwort_d text,                           -- Antwort zu Teil d) (Beurteilung als Text)
+  ampel_a text,                             -- Ampel zu Teil a): grün / gelb / rot
+  ampel_b text,                             -- Ampel zu Teil b)
+  ampel_c text,                             -- Ampel zu Teil c)
+  ampel_d text,                             -- Ampel zu Teil d)
+  punkte_a smallint,                        -- Punkte zu Teil a)
+  punkte_b smallint,                        -- Punkte zu Teil b)
+  punkte_c smallint,                        -- Punkte zu Teil c)
+  punkte_d smallint,                        -- Punkte zu Teil d)
+  gesamtergebnis text,                      -- z. B. "16 von 20 Punkten"
+  stoppuhr_sekunden integer,                -- Stoppuhr-Stand in Sekunden
+  stoppuhr_laeuft boolean default false,    -- lief die Uhr, als gespeichert wurde?
+  zuletzt_geaendert_am timestamptz,         -- letzte Änderung des Versuchs
+  stand jsonb                               -- der ganze Übungsstand als Block (siehe Block 3a)
+);
+
+-- ------------------------------------------------------------------
+-- Block 3a: Anpassung der Tabelle versuch für die App (idempotent).
+-- Die App darf laut Hausregeln NICHTS ändern oder löschen — darum
+-- wird jeder Speicherstand als NEUE Zeile eingetragen (Geschichte),
+-- und die App liest immer die neueste. Darum fällt die Einmal-
+-- Regel (unique) weg. Der ganze Übungsstand (alle Felder, Bewe-
+-- tungen, Uhr, KI-Antworten) passt darum in die Spalte stand.
+-- ------------------------------------------------------------------
+alter table public.versuch
+  drop constraint if exists versuch_person_kennung_thema_key;
+alter table public.versuch
+  add column if not exists stand jsonb;
+
+-- ------------------------------------------------------------------
+-- Block 3: Row Level Security einschalten — die Tabellen prüfen dann
+-- bei jedem Zugriff Regeln, egal wer fragt (bei Supabase kommt immer
+-- einer der beiden Rollen vorbei).
+-- ------------------------------------------------------------------
+alter table public.person enable row level security;
+alter table public.versuch enable row level security;
+
+-- ------------------------------------------------------------------
+-- Block 4: Rechte wegnehmen (revoke all), dann genau die Hausregeln
+-- geben: Lesen (select) und Eintragen (insert) für anon und
+-- authenticated. USAGE auf den Nummern-Zählern der id-Spalten gehört
+-- zum Eintragen dazu. Ändern (update) und Löschen (delete) bekommen
+-- die Rollen NICHT — dafür gibt es später auch keine Policy.
+-- ------------------------------------------------------------------
+revoke all on public.person from anon, authenticated, public;
+revoke all on public.versuch from anon, authenticated, public;
+revoke all on sequence public.person_id_seq from anon, authenticated, public;
+revoke all on sequence public.versuch_id_seq from anon, authenticated, public;
+
+grant select, insert on public.person to anon, authenticated;
+grant select, insert on public.versuch to anon, authenticated;
+grant usage on sequence public.person_id_seq to anon, authenticated;
+grant usage on sequence public.versuch_id_seq to anon, authenticated;
+
+-- ------------------------------------------------------------------
+-- Block 5: Policy für Lesen — genau eine je Tabelle, für die Rollen
+-- anon und authenticated: alle dürfen jede Zeile sehen.
+-- ------------------------------------------------------------------
+drop policy if exists person_lesen on public.person;
+create policy person_lesen on public.person
+  for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists versuch_lesen on public.versuch;
+create policy versuch_lesen on public.versuch
+  for select
+  to anon, authenticated
+  using (true);
+
+-- ------------------------------------------------------------------
+-- Block 6: Policy für Eintragen — genau eine je Tabelle: alle dürfen
+-- neue Zeilen eintragen. Für Ändern und Löschen gibt es bewusst
+-- weder Policy noch Recht.
+-- ------------------------------------------------------------------
+drop policy if exists person_eintragen on public.person;
+create policy person_eintragen on public.person
+  for insert
+  to anon, authenticated
+  with check (true);
+
+drop policy if exists versuch_eintragen on public.versuch;
+create policy versuch_eintragen on public.versuch
+  for insert
+  to anon, authenticated
+  with check (true);
+
+-- ------------------------------------------------------------------
+-- Block 7: Drei erfundene Beispiel-Personen — nur eingetragen, wenn
+-- die Tabelle person noch ganz leer ist. Keine echten Personendaten.
+-- ------------------------------------------------------------------
+insert into public.person (kennung, angezeigter_name, ansprech_thema, zuletzt_geoeffnet_am)
+select v.kennung, v.angezeigter_name, v.ansprech_thema, v.zuletzt_geoeffnet_am::timestamptz
+from (values
+  ('person-4821', 'Alex Beispiel', 'deckung',   '2026-12-07 10:05+01'),
+  ('person-7302', 'Sam Muster',    'zuschlag',  '2026-12-06 18:40+01'),
+  ('person-5916', 'Chris Uebung',  'breakeven', '2026-12-05 20:15+01')
+) as v(kennung, angezeigter_name, ansprech_thema, zuletzt_geoeffnet_am)
+where not exists (select 1 from public.person);
+
+-- ------------------------------------------------------------------
+-- Block 8: Drei erfundene Beispiel-Versuche zu den Beispiel-
+-- Personen — nur eingetragen, wenn die Tabelle versuch noch ganz
+-- leer ist. Alle Werte sind erfunden.
+-- ------------------------------------------------------------------
+insert into public.versuch (
+  person_kennung, thema,
+  antwort_a, antwort_b, antwort_c, antwort_d,
+  ampel_a, ampel_b, ampel_c, ampel_d,
+  punkte_a, punkte_b, punkte_c, punkte_d,
+  gesamtergebnis, stoppuhr_sekunden, stoppuhr_laeuft, zuletzt_geaendert_am
+)
+select v.person_kennung, v.thema,
+       v.antwort_a, v.antwort_b, v.antwort_c, v.antwort_d,
+       v.ampel_a, v.ampel_b, v.ampel_c, v.ampel_d,
+       v.punkte_a, v.punkte_b, v.punkte_c, v.punkte_d,
+       v.gesamtergebnis, v.stoppuhr_sekunden, v.stoppuhr_laeuft, v.zuletzt_geaendert_am::timestamptz
+from (values
+  ('person-4821', 'zuschlag',
+   '50 %', '120 %', '960000', '168',
+   'grün', 'grün', 'gelb', 'rot',
+   4, 8, 3, 1,
+   '16 von 20 Punkten', 1487, false, '2026-12-07 10:02+01'),
+  ('person-7302', 'deckung',
+   '28,00 €', '25200', '2400', 'annehmen — Deckungsbeitrag positiv, Fixkosten fallen ohnehin an',
+   'grün', 'grün', 'grün', 'grün',
+   4, 5, 4, 4,
+   '17 von 20 Punkten', 1120, false, '2026-12-06 18:35+01'),
+  ('person-5916', 'breakeven',
+   '600 / 200', '320000 / 36000', '230', 'Preis erhöhen, Fixkosten senken',
+   'grün', 'gelb', 'grün', 'gelb',
+   4, 5, 4, 2,
+   '15 von 20 Punkten', 990, false, '2026-12-05 20:10+01')
+) as v(person_kennung, thema, antwort_a, antwort_b, antwort_c, antwort_d,
+       ampel_a, ampel_b, ampel_c, ampel_d, punkte_a, punkte_b, punkte_c, punkte_d,
+       gesamtergebnis, stoppuhr_sekunden, stoppuhr_laeuft, zuletzt_geaendert_am)
+where not exists (select 1 from public.versuch);

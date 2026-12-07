@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prüfungstrainer IHK (V1)</title>
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 
@@ -159,6 +159,7 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
       <button class="btn zweit" onclick="uhrZurueck('zuschlag')">↺ Zurücksetzen</button>
       <span class="hinweis">Ziel: in unter 25 Minuten fertig sein.</span>
       <span class="speicher-hinweis" id="zuschlag-speicher-hinweis" aria-live="polite">✓ gespeichert</span>
+      <span class="db-status" id="zuschlag-db-status" aria-live="polite"></span>
     </div>
     <p class="fortschritt" id="zuschlag-fortschritt" aria-live="polite"></p>
   </div>
@@ -506,6 +507,7 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
       <button class="btn zweit" onclick="uhrZurueck('deckung')">↺ Zurücksetzen</button>
       <span class="hinweis">Ziel: in unter 20 Minuten fertig sein.</span>
       <span class="speicher-hinweis" id="deckung-speicher-hinweis" aria-live="polite">✓ gespeichert</span>
+      <span class="db-status" id="deckung-db-status" aria-live="polite"></span>
     </div>
     <p class="fortschritt" id="deckung-fortschritt" aria-live="polite"></p>
   </div>
@@ -865,6 +867,7 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
       <button class="btn zweit" onclick="uhrZurueck('breakeven')">↺ Zurücksetzen</button>
       <span class="hinweis">Ziel: in unter 20 Minuten fertig sein.</span>
       <span class="speicher-hinweis" id="breakeven-speicher-hinweis" aria-live="polite">✓ gespeichert</span>
+      <span class="db-status" id="breakeven-db-status" aria-live="polite"></span>
     </div>
     <p class="fortschritt" id="breakeven-fortschritt" aria-live="polite"></p>
   </div>
@@ -1092,9 +1095,25 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
 <footer>
   Version 1 · Zuschlagskalkulation · Deckungsbeitrag · Break-even (Rechnungswesen) ·
   Bewertung in V1: Zahlen mit Toleranz, Text über Schlüsselwörter · Antworten und Zeit werden
-  pro Thema automatisch im Browser gespeichert (localStorage, nur auf diesem Gerät) · KI-Bewertung
-  zusätzlich über den kleinen Server-Teil — der Zugangsschlüssel bleibt immer auf dem Server.
+  pro Thema automatisch in der Datenbank gespeichert (Supabase, Tabellen person und versuch) ·
+  KI-Bewertung zusätzlich über den kleinen Server-Teil — der Zugangsschlüssel bleibt immer auf dem Server.
 </footer>
+
+<!-- Datenbank: erst das Werkzeug, dann die Adresse mit Schlüssel, dann der Client db -->
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script>
+/* ---------- Verbindung zur Datenbank ----------
+   db ist der Client: Er spricht mit Supabase über die Adresse und den
+   Publishable Key aus config.js. Er darf öffentlich sein — was jeder
+   damit darf, bestimmen die Hausregeln in der Datenbank (RLS). */
+var db = null;
+try {
+  db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+} catch (fehler) {
+  console.error('Verbindung zur Datenbank konnte nicht aufgebaut werden:', fehler);
+}
+</script>
 
 <script>
 /* ---------- Hell/Dunkel-Umschalter ----------
@@ -1715,9 +1734,120 @@ function kiPruefen(thema, teil){
   });
 }
 
-/* ---------- Automatisches Speichern (speichert im Browser, kein Server nötig) ---------- */
+/* ---------- Datenbank: der Übungsstand wandert nach Supabase ----------
+   Lesen: Beim Öffnen wird die NEUESTE Zeile zum Thema geholt.
+   Eintragen: Jedes Speichern legt eine NEUE Zeile mit dem ganzen Stand an —
+   das ist erlaubt. Ändern und Löschen gibt es nicht (so lauten die
+   Hausregeln), die App baut dafür auch keine Knöpfe. */
 
-/* Alle Antworten, Ergebnisse und die Zeit EINES Themas sammeln und im Browser ablegen. */
+var letzterStand = {};      /* thema → der Stand, der in die Datenbank muss */
+var dbSpeicherTimer = {};   /* thema → kleine Pause zwischen Tippen und Speichern */
+
+/* Zeile für „Lädt …“ / Fehlermeldung am eigenen Thema. */
+function dbStatusZeigen(thema, art, text){
+  var z = document.getElementById(thema + '-db-status');
+  if (!z) return;
+  z.textContent = text || '';
+  z.classList.remove('db-laeuft', 'db-fehler');
+  if (art) z.classList.add(art);
+}
+
+/* Die feste Kennung der Person: beim ersten Besuch ausgelost, danach
+   im Gerätespeicher gemerkt. Sie gehört zu den Ansicht-Einstellungen,
+   nicht zu den Tabellen-Daten. */
+function kennungHolen(){
+  var kennung = null;
+  try { kennung = localStorage.getItem('pruefungstrainer-person'); } catch (e) {}
+  if (!kennung){
+    kennung = 'person-' + Math.floor(1000 + Math.random() * 9000);
+    try { localStorage.setItem('pruefungstrainer-person', kennung); } catch (e) {}
+  }
+  return kennung;
+}
+
+/* Die Person einmalig in die Tabelle person eintragen, wenn sie dort
+   noch fehlt — sonst würde das Eintragen eines Versuchs an der Regel
+   scheitern, dass ein Versuch zu einer bekannten Person gehört. */
+function personSicherstellen(fertig){
+  var kennung = kennungHolen();
+  if (!db){ fertig(kennung); return; }
+  db.from('person').select('id').eq('kennung', kennung).limit(1)
+    .then(function(antwort){
+      if (antwort.error){
+        console.error('Datenbank meldet beim Nachsehen der Person:', antwort.error.message);
+        fertig(kennung);   /* trotzdem weiter — das eigentliche Speichern prüft selbst */
+        return;
+      }
+      if (antwort.data && antwort.data.length > 0){ fertig(kennung); return; }
+      db.from('person').insert({
+        kennung: kennung,
+        angezeigter_name: 'Lernende Person ' + kennung.slice(7)
+      })
+      .then(function(antwort2){
+        if (antwort2.error){
+          console.error('Datenbank meldet beim Eintragen der Person:', antwort2.error.message);
+        }
+        fertig(kennung);
+      });
+    });
+}
+
+/* Speichern mit kurzer Pause: Erst wenn man ~1,5 Sekunden nichts mehr
+   tippt, legt die App eine Zeile an — so entsteht nicht bei jedem
+   Tastenanschlag eine Zeile. */
+function dbSpeichernAnstossen(thema){
+  clearTimeout(dbSpeicherTimer[thema]);
+  dbSpeicherTimer[thema] = setTimeout(function(){ dbZeileEinfuegen(thema); }, 1500);
+}
+
+function dbZeileEinfuegen(thema){
+  var text = letzterStand[thema];
+  if (!text) return;
+  if (!db){
+    dbStatusZeigen(thema, 'db-fehler',
+      '⚠️ Datenbank nicht erreichbar — dieser Stand bleibt vorerst nur auf dem Bildschirm');
+    console.error('Kein Datenbank-Client (db) vorhanden — Stand konnte nicht gespeichert werden (thema ' + thema + ').');
+    return;
+  }
+  var stand = JSON.parse(text);
+  db.from('versuch').insert({
+    person_kennung: kennungHolen(),
+    thema: thema,
+    stand: stand,
+    gesamtergebnis: stand.gesamt || null,
+    stoppuhr_sekunden: (typeof stand.uhr === 'number') ? Math.floor(stand.uhr) : null,
+    stoppuhr_laeuft: !!stand.uhrLaeuft,
+    zuletzt_geaendert_am: new Date().toISOString()
+  })
+  .then(function(antwort){
+    if (antwort.error){
+      dbStatusZeigen(thema, 'db-fehler',
+        '⚠️ Speichern gerade nicht geklappt — tippe noch ein Zeichen, dann versucht die App es erneut');
+      console.error('Datenbank meldet beim Eintragen (thema ' + thema + '):', antwort.error.message);
+      return;
+    }
+    dbStatusZeigen(thema, '', '');
+    speicherHinweisZeigen(thema);
+  });
+}
+
+/* Beim Verlassen der Seite (oder Wechsel zu anderem Programm) etwa noch
+   anhängigen Stand sofort sichern, statt auf die Pause zu warten. */
+document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState !== 'hidden') return;
+  Object.keys(dbSpeicherTimer).forEach(function(thema){
+    if (dbSpeicherTimer[thema]){
+      clearTimeout(dbSpeicherTimer[thema]);
+      delete dbSpeicherTimer[thema];
+      dbZeileEinfuegen(thema);
+    }
+  });
+});
+
+/* ---------- Automatisches Speichern (jede Änderung geht in die Datenbank) ---------- */
+
+/* Alle Antworten, Ergebnisse und die Zeit EINES Themas sammeln —
+   und sie als neue Zeile in die Datenbank schicken. */
 function speichern(thema){
   var aufgabe = AUFGABEN[thema];
   var stand = { felder: {}, bewertungen: {}, uhr: uhren[thema].sek,
@@ -1737,7 +1867,8 @@ function speichern(thema){
       sichtbar: box.classList.contains('sichtbar')
     };
   });
-  try { localStorage.setItem(aufgabe.speicherKey, JSON.stringify(stand)); speicherHinweisZeigen(thema); } catch (e) { /* ohne Speicher weiter arbeiten */ }
+  letzterStand[thema] = JSON.stringify(stand);
+  dbSpeichernAnstossen(thema);
 }
 
 /* Zeigt „✓ gespeichert" neben der Stoppuhr für ein paar Sekunden. */
@@ -1750,15 +1881,38 @@ function speicherHinweisZeigen(thema){
   hinweisTimer[thema] = setTimeout(function(){ h.classList.remove('sichtbar'); }, 2000);
 }
 
-/* Beim Öffnen der App alles zurückholen, was beim letzten Mal stand —
-   getrennt für jedes Thema. */
+/* Beim Öffnen der App (und bei jedem Themenwechsel) den aktuellsten
+   gespeicherten Stand zu einem Thema aus der Datenbank holen. */
 function laden(thema){
-  var aufgabe = AUFGABEN[thema];
-  var roh = null;
-  try { roh = localStorage.getItem(aufgabe.speicherKey); } catch (e) { return; }
-  if (!roh) return;
-  var stand;
-  try { stand = JSON.parse(roh); } catch (e) { return; }
+  dbStatusZeigen(thema, 'db-laeuft', 'Lädt …');
+  if (!db){
+    dbStatusZeigen(thema, 'db-fehler',
+      '⚠️ Datenbank nicht erreichbar — der Übungsstand zu diesem Thema ist gerade nicht verfügbar');
+    console.error('Kein Datenbank-Client (db) vorhanden — Stand konnte nicht geladen werden (thema ' + thema + ').');
+    return;
+  }
+  db.from('versuch')
+    .select('stand')
+    .eq('person_kennung', kennungHolen())
+    .eq('thema', thema)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .then(function(antwort){
+      if (antwort.error){
+        dbStatusZeigen(thema, 'db-fehler',
+          '⚠️ Laden nicht geklappt — Seite neu laden (F5) oder später noch einmal öffnen');
+        console.error('Datenbank meldet beim Lesen (thema ' + thema + '):', antwort.error.message);
+        return;
+      }
+      dbStatusZeigen(thema, '', '');
+      var zeile = (antwort.data && antwort.data[0]) || null;
+      if (zeile && zeile.stand) standAnwenden(thema, zeile.stand);
+    });
+}
+
+/* Wendet einen aus der Datenbank geholten Stand auf die Seite an —
+   genau wie früher der Stand aus dem Gerätespeicher. */
+function standAnwenden(thema, stand){
   Object.keys(stand.felder || {}).forEach(function(id){
     var feld = document.getElementById(id);
     if (feld) feld.value = stand.felder[id];
@@ -2249,6 +2403,10 @@ if (!AUFGABEN[startThema]) startThema = 'zuschlag';
 document.getElementById('thema').value = startThema;
 
 themaWechseln(startThema);
+/* Die Person einmalig in der Datenbank bekannt machen (oder ohne
+   Verbindung einfach weiter — dann zeigt die App beim Speichern eine
+   verständliche Meldung). */
+personSicherstellen(function(){ /* Person sitzt (sofern Verbindung da war) */ });
 
 /* Den zuletzt offenen Reiter wiederherstellen (ohne ihn: Start bei „Nachlesen“). */
 var letzterReiter = null;

@@ -532,3 +532,97 @@ create policy notiz_erledigt_loeschen on public.notiz_erledigt
 -- dieses Laufes beim nächsten Lauf wieder und Teil 5 legt sie neu an
 -- — der ganze Block läuft also mehrmals ohne Fehler durch.
 
+
+-- ------------------------------------------------------------------
+-- Block 14 (8. Dezember 2026): Tabelle profile — der Anzeigename.
+-- Jede angemeldete Person kann sich einen Namen geben, der in den
+-- Listen neben ihren Einträgen steht. Die App zeigt E-Mail-Adressen
+-- nie an — auch nicht die eigene. Anzeigename: nicht leer, höchstens
+-- 30 Zeichen.
+-- Lesen = alle (wie bei den Einträgen), Anlegen und Ändern = nur der
+-- Besitzer, Löschen = niemand.
+-- „Alle" heißt: die Rollen anon und authenticated. „Nur der Besitzer"
+-- heißt: Rolle authenticated und (select auth.uid()) = id.
+-- ------------------------------------------------------------------
+
+-- Teil 1: Tabelle anlegen (mehrfach ausführbar über „if not exists").
+-- id ist selbst die Kontokennung aus Supabase Auth: Der Voreinstellung
+-- (default auth.uid()) trägt sie beim Anlegen von selbst ein — niemand
+-- kann ein Profil für eine fremde Person anlegen. Der Verweis auf
+-- auth.users mit on delete cascade heißt: Wird ein Konto gelöscht,
+-- verschwindet auch sein Profil. Die Prüfung am Feld heißt: nicht leer
+-- und höchstens 30 Zeichen lang.
+create table if not exists public.profile (
+  id          uuid primary key default auth.uid()
+              references auth.users (id) on delete cascade,
+  anzeigename text not null
+              check (anzeigename <> '' and char_length(anzeigename) <= 30)
+);
+
+-- Teil 2: Row Level Security einschalten (mehrfach ausführbar).
+alter table public.profile enable row level security;
+
+-- Teil 3: ALLE Policies dieser Tabelle löschen — auch solche, die im
+-- Dashboard nachgetragen wurden und in dieser Datei nicht stehen. Die
+-- Schleife liest pg_policies (das Register aller Policies) und löscht
+-- jeden Eintrag, der zu dieser Tabelle gehört.
+do $$
+declare
+  p record;
+begin
+  for p in
+    select policyname
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'profile'
+  loop
+    execute format('drop policy if exists %I on public.profile',
+                   p.policyname);
+  end loop;
+end$$;
+
+-- Teil 4: Alle alten Rechte wegnehmen, dann genau die Hausregeln.
+-- Die Tabelle hat keinen Nummern-Zähler: id kommt aus auth.uid(),
+-- also gibt es hier keine Sequenz und kein grant usage darauf.
+revoke all on public.profile from anon, authenticated, public;
+
+grant select on public.profile to anon, authenticated;
+grant insert (id, anzeigename) on public.profile to authenticated;
+grant update (anzeigename) on public.profile to authenticated;
+-- Löschen: dafür gibt es weder grant noch Policy — löschen darf
+-- niemand, auch der Besitzer nicht.
+
+-- Teil 5: Die Policies — genau eine je erlaubter Aktion.
+
+-- Lesen = alle: jede Zeile ist für beide Rollen sichtbar (wie bei den
+-- Einträgen), denn die Listen zeigen Namen neben Einträgen, die alle
+-- lesen dürfen.
+create policy profile_lesen on public.profile
+  for select
+  to anon, authenticated
+  using (true);
+
+-- Anlegen = nur der Besitzer: die neue Zeile muss zur eigenen
+-- Kontokennung gehören ((select …) in Klammern baut die Prüfung
+-- besonders schnell).
+create policy profile_anlegen on public.profile
+  for insert
+  to authenticated
+  with check ((select auth.uid()) = id);
+
+-- Ändern = nur der Besitzer: (select auth.uid()) = id steht sowohl in
+-- using (welche Zeile darf ich anfassen) als auch in with check (was
+-- darf dabei herauskommen). Freigegeben ist per grant nur die Spalte
+-- anzeigename — die id kann niemand übersehen oder ändern.
+create policy profile_aendern on public.profile
+  for update
+  to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
+
+-- Hinweis zur Mehrfach-Ausführung: Teil 1 legt die Tabelle nur neu an,
+-- wenn sie fehlt, Teil 2 schaltet Row Level Security (falls nötig)
+-- wieder ein, Teil 3 löscht die Policies dieses Laufes beim nächsten
+-- Lauf wieder und Teil 5 legt sie neu an — der ganze Block läuft also
+-- mehrmals ohne Fehler durch.
+-- ------------------------------------------------------------------

@@ -177,6 +177,39 @@ Felder:
 
 ---
 
+## Ding 8: Anzeigename (seit 8. Dezember 2026)
+
+Jede angemeldete Person kann sich einen **Anzeigenamen** geben. Die App zeigt
+**nie E-Mail-Adressen an** — in den Listen steht bei jedem Eintrag der
+Anzeigename der Besitzerin, daneben tragen eigene Einträge wie bisher das
+Zeichen „von dir". Die Anmelde-Leiste zeigt den eigenen Anzeigenamen und hat
+den Knopf „Name ändern"; wer noch keinen Namen hat, wird dort danach gefragt.
+Gibt es zu einem Eintrag keine Besitzerin (vor der Anmeldung eingetragen),
+zeigt die Liste „Gast"; hat die Besitzerin noch keinen Namen, „ohne Namen".
+
+Eintrag in der neuen Tabelle `profile` (`datenbank.sql` Block 14) — **maximal
+eine Zeile pro Konto**, weil `id` der Primärschlüssel und selbst die
+Kontokennung ist (aus `auth.uid()`); wird ein Konto gelöscht, verschwindet
+auch sein Profil.
+
+Felder:
+
+| Feld | Beispiel (erfunden) |
+|---|---|
+| Kontokennung (`id` = `user_id` des Kontos) | `9f1c…` (eine lange Zeichenfolge) |
+| Anzeigename (nicht leer, höchstens 30 Zeichen) | `Alex B.` |
+
+**Wer darf das sehen/ändern?**
+- **Sehen:** alle (denn die Listen zeigen die Namen neben Einträgen, die
+  alle lesen dürfen).
+- **Anlegen und Ändern:** nur der Besitzer — die Datenbank prüft
+  `(select auth.uid()) = id`, beim Ändern ist auch nur die Spalte
+  `anzeigename` freigegeben. Die App ändert den Namen nur auf Knopfdruck
+  in der Anmelde-Leiste.
+- **Löschen:** niemand (kein `grant`, keine Policy).
+
+---
+
 ## Wer die Daten bei der KI-Bewertung sonst noch sieht
 
 Beim „🤖 KI prüft"-Knopf schickt der Server-Teil die getippte Antwort plus
@@ -194,7 +227,7 @@ Kontos, zu dem die Zeile gehört. **Besitzer** heißt in diesem Abschnitt immer:
 genau diese Person.
 
 Für die Tabellen in `datenbank.sql` (Supabase — `person`, `versuch`, `notiz`,
-`notiz_erledigt`) gilt **heute** dieser eine Satz Regeln:
+`notiz_erledigt`, `profile`) gilt **heute** dieser eine Satz Regeln:
 
 | Aktion | Regel |
 |---|---|
@@ -202,6 +235,12 @@ Für die Tabellen in `datenbank.sql` (Supabase — `person`, `versuch`, `notiz`,
 | Eintragen | nur Angemeldete (Rolle `authenticated`) |
 | Ändern | nur der Besitzer (`authenticated` und eigene `user_id`) |
 | Löschen | nur der Besitzer (`authenticated` und eigene `user_id`) |
+
+**Ausnahme `profile` (Block 14):** Bei dieser Tabelle ist die Kontokennung
+nicht die Spalte `user_id`, sondern der Primärschlüssel `id` selbst — und
+es gilt eine eigene Hausregel: **Anlegen und Ändern nur der Besitzer**
+(`(select auth.uid()) = id`, mit `with check`), **Löschen = niemand**
+(kein `grant`, keine Policy). Lesen gilt wie bei den Einträgen: alle.
 
 Dazu im Einzelnen:
 

@@ -531,12 +531,12 @@ hat zwei Zustände:
 Nicht angemeldet                          Angemeldet
 ┌──────────────────────────────────┐      ┌──────────────────────────────────┐
 │ E-Mail-Adresse                   │      │ Angemeldet als                   │
-│ [ ______________________ ]       │      │ alex@beispiel.de                 │
-│ Passwort                         │      │ [ Abmelden ]                     │
-│ [ ______________________ ]       │      └──────────────────────────────────┘
-│ [ Anmelden ][ Konto anlegen ]    │
-│ (Meldung, z. B. Fehler in rot)   │
-│ Gespeichert werden deine E-Mail- │
+│ [ ______________________ ]       │      │ Alex B.                          │
+│ Passwort                         │      │ [ Name ändern ][ Abmelden ]      │
+│ [ ______________________ ]       │      │ (Aufklapper „Name ändern"        │
+│ [ Anmelden ][ Konto anlegen ]    │      │  bei Bedarf: Eingabefeld bis     │
+│ (Meldung, z. B. Fehler in rot)   │      │  30 Zeichen + „Namen speichern") │
+│ Gespeichert werden deine E-Mail- │      └──────────────────────────────────┘
 │ Adresse und deine Einträge, bei  │
 │ Supabase in Frankfurt. Nur zum   │
 │ Üben.                            │
@@ -577,6 +577,19 @@ Nicht angemeldet                          Angemeldet
   ohne Anmeldung) steuern das; es gibt dafür keinen neuen Token
 - Eigene Einträge in den Listen markiert ein Nachsatz **„von dir"** in
   `--farbe-haupt-text`, fett (eigene Zeichenklasse `.von-dir-zeichen`)
+- **Anzeigename (seit 8. Dezember 2026):** Die E-Mail-Adresse steht **nirgends
+  in der App** — der angemeldete Zustand zeigt „Angemeldet als
+  \<Anzeigename\>" (fett im Neben-Knopf-Absatz, sonst „ohne Namen"). Der
+  Neben-Knopf **„Name ändern"** (`.btn.zweit`) klappt ein Formular auf:
+  Eingabefeld mit Beschriftung („Dein Anzeigename (bis 30 Zeichen)",
+  `maxlength="30"`) + Neben-Knopf „Namen speichern" + Ampel-Meldung. Wer
+  angemeldet ist und noch keinen Namen hat, wird beim Anmelden von selbst
+  gefragt (Aufklapper offen, leise Hinweisfrage). Gespeichert wird der Name
+  in der Tabelle `profile` (siehe DATEN.md, Ding 8). **In den Listen** steht
+  bei jedem Eintrag der Anzeigename der Besitzerin in der leisen
+  Datumszeile (`.datum`, `— von <Name>`); Einträge ohne Besitzerin zeigen
+  „Gast", Besitzerinnen ohne Namen „ohne Namen" — die Namen kommen mit
+  einer zweiten Abfrage aus `profile`, es gibt dafür keinen neuen Baustein
 
 ### Lern-Zähler (über den Themen)
 

@@ -55,8 +55,20 @@
   </div>
   <div id="anmeldung-status" hidden>
     <p class="anmelde-status-text">Angemeldet als
-      <strong id="anmeldung-email-angezeigt"></strong></p>
+      <strong id="anmeldung-name-angezeigt"></strong></p>
+    <!-- Anzeigename ändern (DESIGN.md: Neben-Knopf + Eingabefeld mit
+         Beschriftung). In den Listen steht dieser Name, nie die
+         E-Mail-Adresse. -->
+    <button type="button" class="btn zweit" id="name-aendern-knopf">Name ändern</button>
     <button type="button" class="btn zweit" id="abmelden-knopf">Abmelden</button>
+    <div id="name-formular" hidden>
+      <div class="anmelde-feld">
+        <label for="anmeldung-anzeigename">Dein Anzeigename (bis 30 Zeichen)</label>
+        <input type="text" id="anmeldung-anzeigename" maxlength="30">
+      </div>
+      <button type="button" class="btn zweit" id="name-speichern-knopf">Namen speichern</button>
+      <p class="hinweis" id="name-meldung" aria-live="polite"></p>
+    </div>
   </div>
   <!-- Dritter Zustand: Link aus der „Passwort vergessen?“-Mail geöffnet —
        die Person ist damit angemeldet, setzt aber zuerst ein neues
@@ -2282,12 +2294,32 @@ function hauptNotizHolen(thema, frage, haken, liste, leer, anzahl, text){
     var treffer = (typeof antwort.count === 'number') ? antwort.count : notizen.length;
     var mehrHinweis = (!text && treffer > NOTIZ_LISTE_ANZAHL)
       ? ' — die Liste zeigt die neuesten ' + NOTIZ_LISTE_ANZAHL : '';
+
+    /* Zweiter Gang: die Anzeigenamen der Besitzerinnen aus der Tabelle
+       profile holen (Lesen darf laut Hausregeln jeder) — dann die
+       Liste bauen. */
+    var ids = [];
+    var gesehen = {};
+    notizen.forEach(function(zeile){
+      if (zeile.user_id && !gesehen[zeile.user_id]){
+        gesehen[zeile.user_id] = true;
+        ids.push(zeile.user_id);
+      }
+    });
+    profilNamenLesen(ids, zeigen);
+
+    function zeigen(){
     liste.innerHTML = '';
     notizen.forEach(function(zeile){
       var punkt = document.createElement('li');
       var datum = document.createElement('span');
+      var name = profilNameAnzeigen(zeile.user_id);
       datum.className = 'datum';
-      datum.textContent = notizDatum(zeile.created_at);
+      /* Die Liste zeigt den Anzeigenamen der Besitzerin — nie eine
+         E-Mail-Adresse. Ohne Besitzerin „Gast", ohne Namen
+         „ohne Namen". */
+      datum.textContent = notizDatum(zeile.created_at) + ' — ' +
+        ((name === 'Gast' || name === 'ohne Namen') ? name : 'von ' + name);
       punkt.appendChild(datum);
       punkt.appendChild(document.createTextNode(zeile.notiz));
       /* Eigene Einträge markieren — nur die eigene user_id zählt. Die
@@ -2336,6 +2368,7 @@ function hauptNotizHolen(thema, frage, haken, liste, leer, anzahl, text){
     var feld = notizFeld(thema);
     if (feld && !text && typeof notizen[0] === 'object' && notizen[0] &&
         eigeneId && notizen[0].user_id === eigeneId) feld.value = notizen[0].notiz;
+    }   /* Ende zeigen() — erst los, wenn die Anzeigenamen da sind */
   });
 }
 
@@ -2367,6 +2400,62 @@ NOTIZ_THEMEN.forEach(function(thema){
     notizSucheTimer[thema] = setTimeout(function(){ notizLaden(thema); }, 300);
   });
 });
+
+/* ---------- Anzeigenamen (Tabelle profile, Block 14) ----------
+   In der Liste steht bei jedem Eintrag der Anzeigename der
+   Besitzerin — nie eine E-Mail-Adresse. Die Namen holt die App mit
+   einer zweiten Abfrage aus der Tabelle profile über die user_id
+   der Einträge (Lesen darf laut Hausregeln jeder). Einträge ohne
+   Besitzerin zeigen „Gast", Besitzerinnen ohne Namen „ohne Namen".
+   Ist die Tabelle noch nicht da (Block 14 im SQL Editor noch
+   nicht ausgeführt), zeigen die Einträge „ohne Namen" und die
+   Meldung wandert ins Fehler-Protokoll — die Liste bleibt lesbar. */
+var profilNamen = {};   /* user_id → Anzeigename ('' = ohne Namen) */
+var eigenerName = '';   /* Anzeigename der angemeldeten Person */
+
+/* Namen aus profile holen und in den Zwischenspeicher legen — mit
+   „in" fragt die App alle vorhandenen Namen in EINEM Gang ab. */
+function profilNamenLesen(ids, fertig){
+  if (!ids || !ids.length || !db){ if (fertig) fertig(); return; }
+  db.from('profile').select('id, anzeigename').in('id', ids)
+    .then(function(antwort){
+      if (antwort.error){
+        console.error('Datenbank meldet beim Lesen der Anzeigenamen:', antwort.error.message);
+        if (fertig) fertig(); return;
+      }
+      (antwort.data || []).forEach(function(zeile){
+        profilNamen[zeile.id] = zeile.anzeigename;
+      });
+      if (fertig) fertig();
+    });
+}
+
+/* Anzeigetext für eine Besitzerin: gefundener Name, sonst
+   „ohne Namen" — ohne Besitzerin „Gast". */
+function profilNameAnzeigen(user_id){
+  if (!user_id) return 'Gast';
+  var name = profilNamen[user_id];
+  return (typeof name === 'string' && name) ? name : 'ohne Namen';
+}
+
+/* Den eigenen Anzeigenamen holen (für die Anmelde-Leiste). */
+function eigenerNameLesen(fertig){
+  eigenerName = '';
+  if (!db || !eigeneId){ if (fertig) fertig(); return; }
+  db.from('profile').select('id, anzeigename').eq('id', eigeneId).limit(1)
+    .then(function(antwort){
+      if (antwort.error){
+        console.error('Datenbank meldet beim Lesen des eigenen Anzeigenamens:', antwort.error.message);
+        if (fertig) fertig(); return;
+      }
+      var zeile = (antwort.data || [])[0];
+      if (zeile){
+        eigenerName = zeile.anzeigename;
+        profilNamen[eigeneId] = eigenerName;
+      }
+      if (fertig) fertig();
+    });
+}
 
 /* ---------- Übungsstände-Liste ----------
    Die Datenbank merkt jeden Speicher-Stand als eigene Zeile in versuch
@@ -2975,16 +3064,24 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
 <script>
 /* ---------- Anmelden und Abmelden (Supabase Auth) ----------
    Nicht angemeldet: E-Mail + Passwort, Knöpfe „Anmelden“ und
-   „Konto anlegen“. Angemeldet: „Angemeldet als <E-Mail>“ und Abmelden
-   (nur dieses Gerät). Passwörter werden nie selbst gespeichert und nie
-   in die Konsole geschrieben — Supabase Auth behandelt sie. */
+   „Konto anlegen“. Angemeldet: „Angemeldet als <Anzeigename>“ mit den
+   Knöpfen „Name ändern“ und Abmelden (nur dieses Gerät) — die
+   E-Mail-Adresse steht nirgends in der App. Passwörter werden nie
+   selbst gespeichert und nie in die Konsole geschrieben — Supabase
+   Auth behandelt sie. */
 (function(){
   var formular = document.getElementById('anmeldung-formular');
   var status = document.getElementById('anmeldung-status');
   var emailFeld = document.getElementById('anmeldung-email');
   var passFeld = document.getElementById('anmeldung-passwort');
   var meldeZeile = document.getElementById('anmeldung-meldung');
-  var emailZeige = document.getElementById('anmeldung-email-angezeigt');
+  /* Die Anmelde-Leiste zeigt den Anzeigenamen — nie eine E-Mail-Adresse. */
+  var nameZeige = document.getElementById('anmeldung-name-angezeigt');
+  var nameAendernKnopf = document.getElementById('name-aendern-knopf');
+  var nameFormular = document.getElementById('name-formular');
+  var nameFeld = document.getElementById('anmeldung-anzeigename');
+  var nameSpeichernKnopf = document.getElementById('name-speichern-knopf');
+  var nameMeldZeile = document.getElementById('name-meldung');
   var vergessenKnopf = document.getElementById('passwort-vergessen-knopf');
   var wiederBox = document.getElementById('anmeldung-wiederherstellung');
   var wiederMeldung = document.getElementById('wiederherstellung-meldung');
@@ -3044,7 +3141,18 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
     if (angemeldet){
       formular.hidden = true;
       status.hidden = false;
-      emailZeige.textContent = eigeneEmail;
+      /* Anzeigenamen holen (zweiter Gang zur Tabelle profile) und dann:
+         Noch ohne Namen? Dann fragt die Leiste danach. Mit Namen? Dann
+         zeigt sie ihn — E-Mail-Adressen stehen nie in der App. */
+      eigenerNameLesen(function(){
+        nameZeige.textContent = eigenerName || 'ohne Namen';
+        if (angemeldet && !eigenerName){
+          nameFormular.hidden = false;
+          nameFeld.value = '';
+          nameMeldZeile.textContent = 'Wie soll es in den Listen heißen? Der Name steht neben deinen Einträgen.';
+          nameMeldZeile.style.color = '';
+        }
+      });
       /* Person bekannt machen (Eintragen erst jetzt erlaubt) — und
          danach die Listen frisch laden. */
       personSicherstellen(function(){
@@ -3054,6 +3162,9 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
     } else {
       status.hidden = true;
       formular.hidden = false;
+      nameFormular.hidden = true;
+      nameMeldZeile.textContent = '';
+      nameMeldZeile.style.color = '';
     }
     /* Nach jedem An- und Abmelden lädt die Liste neu — auch den
        Lern-Zähler oben. Der Notiz-Umschalter startet wieder bei „Alle",
@@ -3190,9 +3301,93 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
       });
   }
 
+  /* ---------- Anzeigename ändern und speichern ----------
+     Der Name steht in der Tabelle profile (Lesen = alle, Ändern = nur
+     der Besitzer). Wurde noch kein Profil angelegt, trägt die App es
+     beim ersten Speichern von selbst ein (id = eigene Kontokennung). */
+  function nameMelden(text, fehler){
+    nameMeldZeile.textContent = text || '';
+    if (fehler) nameMeldZeile.style.color = 'var(--farbe-fehler)';
+    else if (text) nameMeldZeile.style.color = 'var(--farbe-erfolg)';
+    else nameMeldZeile.style.color = '';
+  }
+
+  function nameAendernAufZuklappen(){
+    nameFormular.hidden = !nameFormular.hidden;
+    if (!nameFormular.hidden){
+      nameFeld.value = eigenerName;
+      nameMelden(eigenerName
+        ? 'Der Name steht neben deinen Einträgen in den Listen.'
+        : 'Wie soll es in den Listen heißen? Der Name steht neben deinen Einträgen.');
+    }
+  }
+
+  function nameGespeichert(namen){
+    eigenerName = namen;
+    profilNamen[eigeneId] = namen;
+    nameZeige.textContent = namen;
+    nameFormular.hidden = true;
+    nameMelden('✓ Name gespeichert');
+    /* Die Listen zeigen ab jetzt den neuen Namen. */
+    NOTIZ_THEMEN.forEach(function(thema){ notizLaden(thema); });
+  }
+
+  function namenSpeichern(){
+    if (!db){
+      nameMelden('Datenbank gerade nicht erreichbar — bitte später noch einmal versuchen.', true);
+      return;
+    }
+    if (!eigeneId){
+      nameMelden('Bitte melde dich zuerst an.', true);
+      return;
+    }
+    var name = (nameFeld.value || '').trim();
+    if (!name){
+      nameMelden('Schreib zuerst einen Namen — ganz leer geht nicht.', true);
+      return;
+    }
+    if (name.length > 30){
+      nameMelden('Der Name ist zu lang — höchstens 30 Zeichen.', true);
+      return;
+    }
+    nameSpeichernKnopf.disabled = true;
+    /* Zuerst das Ändern (Hausregel: Ändern = nur der Besitzer). Trifft
+       es keine Zeile, gibt es noch gar kein Profil — dann legt die App
+       es an (Anlegen = nur der Besitzer, id trägt die eigene
+       Kontokennung). */
+    db.from('profile').update({ anzeigename: name })
+      .eq('id', eigeneId)
+      .select('id')
+      .then(function(antwort){
+        if (antwort.error){
+          console.error('Datenbank meldet beim Ändern des Anzeigenamens:', antwort.error.message);
+          nameMelden('Das hat gerade nicht geklappt — bitte noch einmal versuchen.', true);
+          return;
+        }
+        if (!antwort.data || !antwort.data.length){
+          db.from('profile').insert({ id: eigeneId, anzeigename: name })
+            .then(function(einfuegen){
+              if (einfuegen.error){
+                console.error('Datenbank meldet beim Anlegen des Anzeigenamens:', einfuegen.error.message);
+                nameMelden('Das hat gerade nicht geklappt — bitte noch einmal versuchen.', true);
+                return;
+              }
+              nameGespeichert(name);
+            });
+          return;
+        }
+        nameGespeichert(name);
+      });
+  }
+
   document.getElementById('anmelden-knopf').addEventListener('click', function(){ authKnopfDruck(false); });
   document.getElementById('konto-knopf').addEventListener('click', function(){ authKnopfDruck(true); });
   vergessenKnopf.addEventListener('click', passwortVergessen);
+  nameAendernKnopf.addEventListener('click', nameAendernAufZuklappen);
+  nameSpeichernKnopf.addEventListener('click', namenSpeichern);
+  nameFeld.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); namenSpeichern(); }
+  });
   neuPassKnopf.addEventListener('click', neuesPasswortSpeichern);
   neuPassFeld.addEventListener('keydown', function(e){
     if (e.key === 'Enter'){ e.preventDefault(); neuesPasswortSpeichern(); }

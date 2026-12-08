@@ -29,6 +29,15 @@ Die App ist ein Prüfungstrainer für die IHK-Weiterbildung (Technische Betriebs
 - Im Code steht nur der **Publishable Key** aus `config.js`. Einen Secret Key (`sb_secret_` oder `service_role`) oder das Datenbank-Passwort schreibst du nie in eine Datei. Die `.env` liest du nicht.
 - Nur **erfundene Testdaten**.
 - Jeder Block in `datenbank.sql` lässt sich mehrmals ohne Fehler ausführen.
+- Neue Spalten, die man ändern darf, bekommen ein eigenes `grant update`.
+
+## Anmeldung
+
+- Die Anmeldung läuft über **Supabase Auth** mit E-Mail und Passwort. Jede Tabelle mit Einträgen hat die Spalte `user_id` mit `default auth.uid()`. In `profile` ist `id` selbst die Nutzer-ID.
+- Die Datenbank entscheidet mit den Hausregeln in `datenbank.sql`; die App zeigt nur die erlaubten Knöpfe. Jede Änderung an Hausregeln schreibst du zuerst als neuen Block in `datenbank.sql` und zeigst ihn mir.
+- Passwörter speicherst du nie selbst und schreibst sie nie in die Konsole. Die App zeigt nie die E-Mail-Adresse einer anderen Person.
+- Nur Testkonten mit meinen eigenen Adressen. Schick selbst keine Anfragen an Supabase, leg keine Konten an und verschick keine Mails. Testen mache ich im Browser.
+- Jeder Block in `datenbank.sql` lässt sich mehrmals ohne Fehler ausführen. Neue Spalten, die man ändern darf, bekommen ein eigenes `grant update`.
 
 ## Regeln für den Umgang
 

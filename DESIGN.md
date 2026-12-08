@@ -198,6 +198,25 @@ blau — nur kälter im Ton.
 | `--farbe-rand` | `#d3dce8` | `#323d4d` |
 | `--farbe-erfolg` / `--farbe-warnung` / `--farbe-fehler` | wie im Standard (geprüfte Kontraste bleiben erhalten) | wie im Standard |
 
+### Umschalter für die Notizliste (Alle ↔ Nur meine)
+
+Ein Neben-Knopf (`.btn.zweit`, Klasse `.nur-angemeldet`) in der Notiz-Karte
+jedes Themas, zwischen dem Suchfeld und der Anzahl-Zeile. Er folgt demselben
+Muster wie die anderen Umschalter: **sein Text zeigt an, was ein Klick
+einschaltet** — zeigt die Liste gerade alle gemerkten Notizen, steht auf dem
+Knopf „Nur meine"; zeigt sie nur die eigenen, steht „Alle" darauf. Ohne
+Anmeldung ist der Knopf unsichtbar — dort gibt es nur die Ansicht „Alle"
+(Hausregel: „Nur meine" ist ein Blick auf die eigene Nutzer-ID, den es nur
+angemeldet geben darf). Die Wahl gilt je Thema und wird nicht gemerkt — nach
+jedem Neuladen und nach jedem An-/Abmelden gilt wieder „Alle".
+
+- **„Alle":** die Liste fragt ohne Besitz-Filter — Lesen darf laut Hausregeln
+  jeder; die Anzahl-Zeile sagt „… gemerkt (alle)". Eigene Einträge tragen
+  „von dir" (`.von-dir-zeichen`).
+- **„Nur meine":** die Liste fragt die Datenbank nach Einträgen mit `user_id`
+  gleich der eigenen Nutzer-ID; die Anzahl-Zeile sagt „… eigene Notiz/Notizen
+  gemerkt".
+
 ### Startbereich (erster Bildschirm)
 
 

@@ -448,6 +448,10 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
       <label for="notiz-suche-zuschlag">In den gemerkten Notizen suchen</label>
       <input type="text" id="notiz-suche-zuschlag">
     </div>
+    <!-- Umschalter über der Liste (DESIGN.md „Umschalter für die Notizliste"):
+         Text zeigt an, was ein Klick einschaltet; nur angemeldet sichtbar. -->
+    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-notiz-umschalter"
+      onclick="notizUmschalten('zuschlag')">Nur meine</button>
     <p class="hinweis" id="zuschlag-notiz-anzahl" aria-live="polite"></p>
     <ul class="notiz-liste" id="zuschlag-notiz-liste" hidden></ul>
     <p class="hinweis" id="zuschlag-notiz-leer">Noch keine Notiz gemerkt.</p>
@@ -847,6 +851,10 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
       <label for="notiz-suche-deckung">In den gemerkten Notizen suchen</label>
       <input type="text" id="notiz-suche-deckung">
     </div>
+    <!-- Umschalter über der Liste (DESIGN.md „Umschalter für die Notizliste"):
+         Text zeigt an, was ein Klick einschaltet; nur angemeldet sichtbar. -->
+    <button class="btn zweit nur-angemeldet" type="button" id="deckung-notiz-umschalter"
+      onclick="notizUmschalten('deckung')">Nur meine</button>
     <p class="hinweis" id="deckung-notiz-anzahl" aria-live="polite"></p>
     <ul class="notiz-liste" id="deckung-notiz-liste" hidden></ul>
     <p class="hinweis" id="deckung-notiz-leer">Noch keine Notiz gemerkt.</p>
@@ -1210,6 +1218,10 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
       <label for="notiz-suche-breakeven">In den gemerkten Notizen suchen</label>
       <input type="text" id="notiz-suche-breakeven">
     </div>
+    <!-- Umschalter über der Liste (DESIGN.md „Umschalter für die Notizliste"):
+         Text zeigt an, was ein Klick einschaltet; nur angemeldet sichtbar. -->
+    <button class="btn zweit nur-angemeldet" type="button" id="breakeven-notiz-umschalter"
+      onclick="notizUmschalten('breakeven')">Nur meine</button>
     <p class="hinweis" id="breakeven-notiz-anzahl" aria-live="polite"></p>
     <ul class="notiz-liste" id="breakeven-notiz-liste" hidden></ul>
     <p class="hinweis" id="breakeven-notiz-leer">Noch keine Notiz gemerkt.</p>
@@ -2107,6 +2119,42 @@ function standAnwenden(thema, stand){
 var NOTIZ_LISTE_ANZAHL = 10;   /* so viele gemerkte Notizen zeigt die Liste */
 var NOTIZ_THEMEN = ['zuschlag', 'deckung', 'breakeven'];
 
+/* ---------- Umschalter über der Liste (Alle ↔ Nur meine) ----------
+   „Alle" zeigt jede gemerkte Notiz des Themas (Lesen darf laut Hausregeln
+   jeder), „Nur meine" fragt die Datenbank nach Einträgen mit user_id gleich
+   der eigenen Nutzer-ID und gibt es deshalb nur angemeldet. Der Zustand gilt
+   je Thema und wird nicht gemerkt — nach jedem An-/Abmelden gilt „Alle". */
+var notizAnzeige = {};   /* thema → 'alle' oder 'meine'; ohne Eintrag gilt 'alle' */
+
+/* Der Zustand, der gerade gilt — „meine" nur, wenn wirklich angemeldet. */
+function notizAnzeigeHolen(thema){
+  return (notizAnzeige[thema] === 'meine' && angemeldet && eigeneId) ? 'meine' : 'alle';
+}
+
+function notizUmschalten(thema){
+  notizAnzeige[thema] = (notizAnzeigeHolen(thema) === 'meine') ? 'alle' : 'meine';
+  notizUmschalterEinstellen(thema);
+  notizLaden(thema);
+}
+
+/* Knopf-Beschriftung: nach dem Muster der anderen Umschalter zeigt der
+   Text, was ein Klick als nächstes einschaltet. */
+function notizUmschalterEinstellen(thema){
+  var knopf = document.getElementById(thema + '-notiz-umschalter');
+  if (!knopf) return;
+  knopf.textContent = (notizAnzeigeHolen(thema) === 'meine') ? 'Alle' : 'Nur meine';
+}
+
+/* Nach jedem An- und Abmelden: wieder „Alle", Knöpfe neu beschriften
+   („Nur meine" gibt es nur angemeldet — der Knopf verschwindet über die
+   Klasse nur-angemeldet von selbst). */
+function notizUmschalterZuruecksetzen(){
+  NOTIZ_THEMEN.forEach(function(thema){
+    notizAnzeige[thema] = 'alle';
+    notizUmschalterEinstellen(thema);
+  });
+}
+
 function notizFeld(thema){
   return document.getElementById('notiz-' + thema);
 }
@@ -2188,10 +2236,13 @@ function notizLaden(thema){
   var anzahl = document.getElementById(thema + '-notiz-anzahl');
   if (!liste || !db) return;
   var text = (notizSuche[thema] || '').trim();
+  var nurMeine = notizAnzeigeHolen(thema) === 'meine';
   var frage = db.from('notiz')
     .select('id, notiz, created_at, user_id', { count: 'exact' })
-    .eq('person_kennung', kennungHolen())
     .eq('thema', thema);
+  /* „Alle" fragt ohne Besitz-Filter (Lesen darf jeder); „Nur meine" zählt
+     nur Einträge mit der eigenen Nutzer-ID — deshalb nur angemeldet. */
+  if (nurMeine) frage = frage.eq('user_id', eigeneId);
   if (text){
     /* ilike = Suche ohne Groß-/Kleinschreibung. Die Zeichen % _ \ sind
        im Suchtext auch erlaubt — sie werden vorher geschützt, damit
@@ -2267,17 +2318,24 @@ function hauptNotizHolen(thema, frage, haken, liste, leer, anzahl, text){
     liste.hidden = notizen.length === 0;
     if (leer){
       leer.hidden = notizen.length > 0;
-      leer.textContent = text ? 'Keine Notiz passt zu dieser Suche.' : 'Noch keine Notiz gemerkt.';
+      leer.textContent = nurMeine
+        ? (text ? 'Keine eigene Notiz passt zu dieser Suche.' : 'Noch keine eigene Notiz gemerkt.')
+        : (text ? 'Keine Notiz passt zu dieser Suche.' : 'Noch keine Notiz gemerkt.');
     }
     if (anzahl){
+      /* Über der Liste steht, wie viele Einträge passen — in „Alle" alle
+         gemerkten Notizen, in „Nur meine" nur die eigenen. */
       anzahl.textContent = text
-        ? treffer + ((treffer === 1) ? ' passende Notiz gefunden' : ' passende Notizen gefunden')
-        : treffer + ((treffer === 1) ? ' Notiz gemerkt' : ' Notizen gemerkt') + mehrHinweis;
+        ? treffer + ' passende ' + (nurMeine ? 'eigene ' : '') +
+          ((treffer === 1) ? 'Notiz gefunden' : 'Notizen gefunden')
+        : treffer + ((treffer === 1) ? ' Notiz' : ' Notizen') + ' gemerkt' +
+          (nurMeine ? ' (nur deine)' : ' (alle)') + mehrHinweis;
     }
-    /* Das Notizfeld bekommt nur die neueste Notiz als Vorgabe —
-       nicht das erste Suchergebnis. */
+    /* Das Notizfeld bekommt nur die neueste EIGENE Notiz als Vorgabe —
+       nie eine Notiz von jemand anderem. */
     var feld = notizFeld(thema);
-    if (feld && !text && typeof notizen[0] === 'object' && notizen[0]) feld.value = notizen[0].notiz;
+    if (feld && !text && typeof notizen[0] === 'object' && notizen[0] &&
+        eigeneId && notizen[0].user_id === eigeneId) feld.value = notizen[0].notiz;
   });
 }
 
@@ -2998,7 +3056,9 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
       formular.hidden = false;
     }
     /* Nach jedem An- und Abmelden lädt die Liste neu — auch den
-       Lern-Zähler oben. */
+       Lern-Zähler oben. Der Notiz-Umschalter startet wieder bei „Alle",
+       denn „Nur meine" gibt es nur angemeldet. */
+    notizUmschalterZuruecksetzen();
     notizLaden(aktuelleAufgabe);
     staendeLaden(aktuelleAufgabe);
     lernZaehlerLaden();

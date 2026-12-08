@@ -532,7 +532,8 @@ Nicht angemeldet                          Angemeldet
 ┌──────────────────────────────────┐      ┌──────────────────────────────────┐
 │ E-Mail-Adresse                   │      │ Angemeldet als                   │
 │ [ ______________________ ]       │      │ Alex B.                          │
-│ Passwort                         │      │ [ Name ändern ][ Abmelden ]      │
+│ Passwort                         │      │ [ Name ändern ][ Mein Konto ]    │
+│ [ ______________________ ]       │      │ [ Abmelden ]                     │
 │ [ ______________________ ]       │      │ (Aufklapper „Name ändern"        │
 │ [ Anmelden ][ Konto anlegen ]    │      │  bei Bedarf: Eingabefeld bis     │
 │ (Meldung, z. B. Fehler in rot)   │      │  30 Zeichen + „Namen speichern") │
@@ -590,6 +591,19 @@ Nicht angemeldet                          Angemeldet
   Datumszeile (`.datum`, `— von <Name>`); Einträge ohne Besitzerin zeigen
   „Gast", Besitzerinnen ohne Namen „ohne Namen" — die Namen kommen mit
   einer zweiten Abfrage aus `profile`, es gibt dafür keinen neuen Baustein
+
+- **„Mein Konto" (seit 8. Dezember 2026):** Neben-Knopf (`.btn.zweit`) im
+  angemeldeten Zustand, zwischen „Name ändern" und „Abmelden". Er klappt
+  ein Formular auf (gleicher Bauplan wie der Name ändern-Aufklapper):
+  zwei Eingabefelder mit Beschriftung — „Neues Passwort (mindestens 8
+  Zeichen)" und „Neues Passwort wiederholen" (beide `type="password"`,
+  `autocomplete="new-password"`) — dazu der Neben-Knopf „Passwort
+  speichern" und die Ampel-Meldung. Vor dem Speichern prüft die App in
+  ganzen Sätzen: mindestens 8 Zeichen und beide Eingaben gleich. Dann
+  speichert Supabase Auth selbst (`updateUser`); beide Felder leeren
+  sich sofort, Erfolgsmeldung „✓ Passwort gespeichert — ab heute zählt
+  das neue." Beim Abmelden schließt sich der Aufklapper und die Felder
+  leeren sich.
 
 ### Lern-Zähler (über den Themen)
 

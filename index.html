@@ -62,6 +62,7 @@
          Beschriftung). In den Listen steht dieser Name, nie die
          E-Mail-Adresse. -->
     <button type="button" class="btn zweit" id="name-aendern-knopf">Name ändern</button>
+    <button type="button" class="btn zweit" id="konto-knopf-angemeldet">Mein Konto</button>
     <button type="button" class="btn zweit" id="abmelden-knopf">Abmelden</button>
     <div id="name-formular" hidden>
       <div class="anmelde-feld">
@@ -70,6 +71,18 @@
       </div>
       <button type="button" class="btn zweit" id="name-speichern-knopf">Namen speichern</button>
       <p class="hinweis" id="name-meldung" aria-live="polite"></p>
+    </div>
+    <div id="konto-formular" hidden>
+      <div class="anmelde-feld">
+        <label for="konto-neues-passwort">Neues Passwort (mindestens 8 Zeichen)</label>
+        <input type="password" id="konto-neues-passwort" autocomplete="new-password">
+      </div>
+      <div class="anmelde-feld">
+        <label for="konto-neues-passwort-2">Neues Passwort wiederholen</label>
+        <input type="password" id="konto-neues-passwort-2" autocomplete="new-password">
+      </div>
+      <button type="button" class="btn zweit" id="konto-passwort-speichern-knopf">Passwort speichern</button>
+      <p class="hinweis" id="konto-meldung" aria-live="polite"></p>
     </div>
   </div>
   <!-- Dritter Zustand: Link aus der „Passwort vergessen?“-Mail geöffnet —
@@ -3098,6 +3111,13 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
   var nameFeld = document.getElementById('anmeldung-anzeigename');
   var nameSpeichernKnopf = document.getElementById('name-speichern-knopf');
   var nameMeldZeile = document.getElementById('name-meldung');
+  /* Mein Konto: Neues Passwort setzen für angemeldete Personen. */
+  var kontoKnopf = document.getElementById('konto-knopf-angemeldet');
+  var kontoFormular = document.getElementById('konto-formular');
+  var kontoPassFeld = document.getElementById('konto-neues-passwort');
+  var kontoPassZweiFeld = document.getElementById('konto-neues-passwort-2');
+  var kontoSpeichernKnopf = document.getElementById('konto-passwort-speichern-knopf');
+  var kontoMeldZeile = document.getElementById('konto-meldung');
   var vergessenKnopf = document.getElementById('passwort-vergessen-knopf');
   var wiederBox = document.getElementById('anmeldung-wiederherstellung');
   var wiederMeldung = document.getElementById('wiederherstellung-meldung');
@@ -3181,6 +3201,13 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
       nameFormular.hidden = true;
       nameMeldZeile.textContent = '';
       nameMeldZeile.style.color = '';
+      /* Mein Konto gehört nur zum angemeldeten Zustand — beim Abmelden
+         schließen und die Passwort-Felder leeren. */
+      kontoFormular.hidden = true;
+      kontoPassFeld.value = '';
+      kontoPassZweiFeld.value = '';
+      kontoMeldZeile.textContent = '';
+      kontoMeldZeile.style.color = '';
     }
     /* Nach jedem An- und Abmelden lädt die Liste neu — auch den
        Lern-Zähler oben. Der Notiz-Umschalter startet wieder bei „Alle",
@@ -3317,6 +3344,59 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
       });
   }
 
+  /* ---------- Mein Konto: Neues Passwort für angemeldete Personen ----------
+     Wie „Neues Passwort" im Zustand über den Mail-Link — nur dass hier
+     man es freiwillig macht, weil man angemeldet ist. Das Passwort wird
+     zweimal abgefragt (Tippfehler-Schutz) und mit updateUser gespeichert. */
+  function kontoMelden(text, fehler){
+    kontoMeldZeile.textContent = text || '';
+    if (fehler) kontoMeldZeile.style.color = 'var(--farbe-fehler)';
+    else if (text) kontoMeldZeile.style.color = 'var(--farbe-erfolg)';
+    else kontoMeldZeile.style.color = '';
+  }
+
+  function kontoAufZuklappen(){
+    kontoFormular.hidden = !kontoFormular.hidden;
+    if (!kontoFormular.hidden){
+      kontoPassFeld.value = '';
+      kontoPassZweiFeld.value = '';
+      kontoMelden('');
+      kontoPassFeld.focus();
+    }
+  }
+
+  function kontoPasswortSpeichern(){
+    var passwort = kontoPassFeld.value;        /* bleibt im Kopf der Funktion — nie gespeichert */
+    var passwortZwei = kontoPassZweiFeld.value;
+    kontoMelden('');
+    if (passwort.length < 8){
+      kontoMelden('Das Passwort ist zu kurz — hier braucht es mindestens 8 Zeichen.', true);
+      return;
+    }
+    if (passwort !== passwortZwei){
+      kontoMelden('Die beiden Passwörter sind nicht gleich — bitte sie vergleichen und neu eintippen.', true);
+      return;
+    }
+    kontoSpeichernKnopf.disabled = true;
+    db.auth.updateUser({ password: passwort })
+      .then(function(antwort){
+        if (antwort.error){
+          kontoMelden(meldungVonFehler(antwort.error), true);
+          return;
+        }
+        /* Das Passwort verschwindet sofort aus beiden Feldern. */
+        kontoPassFeld.value = '';
+        kontoPassZweiFeld.value = '';
+        kontoMelden('✓ Passwort gespeichert — ab heute zählt das neue.', false);
+      })
+      .catch(function(fehler){
+        kontoMelden(meldungVonFehler(fehler), true);
+      })
+      .then(function(){
+        kontoSpeichernKnopf.disabled = false;
+      });
+  }
+
   /* ---------- Anzeigename ändern und speichern ----------
      Der Name steht in der Tabelle profile (Lesen = alle, Ändern = nur
      der Besitzer). Wurde noch kein Profil angelegt, trägt die App es
@@ -3403,6 +3483,14 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
   nameSpeichernKnopf.addEventListener('click', namenSpeichern);
   nameFeld.addEventListener('keydown', function(e){
     if (e.key === 'Enter'){ e.preventDefault(); namenSpeichern(); }
+  });
+  kontoKnopf.addEventListener('click', kontoAufZuklappen);
+  kontoSpeichernKnopf.addEventListener('click', kontoPasswortSpeichern);
+  kontoPassFeld.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); kontoPasswortSpeichern(); }
+  });
+  kontoPassZweiFeld.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); kontoPasswortSpeichern(); }
   });
   neuPassKnopf.addEventListener('click', neuesPasswortSpeichern);
   neuPassFeld.addEventListener('keydown', function(e){

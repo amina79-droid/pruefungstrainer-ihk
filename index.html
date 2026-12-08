@@ -83,6 +83,9 @@
       </div>
       <button type="button" class="btn zweit" id="konto-passwort-speichern-knopf">Passwort speichern</button>
       <p class="hinweis" id="konto-meldung" aria-live="polite"></p>
+      <p class="hinweis">Angemeldet auf mehreren Geräten? Dieser Knopf meldet
+      dich überall ab — auf diesem Gerät und auf allen anderen.</p>
+      <button type="button" class="btn zweit" id="konto-abmelden-knopf">Auf allen Geräten abmelden</button>
     </div>
   </div>
   <!-- Dritter Zustand: Link aus der „Passwort vergessen?“-Mail geöffnet —
@@ -3118,6 +3121,7 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
   var kontoPassZweiFeld = document.getElementById('konto-neues-passwort-2');
   var kontoSpeichernKnopf = document.getElementById('konto-passwort-speichern-knopf');
   var kontoMeldZeile = document.getElementById('konto-meldung');
+  var kontoAbmeldenKnopf = document.getElementById('konto-abmelden-knopf');
   var vergessenKnopf = document.getElementById('passwort-vergessen-knopf');
   var wiederBox = document.getElementById('anmeldung-wiederherstellung');
   var wiederMeldung = document.getElementById('wiederherstellung-meldung');
@@ -3397,6 +3401,24 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
       });
   }
 
+  /* ---------- Auf allen Geräten abmelden ----------
+     scope 'global' beendet die Sitzung überall — auf diesem Gerät und
+     auf allen anderen. Deshalb fragt die App vorher nach. Nach dem
+     Abmelden zeigt onAuthStateChange den nicht-angemeldeten Zustand. */
+  function kontoAbmelden(){
+    var sicher = confirm('Wirklich auf allen Geräten abmelden? Dieses und alle anderen Geräte verlieren die Anmeldung.');
+    if (!sicher) return;
+    if (!db) return;
+    kontoAbmeldenKnopf.disabled = true;
+    db.auth.signOut({ scope: 'global' })
+      .catch(function(fehler){
+        console.error('Datenbank meldet beim Abmelden:', fehler && fehler.message);
+      })
+      .then(function(){
+        kontoAbmeldenKnopf.disabled = false;
+      });
+  }
+
   /* ---------- Anzeigename ändern und speichern ----------
      Der Name steht in der Tabelle profile (Lesen = alle, Ändern = nur
      der Besitzer). Wurde noch kein Profil angelegt, trägt die App es
@@ -3492,6 +3514,7 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
   kontoPassZweiFeld.addEventListener('keydown', function(e){
     if (e.key === 'Enter'){ e.preventDefault(); kontoPasswortSpeichern(); }
   });
+  kontoAbmeldenKnopf.addEventListener('click', kontoAbmelden);
   neuPassKnopf.addEventListener('click', neuesPasswortSpeichern);
   neuPassFeld.addEventListener('keydown', function(e){
     if (e.key === 'Enter'){ e.preventDefault(); neuesPasswortSpeichern(); }

@@ -603,7 +603,10 @@ Nicht angemeldet                          Angemeldet
   speichert Supabase Auth selbst (`updateUser`); beide Felder leeren
   sich sofort, Erfolgsmeldung „✓ Passwort gespeichert — ab heute zählt
   das neue." Beim Abmelden schließt sich der Aufklapper und die Felder
-  leeren sich.
+  leeren sich. Unten im Formular steht der Neben-Knopf **„Auf allen
+  Geräten abmelden"**: leiser Hinweis-Satz darüber, dann fragt die App
+  mit dem üblichen Browser-Nachfrage-Fenster nach, bevor sie mit
+  `signOut({ scope: 'global' })` die Anmeldung überall beendet.
 
 ### Lern-Zähler (über den Themen)
 

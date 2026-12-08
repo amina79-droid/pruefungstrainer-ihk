@@ -472,8 +472,10 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </div>
     <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-notiz-knopf" onclick="notizMerken('zuschlag')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="zuschlag-notiz-hinweis" aria-live="polite"></span>
-    <p class="hinweis nur-ohne-anmeldung">Notizen merken kannst du, wenn du dich oben
-    anmeldest. Lesen kannst du die gemerkten Notizen trotzdem.</p>
+    <p class="hinweis nur-ohne-anmeldung">Notizen merken und abhaken kannst du,
+    wenn du angemeldet bist — deine Notizen folgen dann auch auf dein anderes
+    Gerät. Lesen kannst du die gemerkten Notizen trotzdem.</p>
+    <button class="btn zweit nur-ohne-anmeldung" type="button" onclick="zurAnmeldung()">Anmelden</button>
     <div class="notiz-zeile">
       <label for="notiz-suche-zuschlag">In den gemerkten Notizen suchen</label>
       <input type="text" id="notiz-suche-zuschlag">
@@ -875,8 +877,10 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     </div>
     <button class="btn zweit nur-angemeldet" type="button" id="deckung-notiz-knopf" onclick="notizMerken('deckung')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="deckung-notiz-hinweis" aria-live="polite"></span>
-    <p class="hinweis nur-ohne-anmeldung">Notizen merken kannst du, wenn du dich oben
-    anmeldest. Lesen kannst du die gemerkten Notizen trotzdem.</p>
+    <p class="hinweis nur-ohne-anmeldung">Notizen merken und abhaken kannst du,
+    wenn du angemeldet bist — deine Notizen folgen dann auch auf dein anderes
+    Gerät. Lesen kannst du die gemerkten Notizen trotzdem.</p>
+    <button class="btn zweit nur-ohne-anmeldung" type="button" onclick="zurAnmeldung()">Anmelden</button>
     <div class="notiz-zeile">
       <label for="notiz-suche-deckung">In den gemerkten Notizen suchen</label>
       <input type="text" id="notiz-suche-deckung">
@@ -1242,8 +1246,10 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     </div>
     <button class="btn zweit nur-angemeldet" type="button" id="breakeven-notiz-knopf" onclick="notizMerken('breakeven')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="breakeven-notiz-hinweis" aria-live="polite"></span>
-    <p class="hinweis nur-ohne-anmeldung">Notizen merken kannst du, wenn du dich oben
-    anmeldest. Lesen kannst du die gemerkten Notizen trotzdem.</p>
+    <p class="hinweis nur-ohne-anmeldung">Notizen merken und abhaken kannst du,
+    wenn du angemeldet bist — deine Notizen folgen dann auch auf dein anderes
+    Gerät. Lesen kannst du die gemerkten Notizen trotzdem.</p>
+    <button class="btn zweit nur-ohne-anmeldung" type="button" onclick="zurAnmeldung()">Anmelden</button>
     <div class="notiz-zeile">
       <label for="notiz-suche-breakeven">In den gemerkten Notizen suchen</label>
       <input type="text" id="notiz-suche-breakeven">
@@ -2214,6 +2220,20 @@ function notizHinweisZeigen(thema, text, fehler){
     h.textContent = '';
     h.style.color = '';
   }, 3500);
+}
+
+/* Gästen entgegenkommen: Der Knopf „Anmelden" in den Notiz-Bereichen
+   scrollt nach oben zur Anmelde-Leiste und setzt den Cursor ins
+   E-Mail-Feld. Wer den Übergang reduziert hat (reduced motion), springt
+   ohne sanfte Bewegung — Hausregel des Designs: abschaltbare Bewegung. */
+function zurAnmeldung(){
+  var leiste = document.querySelector('.anmelde-leiste');
+  if (leiste && leiste.scrollIntoView){
+    var sanft = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    leiste.scrollIntoView({ behavior: sanft ? 'smooth' : 'auto', block: 'start' });
+  }
+  var feld = document.getElementById('anmeldung-email');
+  if (feld) feld.focus();
 }
 
 function notizMerken(thema){

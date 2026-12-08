@@ -576,6 +576,15 @@ Nicht angemeldet                          Angemeldet
   nicht (`display:none`) — Lesen darf ja jeder. Die Klassen
   `.nur-angemeldet` (nur mit Anmeldung) und `.nur-ohne-anmeldung` (nur
   ohne Anmeldung) steuern das; es gibt dafür keinen neuen Token
+- **Freundlicher Anmelde-Hinweis für Gäste (seit 8. Dezember 2026):**
+  Wo nach den Hausregeln etwas nur Angemeldeten gehört (Notizen merken,
+  Haken, Umschalter „Nur meine"), steht für Gäste statt einer leeren
+  Stelle ein leiser Hinweis-Satz (`.hinweis`, `.nur-ohne-anmeldung`) —
+  in ganzen Sätzen, was da nur Angemeldeten gehört — und darunter der
+  Neben-Knopf **„Anmelden"** (`.btn.zweit`, `.nur-ohne-anmeldung`) in
+  allen drei Notiz-Bereichen. Er scrollt zur Anmelde-Leiste hoch und
+  setzt den Cursor ins E-Mail-Feld; bei `prefers-reduced-motion`
+  ohne sanfte Bewegung. Kein Fehlermeldung-Ton, kein neuer Token
 - Eigene Einträge in den Listen markiert ein Nachsatz **„von dir"** in
   `--farbe-haupt-text`, fett (eigene Zeichenklasse `.von-dir-zeichen`)
 - **Anzeigename (seit 8. Dezember 2026):** Die E-Mail-Adresse steht **nirgends

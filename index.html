@@ -48,6 +48,7 @@
     </div>
     <button type="button" class="btn zweit" id="anmelden-knopf">Anmelden</button>
     <button type="button" class="btn zweit" id="konto-knopf">Konto anlegen</button>
+    <button type="button" class="btn aufklapp" id="passwort-vergessen-knopf">Passwort vergessen?</button>
     <p class="hinweis" id="anmeldung-meldung" aria-live="polite"></p>
     <p class="hinweis">Gespeichert werden deine E-Mail-Adresse und deine Einträge,
     bei Supabase in Frankfurt. Nur zum Üben.</p>
@@ -56,6 +57,18 @@
     <p class="anmelde-status-text">Angemeldet als
       <strong id="anmeldung-email-angezeigt"></strong></p>
     <button type="button" class="btn zweit" id="abmelden-knopf">Abmelden</button>
+  </div>
+  <!-- Dritter Zustand: Link aus der „Passwort vergessen?“-Mail geöffnet —
+       die Person ist damit angemeldet, setzt aber zuerst ein neues
+       Passwort. -->
+  <div id="anmeldung-wiederherstellung" hidden>
+    <p>Du hast den Link aus der E-Mail geöffnet — setze jetzt ein neues Passwort.</p>
+    <div class="anmelde-feld">
+      <label for="anmeldung-neues-passwort">Neues Passwort (mindestens 6 Zeichen)</label>
+      <input type="password" id="anmeldung-neues-passwort" autocomplete="new-password">
+    </div>
+    <button type="button" class="btn zweit" id="neues-passwort-knopf">Passwort speichern</button>
+    <p class="hinweis" id="wiederherstellung-meldung" aria-live="polite"></p>
   </div>
 </div>
 
@@ -2914,6 +2927,11 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
   var passFeld = document.getElementById('anmeldung-passwort');
   var meldeZeile = document.getElementById('anmeldung-meldung');
   var emailZeige = document.getElementById('anmeldung-email-angezeigt');
+  var vergessenKnopf = document.getElementById('passwort-vergessen-knopf');
+  var wiederBox = document.getElementById('anmeldung-wiederherstellung');
+  var wiederMeldung = document.getElementById('wiederherstellung-meldung');
+  var neuPassFeld = document.getElementById('anmeldung-neues-passwort');
+  var neuPassKnopf = document.getElementById('neues-passwort-knopf');
 
   function meldungZeigen(text, fehler){
     meldeZeile.textContent = text || '';
@@ -3032,8 +3050,93 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
     });
   }
 
+  /* ---------- „Passwort vergessen?“ ----------
+     Eine Mail mit Wiederherstellungs-Link geht an die eingetragene
+     Adresse. Ziel des Links ist die aktuelle Adresse der App ohne
+     Fragezeichen- und Raute-Anhang (also ohne Suche und Sprungmarke). */
+  function adresseOhneAnhang(){
+    return location.origin + location.pathname;
+  }
+
+  function passwortVergessen(){
+    if (!db){
+      meldungZeigen('Datenbank gerade nicht erreichbar — bitte später noch einmal versuchen.', true);
+      return;
+    }
+    var email = (emailFeld.value || '').trim();
+    meldungZeigen('');
+    if (!email){
+      meldungZeigen('Bitte gib zuerst deine E-Mail-Adresse an.', true);
+      return;
+    }
+    vergessenKnopf.disabled = true;
+    db.auth.resetPasswordForEmail(email, { redirectTo: adresseOhneAnhang() })
+      .then(function(antwort){
+        if (antwort.error){
+          meldungZeigen(meldungVonFehler(antwort.error), true);
+          return;
+        }
+        meldungZeigen('E-Mail ist unterwegs — öffne dein Postfach und klicke dort auf den Link (wirf auch einen Blick in den Ordner „Werbung“).', false);
+      })
+      .catch(function(fehler){
+        meldungZeigen(meldungVonFehler(fehler), true);
+      })
+      .then(function(){
+        vergessenKnopf.disabled = false;
+      });
+  }
+
+  /* ---------- Neues Passwort setzen (Zustand über den Mail-Link) ---------- */
+  function wiederherstellungZeigen(){
+    formular.hidden = true;
+    status.hidden = true;
+    wiederBox.hidden = false;
+    wiederMeldung.textContent = '';
+    wiederMeldung.style.color = '';
+    neuPassFeld.focus();
+  }
+
+  function neuesPasswortSpeichern(){
+    var passwort = neuPassFeld.value;   /* bleibt im Kopf der Funktion — nie gespeichert */
+    wiederMeldung.textContent = '';
+    if (passwort.length < 6){
+      wiederMeldung.textContent = 'Das Passwort ist zu kurz — mindestens 6 Zeichen.';
+      wiederMeldung.style.color = 'var(--farbe-fehler)';
+      return;
+    }
+    neuPassKnopf.disabled = true;
+    db.auth.updateUser({ password: passwort })
+      .then(function(antwort){
+        if (antwort.error){
+          wiederMeldung.textContent = meldungVonFehler(antwort.error);
+          wiederMeldung.style.color = 'var(--farbe-fehler)';
+          return;
+        }
+        neuPassFeld.value = '';   /* das Passwort verschwindet sofort aus dem Feld */
+        wiederMeldung.textContent = 'Passwort gespeichert — du bist angemeldet.';
+        wiederMeldung.style.color = 'var(--farbe-erfolg)';
+        return db.auth.getSession().then(function(antwort2){
+          var sitzung = antwort2.data && antwort2.data.session;
+          wiederBox.hidden = true;
+          zustandAnwenden(!!sitzung, sitzung);   /* Angemeldet-Zustand zeigen und Listen frisch laden */
+        });
+      })
+      .catch(function(fehler){
+        wiederMeldung.textContent = meldungVonFehler(fehler);
+        wiederMeldung.style.color = 'var(--farbe-fehler)';
+      })
+      .then(function(){
+        neuPassKnopf.disabled = false;
+      });
+  }
+
   document.getElementById('anmelden-knopf').addEventListener('click', function(){ authKnopfDruck(false); });
   document.getElementById('konto-knopf').addEventListener('click', function(){ authKnopfDruck(true); });
+  vergessenKnopf.addEventListener('click', passwortVergessen);
+  neuPassKnopf.addEventListener('click', neuesPasswortSpeichern);
+  neuPassFeld.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); neuesPasswortSpeichern(); }
+  });
   document.getElementById('abmelden-knopf').addEventListener('click', function(){
     if (!db) return;
     /* scope 'local': nur dieses Gerät meldet sich ab. */
@@ -3048,8 +3151,16 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
       var sitzung = antwort.data && antwort.data.session;
       zustandAnwenden(!!sitzung, sitzung);
     });
-    /* Jede Änderung der Sitzung (Anmelden, Abmelden, Verfallen) anwenden. */
+    /* Jede Änderung der Sitzung (Anmelden, Abmelden, Verfallen) anwenden —
+       und der Sonderfall: Der Link aus der „Passwort vergessen?“-Mail
+       meldet sich mit PASSWORD_RECOVERY. Die Person ist damit eigentlich
+       angemeldet, bekommt aber zuerst die Ansicht „Neues Passwort". */
     db.auth.onAuthStateChange(function(ereignis, sitzung){
+      if (ereignis === 'PASSWORD_RECOVERY'){
+        zustandAnwenden(!!sitzung, sitzung);   /* Variablen und Schreib-Knöpfe setzen */
+        wiederherstellungZeigen();             /* dann die Ansicht für das neue Passwort */
+        return;
+      }
       if (ereignis === 'SIGNED_IN' || ereignis === 'SIGNED_OUT'){
         zustandAnwenden(ereignis === 'SIGNED_IN', sitzung);
       }

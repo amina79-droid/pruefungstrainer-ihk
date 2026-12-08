@@ -537,6 +537,16 @@ Nicht angemeldet                          Angemeldet
   stehen als Textzeile im Feld der **Bauplan-Ampel**: Text in
   `--farbe-fehler` bei Fehler, `--farbe-erfolg` bei Erfolg — nie eine
   gefüllte Fläche
+- **„Passwort vergessen?"** (seit 8. Dezember 2026): ein Text-Knopf im
+  Aufklapper-Stil (`.btn.aufklapp`) unter den Melde-Knöpfen — nur
+  sichtbar im Formular-Zustand. Nach dem Klick schickt die App an die
+  eingetragene E-Mail-Adresse eine Wiederherstellungs-Mail (Supabase
+  Auth, Erfolgs-Meldung als Ampel-Text)
+- **Dritter Zustand „Neues Passwort":** Läuft es über den Link aus der
+  Mail, zeigt die Leiste statt Formular oder Angemeldet-Zustand eine
+  Überschrift, ein Passwort-Feld (wie Eingabefeld mit Beschriftung,
+  `type="password"`, `autocomplete="new-password"`) und den Neben-Knopf
+  „Passwort speichern"; Meldungen wieder als Ampel-Text
 - Darunter steht immer der leise Datenschutzhinweis (`.hinweis`):
   „Gespeichert werden deine E-Mail-Adresse und deine Einträge, bei
   Supabase in Frankfurt. Nur zum Üben."

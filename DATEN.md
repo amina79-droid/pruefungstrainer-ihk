@@ -1,10 +1,12 @@
 # DATEN.md — Was die App dauerhaft merken muss
 
-Heute (Version 1) merkt sich die App alles im **Browser-Speicher (localStorage)**.
-Das gilt **nur für dieses eine Gerät**. Soll die App für **mehrere Leute auf
-mehreren Geräten** klappen, muss all das stattdessen (oder zusätzlich) auf dem
-Server liegen. Diese Datei listet, **welche Dinge** das sind, **welche Felder**
-jedes Ding hat und **wer sie sehen und ändern darf**.
+Seit dem **7. Dezember 2026** lagern die Daten am **Server bei Supabase**:
+Angemeldete Personen lesen ihre Dinge über die **Kontokennung** (`user_id`),
+ohne Anmeldung über die Geräte-Kennung (`person_kennung`) wie bisher. Nur die
+**Ansicht-Einstellungen (Ding 3)** bleiben im Browser-Speicher — sie betreffen
+nur dieses eine Gerät. Diese Datei listet, **welche Dinge** der Server merkt,
+**welche Felder** jedes Ding hat und **wer sie sehen und ändern darf** (die
+Hausregeln stehen als Blöcke in `datenbank.sql`).
 
 Alle Beispielwerte sind **erfunden**.
 

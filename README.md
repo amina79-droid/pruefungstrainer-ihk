@@ -13,7 +13,7 @@ Ein Prüfungstrainer für die IHK-Weiterbildung: Er zeigt eine Prüfungsaufgabe 
 - Im Reiter „Bearbeiten": Prüfungsaufgabe mit Anlagentabelle, Stoppuhr und eingebautem Taschenrechner
 - Große Antwortfelder für jede Teilaufgabe (Zahl oder eigener Text)
 - Button „Auswerten": Ampel-Bewertung (grün/gelb/rot) mit Punkten, Musterlösung und aufklappbarem Lösungsweg
-- Ohne Login, kostenlos, funktioniert am Handy und am Computer
+- Kostenlos, funktioniert am Handy und am Computer; die Anmeldung ist freiwillig (siehe „Anmeldung und Datenschutz“)
 
 ## Design
 
@@ -38,21 +38,26 @@ Diese Tabellen gibt es:
 | `versuch` | Der Übungsstand je Thema — jedes Speichern legt eine neue Zeile an, so bleibt die Geschichte erhalten (Antworten, Ampeln, Punkte, Stoppuhr, ganzer Stand als JSON) |
 | `notiz` | Eigene Notizen zur Aufgabe — eine Zeile je gemerkter Notiz, mit Datum |
 | `notiz_erledigt` | Erledigt-Haken zu Notizen — eine Zeile je Haken |
+| `profile` | Der Anzeigename je Konto — maximal eine Zeile pro Konto |
 
-Die Hausregeln gelten für alle Tabellen:
+Die Hausregeln gelten für alle Tabellen (seit der Anmeldung mit Supabase
+Auth, 8. Dezember 2026):
 
-- **Lesen: alle.** Jede Zeile darf von jedem gelesen werden (ohne Login ist
-  das die einfache Lösung; mit Login wird das später schärfer).
-- **Eintragen: alle.** Neue Zeilen darf jeder anlegen — geprüft wird, dass
-  die Person-Kennung zum Muster der App passt (`person-` plus vier Ziffern).
-- **Ändern: niemand.** Es gibt weder Recht noch Regel zum Überschreiben —
-  jede Verbesserung ist ein neuer Eintrag, die alte Zeile bleibt.
-- **Löschen: niemand.** Nichts wird entfernt, auch nicht durch die App —
-  „Alles zurücksetzen" legt nur eine leere neue Zeile an.
+- **Lesen: alle.** Jede Zeile darf von jedem gelesen werden — die App fragt
+  angemeldet nach der Kontokennung (`user_id`), sonst nach der Geräte-Kennung.
+- **Eintragen: nur Angemeldete.** Neue Zeilen anlegen darf nur, wer
+  angemeldet ist — die Besitzer-Kennung trägt die Datenbank von selbst ein.
+- **Ändern: nur der Besitzer.** Überschreiben darf nur, wem die Zeile gehört,
+  und auch das nur auf den Datenspalten, nie auf der Kennung.
+- **Löschen: nur der Besitzer.** Entfernen darf nur, wem die Zeile gehört.
+
+Zwei Ausnahmen in `datenbank.sql`: Bei `profile` darf **niemand löschen**
+(Anlegen und Ändern nur der Besitzer), und ein Erledigt-Haken darf nur
+eingetragen werden, wenn die abgehakte Notiz **demselben Konto gehört**
+(Block 15).
 
 Technisch: Row Level Security ist eingeschaltet, zu jeder erlaubten Aktion
-gibt es genau eine Policy, und die Rechte sind per `revoke`/`grant` auf
-Lesen und Eintragen beschnitten.
+gibt es genau eine Policy, und die Rechte sind per `revoke`/`grant` beschnitten.
 
 ## Öffnen
 
@@ -61,3 +66,40 @@ Supabase-Datenbank verbunden. Lokal: die Datei `index.html` im Editor des
 Arbeitsplatzes öffnen (Vorschau).
 
 *Hinweis: Alle Daten sind erfundene Beispieldaten.*
+
+## Anmeldung und Datenschutz
+
+**Wie man ein Konto anlegt:** Im Anmelde-Bereich unter dem Kopfbanner
+trägt man eine E-Mail-Adresse und ein Passwort ein (mindestens 6 Zeichen)
+und drückt auf „Konto anlegen". Danach fragt die App nach dem **Anzeigenamen**
+— er steht in den Listen neben den eigenen Einträgen; die E-Mail-Adresse
+sieht außer einem selbst niemand. Später kommt man mit „Anmelden" wieder
+hinein, mit „Abmelden" heraus, und über „Passwort vergessen?" verschickt
+Supabase eine E-Mail mit einem Link für ein neues Passwort.
+
+**Die Hausregeln in einem Satz je Aktion:**
+
+- **Lesen:** Alle dürfen jede Zeile lesen — die App fragt angemeldet nach
+  der Kontokennung, ohne Anmeldung nach der Geräte-Kennung.
+- **Eintragen:** Anlegen darf nur, wer angemeldet ist, und als Besitzerin
+  wird immer das eigene Konto eingetragen.
+- **Ändern:** Ändern darf nur die Besitzerin einer Zeile, und nur die
+  Datenspalten — nie die Kennung.
+- **Löschen:** Löschen darf nur die Besitzerin einer Zeile. Bei `profile`
+  darf niemand löschen, und ein Erledigt-Haken gehört immer zu einer Notiz
+  desselben Kontos.
+
+**Welche Daten gespeichert werden:** die **E-Mail-Adresse**, der
+**Anzeigename** und die **Einträge** der angemeldeten Person
+(Übungsstände, Notizen und Erledigt-Haken). Bei **Supabase** speichert die
+Anmeldung außerdem den **Zeitpunkt**, die **IP-Adresse** und den
+**Browser** der Anmeldung als Protokollzeile. Diese Daten liegen bei
+**Supabase in Frankfurt** (Projekt „Prüfungstrainer Frankfurt").
+
+**Passwörter:** Supabase speichert Passwörter **nie im Klartext** und die
+App kennt sie nicht — von jedem Passwort bleibt nur ein daraus gebauter,
+unumkehrbarer **Prüfwert** übrig, mit dem beim Anmelden verglichen wird.
+
+**Konten:** Es gibt nur **Testkonten** der Betreiberin mit deren eigenen
+Adressen. Das Anlegen neuer Konten ist **ausgeschaltet** — die obigen
+Schritte beschreiben den Ablauf, falls sie wieder eingeschaltet wird.

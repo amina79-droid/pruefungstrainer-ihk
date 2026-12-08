@@ -50,8 +50,10 @@
     <button type="button" class="btn zweit" id="konto-knopf">Konto anlegen</button>
     <button type="button" class="btn aufklapp" id="passwort-vergessen-knopf">Passwort vergessen?</button>
     <p class="hinweis" id="anmeldung-meldung" aria-live="polite"></p>
-    <p class="hinweis">Gespeichert werden deine E-Mail-Adresse und deine Einträge,
-    bei Supabase in Frankfurt. Nur zum Üben.</p>
+    <p class="hinweis">Gespeichert werden deine E-Mail-Adresse, dein
+    Anzeigename und deine Einträge, bei Supabase in Frankfurt. Deine
+    E-Mail-Adresse sieht außer dir niemand — in den Listen steht nur
+    dein Anzeigename.</p>
   </div>
   <div id="anmeldung-status" hidden>
     <p class="anmelde-status-text">Angemeldet als
@@ -1937,6 +1939,17 @@ function kennungHolen(){
   return kennung;
 }
 
+/* Wonach gehören die Einträge einer Person? Angemeldet zählt die
+   Kontokennung (user_id) — der Übungsstand, der Lern-Zähler und die
+   Erledigt-Haken folgen damit aufs andere Gerät. Ohne Anmeldung gilt
+   wie bisher die Geräte-Kennung (person_kennung). Das ist reines
+   Ausfiltern in der App: „Lesen = alle" bleibt die Datenbank-Regel. */
+function besitzerFilter(frage){
+  return (angemeldet && eigeneId)
+    ? frage.eq('user_id', eigeneId)
+    : frage.eq('person_kennung', kennungHolen());
+}
+
 /* Die Person einmalig in die Tabelle person eintragen, wenn sie dort
    noch fehlt — sonst würde das Eintragen eines Versuchs an der Regel
    scheitern, dass ein Versuch zu einer bekannten Person gehört.
@@ -2072,9 +2085,8 @@ function laden(thema){
     console.error('Kein Datenbank-Client (db) vorhanden — Stand konnte nicht geladen werden (thema ' + thema + ').');
     return;
   }
-  db.from('versuch')
-    .select('stand')
-    .eq('person_kennung', kennungHolen())
+  var frage = db.from('versuch').select('stand');
+  besitzerFilter(frage)
     .eq('thema', thema)
     .order('created_at', { ascending: false })
     .limit(1)
@@ -2266,9 +2278,9 @@ function notizLaden(thema){
      Nummern). Ist die Tabelle noch nicht da (Block 11 im SQL Editor
      nicht ausgeführt), bleibt alles wie ohne Haken und es wird nur im
      Fehler-Protokoll gemeldet. */
-  var haken = db.from('notiz_erledigt')
-    .select('notiz_id')
-    .eq('person_kennung', kennungHolen());
+  /* Die Haken gehören angemeldet zum Konto (folgen aufs andere Gerät),
+     ohne Anmeldung zur Geräte-Kennung. */
+  var haken = besitzerFilter(db.from('notiz_erledigt').select('notiz_id'));
   hauptNotizHolen(thema, frage, haken, liste, leer, anzahl, text);
 }
 
@@ -2335,9 +2347,10 @@ function hauptNotizHolen(thema, frage, haken, liste, leer, anzahl, text){
         zchen.className = 'erledigt-zeichen';
         zchen.textContent = ' ✓ erledigt';
         punkt.appendChild(zchen);
-      } else if (angemeldet){
+      } else if (angemeldet && eigeneId && zeile.user_id === eigeneId){
         /* Der Erledigt-Knopf ist Schreiben — er erscheint nur angemeldet
-           (Hausregel: Eintragen nur Angemeldete). */
+           (Hausregel: Eintragen nur Angemeldete) und nur an EIGENEN
+           Einträgen: fremde Notizen abhakt man nicht. */
         var knopf = document.createElement('button');
         knopf.type = 'button';
         knopf.className = 'btn aufklapp';
@@ -2474,9 +2487,9 @@ function staendeLaden(thema){
   var leer = document.getElementById(thema + '-staende-leer');
   var anzahl = document.getElementById(thema + '-staende-anzahl');
   if (!liste || !db) return;
-  db.from('versuch')
-    .select('gesamtergebnis, stoppuhr_sekunden, created_at, user_id', { count: 'exact' })
-    .eq('person_kennung', kennungHolen())
+  var frage = db.from('versuch')
+    .select('gesamtergebnis, stoppuhr_sekunden, created_at, user_id', { count: 'exact' });
+  besitzerFilter(frage)
     .eq('thema', thema)
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
@@ -2526,16 +2539,11 @@ function staendeLaden(thema){
 function lernZaehlerLaden(){
   var zeile = document.getElementById('lern-zaehler');
   if (!zeile || !db) return;
-  var person = kennungHolen();
-  var staende = db.from('versuch')
-    .select('created_at', { count: 'exact' })
-    .eq('person_kennung', person);
-  var notizen = db.from('notiz')
-    .select('created_at', { count: 'exact' })
-    .eq('person_kennung', person);
-  var zuletzt = db.from('versuch')
-    .select('created_at, thema')
-    .eq('person_kennung', person)
+  /* Angemeldet zählt das Konto (folgt aufs andere Gerät), sonst die
+     Geräte-Kennung wie bisher. */
+  var staende = besitzerFilter(db.from('versuch').select('created_at', { count: 'exact' }));
+  var notizen = besitzerFilter(db.from('notiz').select('created_at', { count: 'exact' }));
+  var zuletzt = besitzerFilter(db.from('versuch').select('created_at, thema'))
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
     .limit(1);
@@ -3046,7 +3054,15 @@ if (db && db.channel){
         { event: 'INSERT', schema: 'public', table: 'notiz' },
         function(nachricht){
           var zeile = nachricht && nachricht.new;
-          if (!zeile || zeile.person_kennung !== kennungHolen()) return;
+          /* Meine Meldung? Angemeldet zählt die Kontokennung, sonst die
+             Geräte-Kennung — Meldungen anderer Personen ignoriert die
+             App nach wie vor. */
+          if (!zeile) return;
+          if (angemeldet && eigeneId){
+            if (zeile.user_id !== eigeneId) return;
+          } else if (zeile.person_kennung !== kennungHolen()){
+            return;
+          }
           if (zeile.thema && document.getElementById(zeile.thema + '-notiz-liste')){
             notizLaden(zeile.thema);   /* Liste des Themas sofort neu holen */
           }

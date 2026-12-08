@@ -242,6 +242,20 @@ es gilt eine eigene Hausregel: **Anlegen und Ändern nur der Besitzer**
 (`(select auth.uid()) = id`, mit `with check`), **Löschen = niemand**
 (kein `grant`, keine Policy). Lesen gilt wie bei den Einträgen: alle.
 
+**Schärfer seit Block 15 (8. Dezember 2026):** Beim Eintragen eines
+Erledigt-Hakens in `notiz_erledigt` muss die abgehakte Notiz **demselben
+Konto gehören** wie der Haken selbst (`exists`-Prüfung: `user_id` der Notiz
+gleich `(select auth.uid())`). Die App zeigt den Knopf „✓ erledigt" deshalb
+nur an eigenen Einträgen. Lesen, Ändern und Löschen von Haken bleiben wie
+bisher.
+
+**Lesen in der App, gefiltert (8. Dezember 2026):** Angemeldet fragt die App
+die Übungsstände, den Lern-Zähler und die Haken nach der **Kontokennung**
+(`user_id`) — Stand und Zähler folgen damit aufs andere Gerät. Ohne
+Anmeldung fragt sie wie bisher nach der Geräte-Kennung (`person_kennung`).
+An der Datenbank-Hausregel (Lesen = alle) ändert das nichts: Das Filtern
+geschieht in der App.
+
 Dazu im Einzelnen:
 
 - **Der Besitzer kann niemand fälschen oder ändern.** Beim Eintragen prüft

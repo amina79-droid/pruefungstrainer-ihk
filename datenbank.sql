@@ -626,3 +626,42 @@ create policy profile_aendern on public.profile
 -- Lauf wieder und Teil 5 legt sie neu an — der ganze Block läuft also
 -- mehrmals ohne Fehler durch.
 -- ------------------------------------------------------------------
+
+-- ------------------------------------------------------------------
+-- Block 15 (8. Dezember 2026): Hausregel schärfer — Haken nur an
+-- eigenen Notizen. Bisher (Block 13) durfte jede angemeldete Person
+-- einen Erledigt-Haken zu JEDER Notiz eintragen; die App zeigte den
+-- Knopf auch an fremden Einträgen. Neu: Das Eintragen eines Hakens
+-- scheitert, wenn die abgehakte Notiz NICHT demselben Konto gehört
+-- ((select auth.uid()) = user_id der Notiz). Lesen, Ändern und
+-- Löschen von Haken bleiben wie bisher.
+-- ------------------------------------------------------------------
+
+-- Teil 1: Die alte Eintragen-Policy der Tabelle notiz_erledigt
+-- wegnehmen (mehrfach ausführbar über „if exists").
+drop policy if exists notiz_erledigt_eintragen on public.notiz_erledigt;
+
+-- Teil 2: Die neue Eintragen-Policy — der Haken muss zu einer Notiz
+-- gehören, die demselben Konto gehört wie der Haken selbst. Das
+-- (select …) in Klammern baut die Prüfung besonders schnell; das
+-- „is not distinct from" prüft auf Gleichheit (null zählt nie als
+-- passend — Haken an alten Notizen ohne Besitzerin bleiben künftig
+-- unmöglich, was die App ohnehin nicht mehr anbietet).
+create policy notiz_erledigt_eintragen on public.notiz_erledigt
+  for insert
+  to authenticated
+  with check (
+    user_id is not distinct from (select auth.uid())
+    and exists (
+      select 1
+      from public.notiz n
+      where n.id = notiz_id
+        and n.user_id is not distinct from (select auth.uid())
+    )
+  );
+
+-- Hinweis zur Mehrfach-Ausführung: Teil 1 löscht die Policy dieses
+-- Laufes beim nächsten Lauf wieder und Teil 2 legt sie neu an — der
+-- Block läuft also mehrmals ohne Fehler durch. Rechte (grant insert)
+-- und die übrigen Policies bleiben unverändert.
+-- ------------------------------------------------------------------

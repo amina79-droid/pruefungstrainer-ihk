@@ -502,6 +502,53 @@ Datenbank ab — hier siehst du die neuesten fünf.
   Dauer als „mm:ss" mit Tabellen-Ziffern-Feel (0-gepolstert)
 - Leere Liste: leiser Hinweis „Noch kein Üben gespeichert."
 
+### Anmelde-Leiste (Supabase Auth, seit 8. Dezember 2026)
+
+Eine Karte direkt unter dem blauen Kopfbanner (über den Reitern), in der
+sich die Person mit **E-Mail-Adresse und Passwort** an- und abmeldet. Sie
+hat zwei Zustände:
+
+```
+Nicht angemeldet                          Angemeldet
+┌──────────────────────────────────┐      ┌──────────────────────────────────┐
+│ E-Mail-Adresse                   │      │ Angemeldet als                   │
+│ [ ______________________ ]       │      │ alex@beispiel.de                 │
+│ Passwort                         │      │ [ Abmelden ]                     │
+│ [ ______________________ ]       │      └──────────────────────────────────┘
+│ [ Anmelden ][ Konto anlegen ]    │
+│ (Meldung, z. B. Fehler in rot)   │
+│ Gespeichert werden deine E-Mail- │
+│ Adresse und deine Einträge, bei  │
+│ Supabase in Frankfurt. Nur zum   │
+│ Üben.                            │
+└──────────────────────────────────┘
+```
+
+- Fläche `.karte` wiederverwendet: `--farbe-flaeche`, Rand
+  `--farbe-rand`, Ecke `--ecke`, Innenabstand `--abstand`, Breite wie
+  `main` (`--breite-maximum`), außen Abstand `--abstand`
+- Felder wie **Eingabefeld mit Beschriftung**: Beschriftung oben fett,
+  `input type="email"` / `input type="password"` sieht genauso aus wie
+  `input type="text"` (mindestens 44px hoch, Maximalbreite 420px)
+- Beide Aktionen sind **Neben-Knöpfe** (`.btn.zweit`) — die eigentliche
+  Haupt-Aktion der Seite bleibt „Zur Aufgabe üben"; Abmelden ebenfalls
+  Neben-Knopf
+- Meldungen (Fehler wie „falsches Passwort", Erfolg wie „Angemeldet.")
+  stehen als Textzeile im Feld der **Bauplan-Ampel**: Text in
+  `--farbe-fehler` bei Fehler, `--farbe-erfolg` bei Erfolg — nie eine
+  gefüllte Fläche
+- Darunter steht immer der leise Datenschutzhinweis (`.hinweis`):
+  „Gespeichert werden deine E-Mail-Adresse und deine Einträge, bei
+  Supabase in Frankfurt. Nur zum Üben."
+- **Sichtbarkeit nach den Hausregeln:** Formular und Melde-Knöpfe sieht
+  nur, wer sie benutzen darf. Schreib-Elemente (Notizfeld, „Notiz
+  merken", „✓ erledigt"-Knopf) zeigen der Body-Klasse `ohne-anmeldung`
+  nicht (`display:none`) — Lesen darf ja jeder. Die Klassen
+  `.nur-angemeldet` (nur mit Anmeldung) und `.nur-ohne-anmeldung` (nur
+  ohne Anmeldung) steuern das; es gibt dafür keinen neuen Token
+- Eigene Einträge in den Listen markiert ein Nachsatz **„von dir"** in
+  `--farbe-haupt-text`, fett (eigene Zeichenklasse `.von-dir-zeichen`)
+
 ### Lern-Zähler (über den Themen)
 
 Ein leiser Hinweis-Absatz ganz oben im Inhaltsbereich (vor dem ersten

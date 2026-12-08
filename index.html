@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prüfungstrainer IHK (V1)</title>
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 
@@ -29,6 +29,35 @@
     </select>
   </div>
 </header>
+
+<!-- Anmelde-Leiste: Anmeldung mit E-Mail und Passwort (Supabase Auth).
+     Nicht angemeldet: Felder und Knöpfe zum Anmelden / Konto anlegen.
+     Angemeldet: „Angemeldet als …" mit eigener E-Mail-Adresse und
+     Abmelden (meldet nur dieses Gerät ab). Die Schreib-Knöpfe in der
+     App (Notiz merken, erledigt-Haken) sieht nur, wer angemeldet ist —
+     die Hausregeln erlauben Eintragen nur Angemeldeten. -->
+<div class="anmelde-leiste">
+  <div id="anmeldung-formular">
+    <div class="anmelde-feld">
+      <label for="anmeldung-email">E-Mail-Adresse</label>
+      <input type="email" id="anmeldung-email" autocomplete="email" inputmode="email">
+    </div>
+    <div class="anmelde-feld">
+      <label for="anmeldung-passwort">Passwort</label>
+      <input type="password" id="anmeldung-passwort" autocomplete="current-password">
+    </div>
+    <button type="button" class="btn zweit" id="anmelden-knopf">Anmelden</button>
+    <button type="button" class="btn zweit" id="konto-knopf">Konto anlegen</button>
+    <p class="hinweis" id="anmeldung-meldung" aria-live="polite"></p>
+    <p class="hinweis">Gespeichert werden deine E-Mail-Adresse und deine Einträge,
+    bei Supabase in Frankfurt. Nur zum Üben.</p>
+  </div>
+  <div id="anmeldung-status" hidden>
+    <p class="anmelde-status-text">Angemeldet als
+      <strong id="anmeldung-email-angezeigt"></strong></p>
+    <button type="button" class="btn zweit" id="abmelden-knopf">Abmelden</button>
+  </div>
+</div>
 
 <nav class="reiter" role="tablist" aria-label="Bereiche pro Thema">
   <button role="tab" aria-selected="true"  data-tab="nachlesen">📖 Nachlesen</button>
@@ -392,12 +421,16 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     <h3>Meine Notiz zu dieser Aufgabe</h3>
     <p class="hinweis">Deine eigenen Gedanken zu dieser Aufgabe — zum Beispiel, was
     du nochmal üben willst. Die Notiz bleibt bei deinen Übungsständen gespeichert.</p>
-    <div class="notiz-zeile">
+    <!-- Nur angemeldet: Schreiben (Hausregel: Eintragen nur Angemeldete).
+         Lesen (Suche, Liste) darf jeder — das bleibt immer sichtbar. -->
+    <div class="notiz-zeile nur-angemeldet">
       <label for="notiz-zuschlag">Deine Notiz (mehrzeilig möglich)</label>
       <textarea id="notiz-zuschlag"></textarea>
     </div>
-    <button class="btn zweit" type="button" id="zuschlag-notiz-knopf" onclick="notizMerken('zuschlag')">✓ Notiz merken</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-notiz-knopf" onclick="notizMerken('zuschlag')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="zuschlag-notiz-hinweis" aria-live="polite"></span>
+    <p class="hinweis nur-ohne-anmeldung">Notizen merken kannst du, wenn du dich oben
+    anmeldest. Lesen kannst du die gemerkten Notizen trotzdem.</p>
     <div class="notiz-zeile">
       <label for="notiz-suche-zuschlag">In den gemerkten Notizen suchen</label>
       <input type="text" id="notiz-suche-zuschlag">
@@ -789,12 +822,14 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     <h3>Meine Notiz zu dieser Aufgabe</h3>
     <p class="hinweis">Deine eigenen Gedanken zu dieser Aufgabe — zum Beispiel, was
     du nochmal üben willst. Die Notiz bleibt bei deinen Übungsständen gespeichert.</p>
-    <div class="notiz-zeile">
+    <div class="notiz-zeile nur-angemeldet">
       <label for="notiz-deckung">Deine Notiz (mehrzeilig möglich)</label>
       <textarea id="notiz-deckung"></textarea>
     </div>
-    <button class="btn zweit" type="button" id="deckung-notiz-knopf" onclick="notizMerken('deckung')">✓ Notiz merken</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="deckung-notiz-knopf" onclick="notizMerken('deckung')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="deckung-notiz-hinweis" aria-live="polite"></span>
+    <p class="hinweis nur-ohne-anmeldung">Notizen merken kannst du, wenn du dich oben
+    anmeldest. Lesen kannst du die gemerkten Notizen trotzdem.</p>
     <div class="notiz-zeile">
       <label for="notiz-suche-deckung">In den gemerkten Notizen suchen</label>
       <input type="text" id="notiz-suche-deckung">
@@ -1150,12 +1185,14 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     <h3>Meine Notiz zu dieser Aufgabe</h3>
     <p class="hinweis">Deine eigenen Gedanken zu dieser Aufgabe — zum Beispiel, was
     du nochmal üben willst. Die Notiz bleibt bei deinen Übungsständen gespeichert.</p>
-    <div class="notiz-zeile">
+    <div class="notiz-zeile nur-angemeldet">
       <label for="notiz-breakeven">Deine Notiz (mehrzeilig möglich)</label>
       <textarea id="notiz-breakeven"></textarea>
     </div>
-    <button class="btn zweit" type="button" id="breakeven-notiz-knopf" onclick="notizMerken('breakeven')">✓ Notiz merken</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="breakeven-notiz-knopf" onclick="notizMerken('breakeven')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="breakeven-notiz-hinweis" aria-live="polite"></span>
+    <p class="hinweis nur-ohne-anmeldung">Notizen merken kannst du, wenn du dich oben
+    anmeldest. Lesen kannst du die gemerkten Notizen trotzdem.</p>
     <div class="notiz-zeile">
       <label for="notiz-suche-breakeven">In den gemerkten Notizen suchen</label>
       <input type="text" id="notiz-suche-breakeven">
@@ -1183,7 +1220,8 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
 <footer>
   Version 1 · Zuschlagskalkulation · Deckungsbeitrag · Break-even (Rechnungswesen) ·
   Bewertung in V1: Zahlen mit Toleranz, Text über Schlüsselwörter · Antworten und Zeit werden
-  pro Thema automatisch in der Datenbank gespeichert (Supabase, Tabellen person und versuch) ·
+  für angemeldete Personen pro Thema automatisch in der Datenbank gespeichert
+  (Supabase, Tabellen person und versuch) ·
   KI-Bewertung zusätzlich über den kleinen Server-Teil — der Zugangsschlüssel bleibt immer auf dem Server.
 </footer>
 
@@ -1201,6 +1239,13 @@ try {
 } catch (fehler) {
   console.error('Verbindung zur Datenbank konnte nicht aufgebaut werden:', fehler);
 }
+/* Anmeldung (Supabase Auth): angemeldet = gibt es eine gültige Sitzung?
+   eigeneId = die Konto-Kennung (user_id) der angemeldeten Person — sie
+   entscheidet, welche Einträge „von dir" sind. Die E-Mail einer anderen
+   Person wird nie gezeigt; im Code taucht nur die eigene auf. */
+var angemeldet = false;
+var eigeneId = null;
+var eigeneEmail = '';
 </script>
 
 <script>
@@ -1857,10 +1902,12 @@ function kennungHolen(){
 
 /* Die Person einmalig in die Tabelle person eintragen, wenn sie dort
    noch fehlt — sonst würde das Eintragen eines Versuchs an der Regel
-   scheitern, dass ein Versuch zu einer bekannten Person gehört. */
+   scheitern, dass ein Versuch zu einer bekannten Person gehört.
+   Hausregel: Eintragen nur angemeldet — darum geschieht das erst,
+   wenn die Person sich angemeldet hat. */
 function personSicherstellen(fertig){
   var kennung = kennungHolen();
-  if (!db){ fertig(kennung); return; }
+  if (!db || !angemeldet){ fertig(kennung); return; }
   db.from('person').select('id').eq('kennung', kennung).limit(1)
     .then(function(antwort){
       if (antwort.error){
@@ -1893,6 +1940,13 @@ function dbSpeichernAnstossen(thema){
 function dbZeileEinfuegen(thema){
   var text = letzterStand[thema];
   if (!text) return;
+  if (!angemeldet){
+    /* Hausregel: Eintragen nur angemeldet. Ohne Anmeldung wird nichts
+       verschickt — der Stand bleibt vorerst nur auf dem Bildschirm. */
+    dbStatusZeigen(thema, '',
+      'Nicht angemeldet — melde dich oben an, damit dein Stand in der Datenbank gemerkt wird');
+    return;
+  }
   if (!db){
     dbStatusZeigen(thema, 'db-fehler',
       '⚠️ Datenbank nicht erreichbar — dieser Stand bleibt vorerst nur auf dem Bildschirm');
@@ -2062,6 +2116,13 @@ function notizHinweisZeigen(thema, text, fehler){
 }
 
 function notizMerken(thema){
+  if (!angemeldet){
+    /* Hausregel: Eintragen nur angemeldet. (Der Knopf ist ohne
+       Anmeldung ohnehin nicht sichtbar — das hier ist die zweite
+       Sicherheit.) */
+    notizHinweisZeigen(thema, ' Zum Notizen-Merken melde dich oben an', true);
+    return;
+  }
   var feld = notizFeld(thema);
   if (!feld) return;
   var text = feld.value.trim();
@@ -2115,7 +2176,7 @@ function notizLaden(thema){
   if (!liste || !db) return;
   var text = (notizSuche[thema] || '').trim();
   var frage = db.from('notiz')
-    .select('id, notiz, created_at', { count: 'exact' })
+    .select('id, notiz, created_at, user_id', { count: 'exact' })
     .eq('person_kennung', kennungHolen())
     .eq('thema', thema);
   if (text){
@@ -2165,12 +2226,22 @@ function hauptNotizHolen(thema, frage, haken, liste, leer, anzahl, text){
       datum.textContent = notizDatum(zeile.created_at);
       punkt.appendChild(datum);
       punkt.appendChild(document.createTextNode(zeile.notiz));
+      /* Eigene Einträge markieren — nur die eigene user_id zählt. Die
+         E-Mail-Adresse einer anderen Person wird nirgends gezeigt. */
+      if (eigeneId && zeile.user_id === eigeneId){
+        var vonDir = document.createElement('span');
+        vonDir.className = 'von-dir-zeichen';
+        vonDir.textContent = ' von dir';
+        punkt.appendChild(vonDir);
+      }
       if (fertig[zeile.id]){
         var zchen = document.createElement('span');
         zchen.className = 'erledigt-zeichen';
         zchen.textContent = ' ✓ erledigt';
         punkt.appendChild(zchen);
-      } else {
+      } else if (angemeldet){
+        /* Der Erledigt-Knopf ist Schreiben — er erscheint nur angemeldet
+           (Hausregel: Eintragen nur Angemeldete). */
         var knopf = document.createElement('button');
         knopf.type = 'button';
         knopf.className = 'btn aufklapp';
@@ -2200,7 +2271,7 @@ function hauptNotizHolen(thema, frage, haken, liste, leer, anzahl, text){
 /* Ein Haken ist — wie alles bei den Hausregeln — eine NEUE Zeile in der
    Tabelle notiz_erledigt, kein Ändern einer alten. */
 function notizErledigt(thema, notizId){
-  if (!db) return;
+  if (!db || !angemeldet) return;   /* Eintragen nur angemeldet (Hausregel) */
   db.from('notiz_erledigt')
     .insert({ person_kennung: kennungHolen(), notiz_id: notizId })
     .then(function(antwort){
@@ -2244,7 +2315,7 @@ function staendeLaden(thema){
   var anzahl = document.getElementById(thema + '-staende-anzahl');
   if (!liste || !db) return;
   db.from('versuch')
-    .select('gesamtergebnis, stoppuhr_sekunden, created_at', { count: 'exact' })
+    .select('gesamtergebnis, stoppuhr_sekunden, created_at, user_id', { count: 'exact' })
     .eq('person_kennung', kennungHolen())
     .eq('thema', thema)
     .order('created_at', { ascending: false })
@@ -2274,6 +2345,13 @@ function staendeLaden(thema){
         var zeit = String(Math.floor(dauer / 60)).padStart(2, '0') + ':' + String(dauer % 60).padStart(2, '0');
         punkt.appendChild(document.createTextNode((zeile.gesamtergebnis || '— noch nicht bewertet') +
           ' · Dauer ' + zeit));
+        /* Eigene Einträge markieren — nur die eigene user_id zählt. */
+        if (eigeneId && zeile.user_id === eigeneId){
+          var vonDir = document.createElement('span');
+          vonDir.className = 'von-dir-zeichen';
+          vonDir.textContent = ' von dir';
+          punkt.appendChild(vonDir);
+        }
         liste.appendChild(punkt);
       });
       liste.hidden = staende.length === 0;
@@ -2790,10 +2868,10 @@ document.getElementById('thema').value = startThema;
 themaWechseln(startThema);
 /* Den Lern-Zähler oben füllen — die Zählung macht die Datenbank. */
 lernZaehlerLaden();
-/* Die Person einmalig in der Datenbank bekannt machen (oder ohne
-   Verbindung einfach weiter — dann zeigt die App beim Speichern eine
-   verständliche Meldung). */
-personSicherstellen(function(){ /* Person sitzt (sofern Verbindung da war) */ });
+/* Die Person wird NICHT mehr beim Laden bekannt gemacht: Hausregel
+   „Eintragen nur Angemeldete". Sobald die Anmeldung eine Sitzung
+   findet (oder jemand sich anmeldest), macht das Anmelde-Skript unten
+   die Person in der Tabelle person bekannt. */
 
 /* ---------- Echtzeit: neue Notizen sofort sichtbar ----------
    Die App hört der Tabelle notiz zu (Supabase Realtime, Kanal
@@ -2821,6 +2899,165 @@ if (db && db.channel){
 var letzterReiter = null;
 try { letzterReiter = localStorage.getItem('pruefungstrainer-reiter'); } catch (e) { /* ohne Speicher weiter */ }
 if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
+</script>
+
+<script>
+/* ---------- Anmelden und Abmelden (Supabase Auth) ----------
+   Nicht angemeldet: E-Mail + Passwort, Knöpfe „Anmelden“ und
+   „Konto anlegen“. Angemeldet: „Angemeldet als <E-Mail>“ und Abmelden
+   (nur dieses Gerät). Passwörter werden nie selbst gespeichert und nie
+   in die Konsole geschrieben — Supabase Auth behandelt sie. */
+(function(){
+  var formular = document.getElementById('anmeldung-formular');
+  var status = document.getElementById('anmeldung-status');
+  var emailFeld = document.getElementById('anmeldung-email');
+  var passFeld = document.getElementById('anmeldung-passwort');
+  var meldeZeile = document.getElementById('anmeldung-meldung');
+  var emailZeige = document.getElementById('anmeldung-email-angezeigt');
+
+  function meldungZeigen(text, fehler){
+    meldeZeile.textContent = text || '';
+    if (fehler) meldeZeile.style.color = 'var(--farbe-fehler)';
+    else if (text) meldeZeile.style.color = 'var(--farbe-erfolg)';
+    else meldeZeile.style.color = '';
+  }
+
+  /* Fehler von Supabase in verständliche deutsche Sätze übersetzen.
+     Erst der Code, dann der Text — beides kann je nach Fehler kommen. */
+  function meldungVonFehler(fehler){
+    var code = ((fehler && (fehler.code || fehler.error_code)) || '').toLowerCase();
+    var text = ((fehler && fehler.message) || '').toLowerCase();
+    if (code.indexOf('email_not_confirmed') >= 0 || text.indexOf('email not confirmed') >= 0){
+      return 'Bitte bestätige zuerst deine E-Mail-Adresse.';
+    }
+    if (code.indexOf('invalid_credentials') >= 0 || code.indexOf('invalid_login') >= 0 ||
+        text.indexOf('invalid login credentials') >= 0){
+      return 'Falsches Passwort oder unbekannte E-Mail-Adresse.';
+    }
+    if (code.indexOf('already') >= 0 || code.indexOf('email_exists') >= 0 ||
+        text.indexOf('user already') >= 0 || text.indexOf('already registered') >= 0){
+      return 'Es gibt schon ein Konto mit dieser E-Mail-Adresse.';
+    }
+    if (code.indexOf('weak_password') >= 0 || text.indexOf('at least 6') >= 0 ||
+        (text.indexOf('password') >= 0 && text.indexOf('character') >= 0)){
+      return 'Das Passwort ist zu kurz — mindestens 6 Zeichen.';
+    }
+    if (code.indexOf('signup') >= 0 || text.indexOf('signup') >= 0 ||
+        text.indexOf('sign-ups') >= 0){
+      return 'Neue Konten sind gerade ausgeschaltet.';
+    }
+    if (code.indexOf('over_request') >= 0 || code.indexOf('rate_limit') >= 0 ||
+        text.indexOf('rate limit') >= 0){
+      return 'Das ging zu schnell — bitte kurz warten und es dann noch einmal versuchen.';
+    }
+    if (code.indexOf('fetch') >= 0 || (fehler && fehler.name && fehler.name.indexOf('Fetch') >= 0)){
+      return 'Keine Verbindung — bitte prüfe deine Internetverbindung.';
+    }
+    return 'Das hat gerade nicht geklappt — bitte noch einmal versuchen.';
+  }
+
+  /* Zustand anwenden: Anmeldung anzeigen oder Formular zeigen, die
+     Schreib-Elemente passend ein-/ausblenden und die Lists neu laden
+     (Hausregel: Lesen darf jeder — also immer Lesen). */
+  function zustandAnwenden(istAngemeldet, sitzung){
+    angemeldet = !!istAngemeldet;
+    eigeneId = (angemeldet && sitzung && sitzung.user) ? sitzung.user.id : null;
+    eigeneEmail = (angemeldet && sitzung && sitzung.user) ? (sitzung.user.email || '') : '';
+    document.body.classList.toggle('ohne-anmeldung', !angemeldet);
+    document.body.classList.toggle('mit-anmeldung', angemeldet);
+    if (angemeldet){
+      formular.hidden = true;
+      status.hidden = false;
+      emailZeige.textContent = eigeneEmail;
+      /* Person bekannt machen (Eintragen erst jetzt erlaubt) — und
+         danach die Listen frisch laden. */
+      personSicherstellen(function(){
+        notizLaden(aktuelleAufgabe);
+        staendeLaden(aktuelleAufgabe);
+      });
+    } else {
+      status.hidden = true;
+      formular.hidden = false;
+    }
+    /* Nach jedem An- und Abmelden lädt die Liste neu — auch den
+       Lern-Zähler oben. */
+    notizLaden(aktuelleAufgabe);
+    staendeLaden(aktuelleAufgabe);
+    lernZaehlerLaden();
+  }
+
+  /* Ein Knopfdruck: Anmelden (false) oder Konto anlegen (true). */
+  function authKnopfDruck(istKonto){
+    if (!db){
+      meldungZeigen('Datenbank gerade nicht erreichbar — bitte später noch einmal versuchen.', true);
+      return;
+    }
+    var email = (emailFeld.value || '').trim();
+    var passwort = passFeld.value;   /* bleibt im Kopf der Funktion — nie gespeichert */
+    var anKnopf = document.getElementById('anmelden-knopf');
+    var zuKnopf = document.getElementById('konto-knopf');
+    meldungZeigen('');
+    if (!email){
+      meldungZeigen('Bitte gib eine E-Mail-Adresse an.', true);
+      return;
+    }
+    if (passwort.length < 6){
+      meldungZeigen('Das Passwort ist zu kurz — mindestens 6 Zeichen.', true);
+      return;
+    }
+    anKnopf.disabled = true;
+    zuKnopf.disabled = true;
+    var aufsicht = (istKonto)
+      ? db.auth.signUp({ email: email, password: passwort })
+      : db.auth.signInWithPassword({ email: email, password: passwort });
+    aufsicht.then(function(antwort){
+      if (antwort.error){
+        meldungZeigen(meldungVonFehler(antwort.error), true);
+        return;
+      }
+      passFeld.value = '';   /* das Passwort verschwindet sofort aus dem Feld */
+      if (istKonto && !antwort.data.session){
+        /* Klar: Konto angelegt, aber die E-Mail muss bestätigt werden. */
+        meldungZeigen('Bitte bestätige deine E-Mail-Adresse.', false);
+        return;
+      }
+      /* Die Sitzung kommt (oder kommt gleich) über onAuthStateChange —
+         zustandAnwenden zeigt dann den angemeldeten Zustand. */
+      meldungZeigen(istKonto ? 'Konto angelegt und angemeldet.' : 'Angemeldet.', false);
+    }).catch(function(fehler){
+      meldungZeigen(meldungVonFehler(fehler), true);
+    }).then(function(){
+      anKnopf.disabled = false;
+      zuKnopf.disabled = false;
+    });
+  }
+
+  document.getElementById('anmelden-knopf').addEventListener('click', function(){ authKnopfDruck(false); });
+  document.getElementById('konto-knopf').addEventListener('click', function(){ authKnopfDruck(true); });
+  document.getElementById('abmelden-knopf').addEventListener('click', function(){
+    if (!db) return;
+    /* scope 'local': nur dieses Gerät meldet sich ab. */
+    db.auth.signOut({ scope: 'local' }).catch(function(fehler){
+      console.error('Datenbank meldet beim Abmelden:', fehler && fehler.message);
+    });
+  });
+
+  /* Beim Laden: gibt es schon eine Sitzung (z. B. von gestern)? */
+  if (db){
+    db.auth.getSession().then(function(antwort){
+      var sitzung = antwort.data && antwort.data.session;
+      zustandAnwenden(!!sitzung, sitzung);
+    });
+    /* Jede Änderung der Sitzung (Anmelden, Abmelden, Verfallen) anwenden. */
+    db.auth.onAuthStateChange(function(ereignis, sitzung){
+      if (ereignis === 'SIGNED_IN' || ereignis === 'SIGNED_OUT'){
+        zustandAnwenden(ereignis === 'SIGNED_IN', sitzung);
+      }
+    });
+  } else {
+    zustandAnwenden(false, null);
+  }
+})();
 </script>
 
 <script>

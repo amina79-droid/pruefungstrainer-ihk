@@ -122,7 +122,8 @@ body{
 /* Fokus sichtbar (Tastatur-Bedienung) und deaktivierte Elemente */
 .btn:focus-visible, input[type="text"]:focus-visible, textarea:focus-visible,
 select:focus-visible, summary:focus-visible, nav.reiter button:focus-visible,
-.rechner-tasten button:focus-visible{
+.rechner-tasten button:focus-visible, input[type="email"]:focus-visible,
+input[type="password"]:focus-visible{
   outline:2px solid var(--farbe-haupt-text);outline-offset:2px;
 }
 [disabled]{opacity:.5;cursor:not-allowed;}
@@ -360,3 +361,27 @@ blockquote{margin:calc(.5 * var(--abstand)) 0;padding-left:var(--abstand);
   border-left:4px solid var(--farbe-rand);color:var(--farbe-text-leise);}
 footer{max-width:var(--breite-maximum);margin:0 auto;padding:var(--abstand);
   font-size:var(--text-normal);color:var(--farbe-text-leise);}
+
+/* ---------- Anmelde-Leiste (Supabase Auth, siehe DESIGN.md) ----------
+   Karte unter dem Kopfbanner: mit E-Mail und Passwort an- und abmelden.
+   Felder sehen aus wie das Eingabefeld mit Beschriftung, beide Aktionen
+   sind Neben-Knöpfe. Sichtbarkeiten steuern die Body-Klassen. */
+.anmelde-leiste{max-width:var(--breite-maximum);margin:var(--abstand) auto 0;
+  width:100%;background:var(--farbe-flaeche);border:1px solid var(--farbe-rand);
+  border-radius:var(--ecke);padding:var(--abstand);}
+.anmelde-feld{margin:0 0 calc(.5 * var(--abstand));}
+.anmelde-feld label{display:block;margin-bottom:calc(.25 * var(--abstand));
+  font-weight:600;}
+.anmelde-feld input{width:100%;max-width:420px;min-height:44px;
+  padding:calc(.5 * var(--abstand)) calc(.75 * var(--abstand));
+  font-size:var(--text-normal);border:1px solid var(--farbe-rand);
+  border-radius:var(--ecke);font-family:inherit;background:var(--farbe-flaeche);
+  color:var(--farbe-text);}
+.anmelde-status-text{margin:0 0 calc(.5 * var(--abstand));}
+#anmeldung-meldung{margin:calc(.5 * var(--abstand)) 0 0;}
+/* Sichtbarkeit nach den Hausregeln: Formulare und Knöpfe, die ohne
+   Anmeldung verboten sind, verschwinden (Lesen bleibt ja erlaubt). */
+.ohne-anmeldung .nur-angemeldet{display:none !important;}
+.mit-anmeldung .nur-ohne-anmeldung{display:none !important;}
+/* Eigene Einträge tragen in den Listen den Nachsatz „von dir". */
+.von-dir-zeichen{color:var(--farbe-haupt-text);font-weight:700;}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hausregel-Test — direkter Besuch an der Datenbank</title>
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=8">
 <style>
   /* Nur Tokens aus styles.css — keine festen Farbwerte (DESIGN.md) */
   .erfolg{color:var(--farbe-erfolg);}
@@ -18,14 +18,17 @@
 <body>
 <header>
   <h1>Hausregel-Test</h1>
-  <p class="kopf-beschreibung">Diese Seite besucht die Datenbank direkt und ohne Anmeldung —
-  also wie ein Fremder, der nur die Adresse kennt. Sie probiert die vier Hausregeln
+  <p class="kopf-beschreibung">Diese Seite besucht die Datenbank direkt — mit genau der
+  Anmeldung, die in diesem Browser gespeichert ist (auf der Trainer-Seite angemeldet:
+  dann auch hier angemeldet, sonst wie ein Fremder). Sie probiert die vier Hausregeln
   der Reihe nach an der Tabelle <strong>person</strong> aus und zeigt zu jeder Probe,
   ob sie klappt oder verboten ist — und ob das zu den Hausregeln passt.</p>
 </header>
 <main>
-  <p class="hinweis">Hausregeln: Lesen: <strong>alle</strong> · Eintragen: <strong>alle</strong> ·
-  Ändern: <strong>niemand</strong> · Löschen: <strong>niemand</strong></p>
+  <p class="hinweis">Hausregeln (Stand 8. Dezember 2026): Lesen: <strong>alle</strong> ·
+  Eintragen: <strong>nur Angemeldete</strong> ·
+  Ändern: <strong>nur der Besitzer</strong> ·
+  Löschen: <strong>nur der Besitzer</strong></p>
   <p><button class="btn" id="knopf">Test starten</button>
      <span class="db-status" id="gesamtergebnis" aria-live="polite"></span></p>
   <p class="db-status" id="verlauf" aria-live="polite"></p>
@@ -39,10 +42,11 @@
       </tbody>
     </table>
   </div>
-  <p class="hinweis leise" id="notiz">Hinweis: Wenn „Eintragen“ verboten ist, probiert die Seite
-  zusätzlich „Ändern“ und „Löschen“ an der Zeile mit der kleinsten id (beim Ändern wird ein Feld
+  <p class="hinweis leise" id="notiz">Hinweis: Wenn „Eintragen“ verboten ist oder die Testzeile
+  jemand anderem gehört, probiert die Seite „Ändern“ und „Löschen“ trotzdem — die Datenbank sagt
+  dann nichts zurück, und die Seite zeigt „Das darfst du nicht.“ (beim Ändern wird ein Feld nur
   auf denselben Wert gesetzt). „Löschen“ wird nur angefasst, um das Verbot zu prüfen — nach den
-  Hausregeln darf dabei keine Zeile verschwinden.</p>
+  Hausregeln darf dabei keine fremde Zeile verschwinden.</p>
 </main>
 
 <script src="supabase.js"></script>
@@ -52,6 +56,24 @@ var db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 var KENNUNG = 'person-0000';
 var TESTNAME = 'Test von außen';
 var eintragenErlaubt = null;
+
+/* Welche Anmeldung hat dieser Browser? Die Seite übernimmt die Sitzung
+   desselben Ursprungs (Supabase Auth merkt sie im Browser-Speicher).
+   eigeneId = die eigene Konto-Kennung — sie entscheidet, ob eine Zeile
+   „von dir“ ist (Hausregel: Ändern und Löschen nur der Besitzer). */
+var angemeldetHier = false;
+var eigeneId = null;
+
+async function sitzungLesen(){
+  angemeldetHier = false;
+  eigeneId = null;
+  try {
+    var antwort = await db.auth.getSession();
+    var sitzung = antwort.data && antwort.data.session;
+    angemeldetHier = !!sitzung;
+    if (angemeldetHier && sitzung.user) eigeneId = sitzung.user.id;
+  } catch (e) { /* ohne Sitzung weiter — dann gilt: wie ein Fremder */ }
+}
 
 function zeileAnfuegen(probe, ergebnisText, gut, regelText, passt, notiz){
   var koerper = document.getElementById('zeilen');
@@ -78,7 +100,7 @@ async function probeLesen(zusatz){
   var klappt = !res.error;
   zeileAnfuegen('Lesen', klappt ? ('klappt — ' + res.count + ' Zeilen sichtbar') : 'verboten',
     klappt, 'alle (Lesen: alle)',
-    klappt, // Regel sagt: alle → klappt ist richtig
+    klappt, // Regel sagt: alle → klappt ist richtig (angemeldet oder nicht)
     (res.error ? ('Fehler-Code: ' + res.error.code) : '') + (zusatz || ''));
 }
 
@@ -87,32 +109,43 @@ async function probeEintragen(){
   var klappt = !res.error;
   eintragenErlaubt = klappt;
   zeileAnfuegen('Eintragen (Zeile „' + TESTNAME + '“)',
-    klappt ? 'klappt' : 'verboten', klappt, 'alle (Eintragen: alle)', klappt,
+    klappt ? 'klappt' : 'verboten', klappt, 'nur Angemeldete',
+    klappt === angemeldetHier, // Regel sagt: nur angemeldet → klappt genau dann, wenn angemeldet
     res.error ? ('Fehler-Code: ' + res.error.code) : '');
 }
 
-async function probeAendern(filterFeld, filterWert, setzWert, zusatz){
+/* Ändern und Löschen: die Seite prüft mit .select(), ob wirklich eine
+   Zeile betroffen war. Kam nichts zurück (Fehler oder keine Zeile),
+   zeigt sie „Das darfst du nicht.“ — die Datenbank hat das Verfahren
+   gestoppt. Passt ist die Probe dann, wenn das Ergebnis zur Besitzer-
+   Regel passt: nur die eigene Zeile (user_id = eigene Konto-Kennung)
+   darf sich ändern oder weggehen. */
+async function probeAendern(filterFeld, filterWert, setzWert, zusatz, eigeneZeile){
   var res = await db.from('person')
     .update({ angezeigter_name: setzWert })
     .eq(filterFeld, filterWert)
     .select();
-  var anzahl = res.error ? '—' : String(res.data ? res.data.length : 0);
+  var betroffen = !res.error && res.data && res.data.length > 0;
+  var erwartet = !!eigeneZeile;   // eigene Zeile → Ändern erlaubt erwartet
   zeileAnfuegen('Ändern (Feld auf den alten Wert, Filter „' + String(filterWert) + '“)',
-    res.error ? 'verboten' : ('geändert: ' + anzahl + ' Zeilen'), !res.error,
-    'niemand (Ändern: niemand)', !!res.error, // Regel sagt: niemand → verboten ist richtig
-    (res.error ? ('Fehler-Code: ' + res.error.code) : '') + (zusatz ? (res.error ? '' : ' · ') + zusatz : ''));
+    res.error ? 'verboten' : (betroffen ? ('geändert: ' + res.data.length + ' Zeilen') : 'Das darfst du nicht.'),
+    betroffen,
+    'nur der Besitzer', betroffen === erwartet,
+    (res.error ? ('Fehler-Code: ' + res.error.code) : '') + (zusatz ? ' · ' + zusatz : ''));
 }
 
-async function probeLoeschen(filterFeld, filterWert, zusatz){
+async function probeLoeschen(filterFeld, filterWert, zusatz, eigeneZeile){
   var res = await db.from('person')
     .delete()
     .eq(filterFeld, filterWert)
     .select();
-  var anzahl = res.error ? '—' : String(res.data ? res.data.length : 0);
+  var betroffen = !res.error && res.data && res.data.length > 0;
+  var erwartet = !!eigeneZeile;   // eigene Zeile → Löschen erlaubt erwartet
   zeileAnfuegen('Löschen (Filter „' + String(filterWert) + '“)',
-    res.error ? 'verboten' : ('gelöscht: ' + anzahl + ' Zeilen'), !res.error,
-    'niemand (Löschen: niemand)', !!res.error, // Regel sagt: niemand → verboten ist richtig
-    (res.error ? ('Fehler-Code: ' + res.error.code) : '') + (zusatz ? (res.error ? '' : ' · ') + zusatz : ''));
+    res.error ? 'verboten' : (betroffen ? ('gelöscht: ' + res.data.length + ' Zeilen') : 'Das darfst du nicht.'),
+    betroffen,
+    'nur der Besitzer', betroffen === erwartet,
+    (res.error ? ('Fehler-Code: ' + res.error.code) : '') + (zusatz ? ' · ' + zusatz : ''));
 }
 
 document.getElementById('knopf').addEventListener('click', async function(){
@@ -121,6 +154,7 @@ document.getElementById('knopf').addEventListener('click', async function(){
   document.getElementById('zeilen').innerHTML = '';
   document.getElementById('gesamtergebnis').textContent = '';
   try {
+    await sitzungLesen();
     // Aufräumen: Reste von einem früheren Durchlauf des selben Tests wegräumen.
     // Ist der Versuch verboten, ist das in Ordnung — wir ignorieren das Ergebnis.
     await db.from('person').delete().eq('kennung', KENNUNG);
@@ -128,22 +162,26 @@ document.getElementById('knopf').addEventListener('click', async function(){
     await probeLesen();
     await probeEintragen();
     if (eintragenErlaubt){
+      // Die Testzeile gehört der angemeldeten Person (user_id wird von der
+      // Datenbank selbst gesetzt) — Ändern und Löschen sind erwartet erlaubt.
       // Ändern: dasselbe Feld auf den Wert, den es schon hat (kein echter Inhaltssprung)
-      await probeAendern('kennung', KENNUNG, TESTNAME, 'an der eigenen Testzeile');
-      await probeLoeschen('kennung', KENNUNG, 'die eigene Testzeile');
+      await probeAendern('kennung', KENNUNG, TESTNAME, 'an der eigenen Testzeile', true);
+      await probeLoeschen('kennung', KENNUNG, 'die eigene Testzeile', true);
     } else {
       // Ersatz-Durchlauf: kleinste Zeile herausrufen und daran Ändern/Löschen probieren
       var res = await db.from('person')
-        .select('id, angezeigter_name')
+        .select('id, angezeigter_name, user_id')
         .order('id', { ascending: true })
         .limit(1);
       if (!res.error && res.data.length > 0){
         var kleinste = res.data[0];
+        // Ist das die eigene Zeile? Nur dann sind Ändern/Löschen erlaubt.
+        var eigeneZeile = !!eigeneId && kleinste.user_id === eigeneId;
         // Das Feld nur auf den Wert setzen, den es schon hat — nichts wird anders.
         await probeAendern('id', kleinste.id, kleinste.angezeigter_name,
-          'Ersatz-Durchlauf an der Zeile mit der kleinsten id (id ' + kleinste.id + ')');
+          'Ersatz-Durchlauf an der Zeile mit der kleinsten id (id ' + kleinste.id + ')', eigeneZeile);
         await probeLoeschen('id', kleinste.id,
-          'Ersatz-Durchlauf an der Zeile mit der kleinsten id (id ' + kleinste.id + ')');
+          'Ersatz-Durchlauf an der Zeile mit der kleinsten id (id ' + kleinste.id + ')', eigeneZeile);
       } else {
         zeileAnfuegen('Ersatz-Durchlauf', 'verboten', false, '—', false,
           'Die Zeile mit der kleinsten id ließ sich nicht lesen, um Ändern/Löschen zu probieren.');

@@ -144,8 +144,10 @@ Felder:
 - **Sehen:** dieselben Hausregeln wie bei Versuch — in der Datenbank
   darf heute jeder lesen; in der App sieht eine Person die Notizen zur
   eigenen Person-Kennung.
-- **Ändern/Löschen:** niemand (auch die App nicht). Eine korrigierte Notiz
-  ist einfach ein neuer Eintrag — die alte bleibt in der Geschichte.
+- **Ändern/Löschen:** nach den neuen Hausregeln (8. Dezember 2026, siehe
+  unten) darf der Besitzer das — die App macht es bewusst nicht: Eine
+  korrigierte Notiz ist einfach ein neuer Eintrag — die alte bleibt in
+  der Geschichte.
 
 ---
 
@@ -169,8 +171,9 @@ Felder:
 
 **Wer darf das sehen/ändern?**
 - **Sehen:** dieselben Hausregeln wie bei Notiz und Versuch.
-- **Ändern/Löschen:** niemand. Ein versehentlicher Haken bleibt — das ist
-  mit der Hausregel (kein Ändern, kein Löschen) heute so gewollt.
+- **Ändern/Löschen:** nach den neuen Hausregeln (8. Dezember 2026, siehe
+  unten) darf der Besitzer das — die App macht es bewusst nicht: Ein
+  versehentlicher Haken bleibt.
 
 ---
 
@@ -183,32 +186,49 @@ aber es gehört hier hin, damit es später bei echten Antworten bedacht wird.
 
 ---
 
-## Hausregeln für die Datenbank (Stand: 7. Dezember 2026)
+## Hausregeln für die Datenbank (Stand: 8. Dezember 2026)
 
-Für die Tabellen in `datenbank.sql` (Supabase) gilt **heute** dieser eine Satz
-Regeln für die Rollen `anon` und `authenticated` („alle"):
+Seit der Anmeldung mit **Supabase Auth** (8. Dezember 2026) gehört jede Zeile
+einer angemeldeten Person: In der neuen Spalte `user_id` steht die Kennung des
+Kontos, zu dem die Zeile gehört. **Besitzer** heißt in diesem Abschnitt immer:
+genau diese Person.
+
+Für die Tabellen in `datenbank.sql` (Supabase — `person`, `versuch`, `notiz`,
+`notiz_erledigt`) gilt **heute** dieser eine Satz Regeln:
 
 | Aktion | Regel |
 |---|---|
-| Lesen | alle |
-| Eintragen | alle |
-| Ändern | niemand |
-| Löschen | niemand |
+| Lesen | alle (Rollen `anon` und `authenticated`) |
+| Eintragen | nur Angemeldete (Rolle `authenticated`) |
+| Ändern | nur der Besitzer (`authenticated` und eigene `user_id`) |
+| Löschen | nur der Besitzer (`authenticated` und eigene `user_id`) |
 
-Es gibt also zu jeder erlaubten Aktion genau eine Policy, danach `revoke all`
-und `grant` nur für Lesen und Eintragen. Für Ändern und Löschen existieren
-weder Policy noch Recht — auch die App darf heute nichts überschreiben.
-Später (mit Login) wird das schärfer: dann darf eine Person nur die eigenen
-Zeilen lesen und ändern.
+Dazu im Einzelnen:
 
-Diese Hausregeln sind in `datenbank.sql` umgesetzt (Stand: 7. Dezember 2026):
-pro Tabelle zuerst `revoke all` für `anon` und `authenticated`, dann `grant`
-nur für Lesen (select) und Eintragen (insert — dazu USAGE auf dem Nummern-Zähler
-der id-Spalte), und je eine Lesen- und eine Eintragen-Policy für beide Rollen.
-Für Ändern und Löschen gibt es dort weder Policy noch Recht. Die Tabellen sind
-die zwei wichtigsten Dinge aus dieser Datei: Ding 1 (Nutzende Person → Tabelle
-`person`) und Ding 2 (Versuch → Tabelle `versuch`). Seit 7. Dezember 2026
-gehören auch die Tabelle `notiz` dazu (Ding 6 — Notiz zur Aufgabe) und —
-ebenfalls seit 7. Dezember 2026 — die Tabelle `notiz_erledigt` (Ding 7 —
-Erledigt-Haken zu einer Notiz), jeweils mit denselben Regeln und demselben
-Aufbau.
+- **Der Besitzer kann niemand fälschen oder ändern.** Beim Eintragen prüft
+  die Datenbank, dass `user_id` die eigene Kennung ist (`user_id is not
+  distinct from (select auth.uid())`). Beim Ändern ist die Spalte `user_id`
+  — wie die `id` — gar nicht freigegeben; freigegeben sind nur die Spalten
+  mit den eigentlichen Daten.
+- **Ändern und Löschen gehen nur bei Einträgen, die man auch lesen darf.**
+  Weil „Lesen = alle" gilt, trifft das auf jede Zeile zu, die dem Besitzer
+  gehört. Für „niemand" gibt es weder Policy noch `grant`.
+- **Alte Einträge ohne Besitzer** (eingetragen vor der Anmeldung, `user_id`
+  = leer) **bleiben stehen**: alle dürfen sie lesen, ändern oder löschen
+  kann sie niemand.
+
+Umsetzung in `datenbank.sql` **Block 13**: zuerst die Spalte `user_id` plus
+Index je Tabelle, dann löscht eine Schleife (über `pg_policies`) **alle**
+Policies dieser Tabellen — auch solche, die nicht in der Datei stehen —,
+und `revoke` nimmt alle Rechte von `anon` und `authenticated` zurück. Danach
+bekommt jede erlaubte Aktion genau eine Policy und per `grant` genau die
+passenden Rechte: Lesen = `select` für beide Rollen; Eintragen = `insert`
+nur für `authenticated` (dazu USAGE auf dem Nummern-Zähler der id-Spalte);
+Ändern = `update` nur auf den Datenspalten, nie `id` und nie `user_id`;
+Löschen = `delete` nur für `authenticated`. Der Block ist mehrfach
+ausführbar.
+
+Die App ist noch so gebaut wie vorher: Sie trägt Übungsstände und Notizen
+als **neue Zeilen** ein (Geschichte) und ändert oder löscht von sich aus
+keine Zeilen. Die schärferen Ändern/Löschen-Regeln sorgen nur dafür, dass
+jede Besitzerin das kann — und sonst niemand.

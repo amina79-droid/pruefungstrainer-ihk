@@ -312,3 +312,223 @@ begin
   end if;
 end$$;
 
+-- ------------------------------------------------------------------
+-- Block 13 (8. Dezember 2026): Anmeldung mit Supabase Auth — jede
+-- Zeile bekommt eine Besitzerin, und die Hausregeln werden schärfer.
+-- Alt (7.12.): Lesen = alle, Eintragen = alle, Ändern = niemand,
+-- Löschen = niemand.
+-- Neu (8.12.): Lesen = alle, Eintragen = nur Angemeldete,
+-- Ändern = nur der Besitzer, Löschen = nur der Besitzer.
+-- „Alle" heißt: die Rollen anon und authenticated. „Nur Angemeldete"
+-- heißt: nur die Rolle authenticated. „Nur der Besitzer" heißt:
+-- Rolle authenticated und (select auth.uid()) = user_id.
+-- ------------------------------------------------------------------
+
+-- Teil 1: Besitzer-Spalte user_id je Tabelle (mit „add column if not
+-- exists", also mehrfach ausführbar). Die Voreinstellung auth.uid()
+-- trägt beim Eintragen automatisch die Kontokennung der angemeldeten
+-- Person ein — niemand kann eine fremde Besitzerin vortäuschen. Der
+-- Verweis auf auth.users mit on delete cascade heißt: Wird ein Konto
+-- gelöscht, verschwinden auch seine Zeilen. Alte Zeilen ohne
+-- Besitzerin bekommen user_id = null und bleiben stehen. Der Index
+-- macht das Suchen nach „allen Zeilen einer Person" schnell.
+alter table public.person
+  add column if not exists user_id uuid default auth.uid()
+  references auth.users (id) on delete cascade;
+alter table public.versuch
+  add column if not exists user_id uuid default auth.uid()
+  references auth.users (id) on delete cascade;
+alter table public.notiz
+  add column if not exists user_id uuid default auth.uid()
+  references auth.users (id) on delete cascade;
+alter table public.notiz_erledigt
+  add column if not exists user_id uuid default auth.uid()
+  references auth.users (id) on delete cascade;
+
+create index if not exists person_user_id_idx on public.person (user_id);
+create index if not exists versuch_user_id_idx on public.versuch (user_id);
+create index if not exists notiz_user_id_idx on public.notiz (user_id);
+create index if not exists notiz_erledigt_user_id_idx
+  on public.notiz_erledigt (user_id);
+
+-- Teil 2: ALLE Policies dieser vier Tabellen löschen — auch solche,
+-- die im Dashboard nachgetragen wurden und in dieser Datei nicht
+-- stehen. Die Schleife liest pg_policies (das Register aller
+-- Policies) und löscht jeden Eintrag, der zu unseren vier Tabellen
+-- gehört.
+do $$
+declare
+  p record;
+begin
+  for p in
+    select tablename, policyname
+    from pg_policies
+    where schemaname = 'public'
+      and tablename in ('person', 'versuch', 'notiz', 'notiz_erledigt')
+  loop
+    execute format('drop policy if exists %I on public.%I',
+                   p.policyname, p.tablename);
+  end loop;
+end$$;
+
+-- Teil 3: Alle alten Rechte wegnehmen — an den Tabellen und an ihren
+-- Nummern-Zählern (die gehören zum Eintragen dazu). Die neuen, genau
+-- passenden Rechte folgen in Teil 4. Row Level Security bleibt
+-- eingeschaltet (Blöcke 3, 10 und 11), daran ändert sich nichts.
+revoke all on public.person, public.versuch, public.notiz, public.notiz_erledigt
+  from anon, authenticated, public;
+revoke all on sequence public.person_id_seq, public.versuch_id_seq,
+                    public.notiz_id_seq, public.notiz_erledigt_id_seq
+  from anon, authenticated, public;
+
+-- Teil 4: Die neuen Rechte (grant) — genau die Hausregeln: Lesen für
+-- beide Rollen; Eintragen, Ändern und Löschen nur für Angemeldete.
+-- Beim Ändern sind nur die Datenspalten freigegeben, nie id und nie
+-- user_id — die Besitzerin kann also niemand übersehen. USAGE auf dem
+-- Nummern-Zähler gehört zum Eintragen dazu und bekommt nur noch die
+-- angemeldete Rolle. Die App ist heute so gebaut, dass sie selbst
+-- nichts ändert oder löscht — die Rechte erleichtern nur dem Besitzer
+-- (= der App im Auftrag der angemeldeten Person) das spätere Leben.
+grant select on public.person to anon, authenticated;
+grant insert on public.person to authenticated;
+grant update (angezeigter_name, ansprech_thema, zuletzt_geoeffnet_am)
+  on public.person to authenticated;
+grant delete on public.person to authenticated;
+
+grant select on public.versuch to anon, authenticated;
+grant insert on public.versuch to authenticated;
+grant update (person_kennung, thema,
+              antwort_a, antwort_b, antwort_c, antwort_d,
+              ampel_a, ampel_b, ampel_c, ampel_d,
+              punkte_a, punkte_b, punkte_c, punkte_d,
+              gesamtergebnis, stoppuhr_sekunden, stoppuhr_laeuft,
+              zuletzt_geaendert_am, stand)
+  on public.versuch to authenticated;
+grant delete on public.versuch to authenticated;
+
+grant select on public.notiz to anon, authenticated;
+grant insert on public.notiz to authenticated;
+grant update (person_kennung, thema, notiz)
+  on public.notiz to authenticated;
+grant delete on public.notiz to authenticated;
+
+grant select on public.notiz_erledigt to anon, authenticated;
+grant insert on public.notiz_erledigt to authenticated;
+grant update (person_kennung, notiz_id)
+  on public.notiz_erledigt to authenticated;
+grant delete on public.notiz_erledigt to authenticated;
+
+grant usage on sequence public.person_id_seq to authenticated;
+grant usage on sequence public.versuch_id_seq to authenticated;
+grant usage on sequence public.notiz_id_seq to authenticated;
+grant usage on sequence public.notiz_erledigt_id_seq to authenticated;
+
+-- Teil 5: Die neuen Policies — genau eine je erlaubter Aktion und
+-- Tabelle. Row Level Security bleibt an. Ändern und Löschen gehen nur
+-- bei Einträgen, die man auch lesen darf — weil „Lesen = alle" gilt,
+-- trifft das hier auf jede Zeile zu, die der Besitzerin gehört.
+
+-- Lesen = alle: jede Zeile ist für beide Rollen sichtbar, auch alte
+-- Zeilen ohne Besitzerin. Bei der Tabelle notiz heißt das zugleich:
+-- Die Realtime-Meldungen (Block 12) dürfen weiter zu allen Apps gehen.
+create policy person_lesen on public.person
+  for select
+  to anon, authenticated
+  using (true);
+
+create policy versuch_lesen on public.versuch
+  for select
+  to anon, authenticated
+  using (true);
+
+create policy notiz_lesen on public.notiz
+  for select
+  to anon, authenticated
+  using (true);
+
+create policy notiz_erledigt_lesen on public.notiz_erledigt
+  for select
+  to anon, authenticated
+  using (true);
+
+-- Eintragen = nur Angemeldete, und der Besitzer stimmt immer: user_id
+-- muss die eigene Kontokennung sein (das (select …) in Klammern baut
+-- die Prüfung besonders schnell). „is not distinct
+-- from" prüft auf Gleichheit — so kann niemand eine fremde Kennung
+-- eintragen und auch keine besitzerlose Zeile einschmuggeln.
+create policy person_eintragen on public.person
+  for insert
+  to authenticated
+  with check (user_id is not distinct from (select auth.uid()));
+
+create policy versuch_eintragen on public.versuch
+  for insert
+  to authenticated
+  with check (user_id is not distinct from (select auth.uid()));
+
+create policy notiz_eintragen on public.notiz
+  for insert
+  to authenticated
+  with check (user_id is not distinct from (select auth.uid()));
+
+create policy notiz_erledigt_eintragen on public.notiz_erledigt
+  for insert
+  to authenticated
+  with check (user_id is not distinct from (select auth.uid()));
+
+-- Ändern = nur der Besitzer: (select auth.uid()) = user_id steht
+-- sowohl in using (welche Zeile darf ich anfassen) als auch in with
+-- check (was darf dabei herauskommen).
+create policy person_aendern on public.person
+  for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+create policy versuch_aendern on public.versuch
+  for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+create policy notiz_aendern on public.notiz
+  for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+create policy notiz_erledigt_aendern on public.notiz_erledigt
+  for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+-- Löschen = nur der Besitzer. Alte Einträge ohne Besitzerin (user_id
+-- = null, vor der Anmeldung eingetragen) bleiben stehen: Lesen geht
+-- für alle, Ändern und Löschen geht bei ihnen für niemanden — null
+-- ist nicht gleich einer Kontokennung.
+create policy person_loeschen on public.person
+  for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+create policy versuch_loeschen on public.versuch
+  for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+create policy notiz_loeschen on public.notiz
+  for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+create policy notiz_erledigt_loeschen on public.notiz_erledigt
+  for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+-- Hinweis zur Mehrfach-Ausführung: Teil 1 trägt die Spalte nur neu
+-- ein, wenn sie fehlt (if not exists), Teil 2 löscht die Policies
+-- dieses Laufes beim nächsten Lauf wieder und Teil 5 legt sie neu an
+-- — der ganze Block läuft also mehrmals ohne Fehler durch.
+

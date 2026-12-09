@@ -665,3 +665,83 @@ create policy notiz_erledigt_eintragen on public.notiz_erledigt
 -- Block läuft also mehrmals ohne Fehler durch. Rechte (grant insert)
 -- und die übrigen Policies bleiben unverändert.
 -- ------------------------------------------------------------------
+
+-- ------------------------------------------------------------------
+-- Block 16 (9. Dezember 2026): Neue Tabelle ki_nutzung — der Zähler
+-- für das KI-Limit. Jeder „🤖 KI prüft"-Knopf trägt hier eine Zeile
+-- ein; daraus zählt die App die Anfragen der letzten 24 Stunden und
+-- stoppt bei 20. Hausregeln sind hier SCHÄRFER als bei den Einträgen:
+-- Lesen = nur der Besitzer, Eintragen = nur der Besitzer, Ändern =
+-- niemand, Löschen = niemand. Denn wer die Zeilen ändern oder löschen
+-- könnte, könnte sein eigenes Limit zurücksetzen — das ist der Sinn
+-- des Limits nicht. Mehrfach ausführbar: „if not exists", „if not
+-- exists" beim Index und „drop policy if exists" bei den Policies.
+-- ------------------------------------------------------------------
+
+-- Teil 1: Tabelle anlegen (mehrfach ausführbar über „if not exists").
+-- user_id wird durch die Voreinstellung auth.uid() beim Eintragen
+-- automatisch auf die eigene Kontokennung gesetzt — niemand kann eine
+-- fremde Besitzerin vortäuschen. Der Verweis auf auth.users mit on
+-- delete cascade heißt: Wird ein Konto gelöscht, verschwinden auch
+-- seine Zähler-Zeilen. „erstellt" trägt den Zeitpunkt von selbst ein.
+create table if not exists public.ki_nutzung (
+  id       bigint generated always as identity primary key,
+  user_id  uuid not null default auth.uid()
+           references auth.users (id) on delete cascade,
+  erstellt timestamptz not null default now()
+);
+
+-- Teil 2: Row Level Security einschalten — die Tabelle prüft bei jedem
+-- Zugriff Regeln (mehrfach ausführbar).
+alter table public.ki_nutzung enable row level security;
+
+-- Teil 3: Index über user_id und erstellt — die App fragt immer
+-- „die Zeilen meines Kontos der letzten 24 Stunden", genau dafür ist
+-- dieser Index schnell (mehrfach ausführbar über „if not exists").
+create index if not exists ki_nutzung_user_id_erstellt_idx
+  on public.ki_nutzung (user_id, erstellt);
+
+-- Teil 4: ALLE Rechte wegnehmen, dann genau die Hausregeln geben.
+revoke all on public.ki_nutzung from anon, authenticated, public;
+revoke all on sequence public.ki_nutzung_id_seq from anon, authenticated, public;
+
+-- Teil 5: Die neuen Rechte (grant). Die Rolle anon bekommt NICHTS,
+-- die Rolle authenticated nur Lesen (select) und Eintragen (insert) —
+-- dazu USAGE auf dem Nummern-Zähler der id-Spalte, der zum Eintragen
+-- gehört. Ändern (update) und Löschen (delete) bekommt NIEMAND: dafür
+-- gibt es bewusst weder grant noch Policy, damit niemand sein Limit
+-- zurücksetzen kann.
+grant select, insert on public.ki_nutzung to authenticated;
+grant usage on sequence public.ki_nutzung_id_seq to authenticated;
+
+-- Teil 6: Die Policies — genau eine je erlaubter Aktion, beide nur
+-- für Angemeldete. (mehrfach ausführbar über „drop policy if exists".)
+
+-- Lesen = nur der Besitzer: sichtbar sind nur die eigenen Zähler-
+-- Zeilen. Das (select …) in Klammern baut die Prüfung besonders
+-- schnell.
+drop policy if exists ki_nutzung_lesen on public.ki_nutzung;
+create policy ki_nutzung_lesen on public.ki_nutzung
+  for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+-- Eintragen = nur der Besitzer: user_id muss die eigene Kontokennung
+-- sein („is not distinct from" prüft auf Gleichheit — so kann niemand
+-- eine fremde Kennung eintragen und auch keine besitzerlose Zeile
+-- einschmuggeln).
+drop policy if exists ki_nutzung_eintragen on public.ki_nutzung;
+create policy ki_nutzung_eintragen on public.ki_nutzung
+  for insert
+  to authenticated
+  with check (user_id is not distinct from (select auth.uid()));
+
+-- Ändern und Löschen: dafür gibt es bewusst weder Policy noch grant —
+-- niemand kann eine Zähler-Zeile ändern oder löschen, also auch das
+-- Limit nicht zurücksetzen.
+
+-- Hinweis zur Mehrfach-Ausführung: Teil 1 legt die Tabelle nur neu an,
+-- wenn sie fehlt, Teil 3 den Index nur, wenn er fehlt, und Teil 6
+-- löscht die Policies dieses Laufes beim nächsten Lauf wieder und legt
+-- sie neu an — der ganze Block läuft also mehrmals ohne Fehler durch.
+-- ------------------------------------------------------------------

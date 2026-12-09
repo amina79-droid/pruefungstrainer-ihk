@@ -39,6 +39,17 @@ Die App ist ein Prüfungstrainer für die IHK-Weiterbildung (Technische Betriebs
 - Nur Testkonten mit meinen eigenen Adressen. Schick selbst keine Anfragen an Supabase, leg keine Konten an und verschick keine Mails. Testen mache ich im Browser.
 - Jeder Block in `datenbank.sql` lässt sich mehrmals ohne Fehler ausführen. Neue Spalten, die man ändern darf, bekommen ein eigenes `grant update`.
 
+## KI
+
+- Meine App fragt Mistral nur über den Helfer `api/ki.js`. Der Schlüssel steht nur bei Vercel als `MISTRAL_API_KEY`. Im Code steht nur `process.env.MISTRAL_API_KEY` in `api/ki.js`, nie ein Wert, nie im Browser, nie in einer Datei im Ordner. `api.mistral.ai` kommt nur in `api/ki.js` vor.
+- Kein `vercel env pull`, kein `vercel dev`. Du holst nie Werte von Vercel in den Ordner.
+- Der Helfer nimmt nur Angemeldete an, begrenzt Fragen auf 2000 Zeichen und Antworten auf 400 Token und hat ein Limit von 20 Anfragen pro Person in 24 Stunden (Tabelle `ki_nutzung`). Klappt das Zählen nicht, fragt er Mistral nicht.
+- Modell, System-Prompt und max_tokens stehen nur in `api/ki.js`. Der Browser schickt nur den Text.
+- Antworten der KI zeigt die App nur als Text, nie als HTML. Sie lösen nichts aus und ändern keine Daten.
+- Schlüssel, Ausweise, Fragen und Antworten kommen nie ins Log oder in die Konsole.
+- Du schickst selbst keine Anfragen an Supabase oder Mistral und legst keine Konten an. Getestet wird im Browser auf der Live-Adresse.
+- Keine Pakete, keine `package.json`.
+
 ## Regeln für den Umgang
 
 - Antworte auf Deutsch und in einfacher Sprache — die Nutzerin ist Anfängerin.

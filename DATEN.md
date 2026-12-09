@@ -212,6 +212,34 @@ Felder:
 
 ---
 
+## Ding 9: KI-Nutzungs-Zähler (seit 9. Dezember 2026)
+
+Die KI-Bewertung („🤖 KI prüft") ist auf **20 Anfragen in 24 Stunden** pro
+Person begrenzt. Um das zu zählen, trägt die App bei **jeder** KI-Anfrage
+eine Zeile in der Tabelle `ki_nutzung` (`datenbank.sql` Block 16) ein —
+auf den Knopfdruck selbst, ohne dass dafür etwas ausgefüllt werden muss.
+Daraus zählt die App die Zeilen des eigenen Kontos der letzten 24 Stunden;
+sind es schon 20, bleibt der Knopf ausgeschaltet, bis die ältesten Zeilen
+aus dem Zeitfenster fallen. Die Zeilen selbst werden **nicht** zurück-
+gesetzt — gezählt wird nur innerhalb des Zeitfensters.
+
+Felder:
+
+| Feld | Beispiel (erfunden) |
+|---|---|
+| Kontokennung (`user_id` = `user_id` des Kontos) | `9f1c…` (eine lange Zeichenfolge) |
+| Erstellt am (die KI-Anfrage) | `2026-12-09 14:20` |
+
+**Wer darf das sehen/ändern?**
+- **Sehen und Eintragen:** nur der Besitzer — die Datenbank prüft bei
+  beidem `(select auth.uid()) = user_id`. Die App fragt nur die eigenen
+  Zeilen nach; was ein anderer lernt und wie oft die KI für ihn prüft,
+  sieht niemand.
+- **Ändern und Löschen:** niemand (kein `grant`, keine Policy), auch der
+  Besitzer nicht — sonst könnte man sein eigenes Limit zurücksetzen.
+
+---
+
 ## Wer die Daten bei der KI-Bewertung sonst noch sieht
 
 Beim „🤖 KI prüft"-Knopf schickt der Server-Teil die getippte Antwort plus
@@ -243,6 +271,13 @@ nicht die Spalte `user_id`, sondern der Primärschlüssel `id` selbst — und
 es gilt eine eigene Hausregel: **Anlegen und Ändern nur der Besitzer**
 (`(select auth.uid()) = id`, mit `with check`), **Löschen = niemand**
 (kein `grant`, keine Policy). Lesen gilt wie bei den Einträgen: alle.
+
+**Ausnahme `ki_nutzung` (Block 16):** Bei dem Zähler für die KI-Anfragen
+gilt eine **eigene, schärfere** Hausregel: **Lesen und Eintragen nur der
+Besitzer** (`(select auth.uid()) = user_id` bzw. `user_id is not distinct
+from (select auth.uid())`), **Ändern und Löschen = niemand** (kein
+`grant`, keine Policy) — sonst könnte man sein Limit von 20 in 24 Stunden
+zurücksetzen. Die Rolle `anon` bekommt bei dieser Tabelle gar nichts.
 
 **Schärfer seit Block 15 (8. Dezember 2026):** Beim Eintragen eines
 Erledigt-Hakens in `notiz_erledigt` muss die abgehakte Notiz **demselben

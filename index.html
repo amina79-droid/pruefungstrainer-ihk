@@ -490,6 +490,26 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
   </div>
 
   <div class="karte">
+    <h3>Mit KI prüfen</h3>
+    <p class="hinweis">Schreibe deine Antwort auf die Prüfungsaufgabe hier in das
+    große Feld — die KI liest sie und sagt kurz, was gut ist und was fehlt.</p>
+    <!-- Nur angemeldet (Hausregel): Zähler und Prüfung gibt es nur für
+         Angemeldete — der Server prüft den Ausweis noch einmal selbst. -->
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="zuschlag-ki-mit-feld">Deine Antwort auf die Prüfungsaufgabe (mehrzeilig möglich)</label>
+      <textarea id="zuschlag-ki-mit-feld" maxlength="2000"></textarea>
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-ki-mit-knopf"
+      onclick="kiMitPruefen('zuschlag')">🤖 Mit KI prüfen</button>
+    <span class="speicher-hinweis" id="zuschlag-ki-mit-hinweis" aria-live="polite"></span>
+    <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
+    Mistral AI, eine Firma aus Frankreich. Schreib keine Namen, Mail-Adressen oder
+    anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
+    <div class="bewertung" id="zuschlag-ki-mit-antwort"></div>
+    <p class="hinweis" id="zuschlag-ki-mit-rest" aria-live="polite"></p>
+  </div>
+
+  <div class="karte">
     <h3>Deine letzten Übungsstände</h3>
     <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
     Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
@@ -895,6 +915,26 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
   </div>
 
   <div class="karte">
+    <h3>Mit KI prüfen</h3>
+    <p class="hinweis">Schreibe deine Antwort auf die Prüfungsaufgabe hier in das
+    große Feld — die KI liest sie und sagt kurz, was gut ist und was fehlt.</p>
+    <!-- Nur angemeldet (Hausregel): Zähler und Prüfung gibt es nur für
+         Angemeldete — der Server prüft den Ausweis noch einmal selbst. -->
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="deckung-ki-mit-feld">Deine Antwort auf die Prüfungsaufgabe (mehrzeilig möglich)</label>
+      <textarea id="deckung-ki-mit-feld" maxlength="2000"></textarea>
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="deckung-ki-mit-knopf"
+      onclick="kiMitPruefen('deckung')">🤖 Mit KI prüfen</button>
+    <span class="speicher-hinweis" id="deckung-ki-mit-hinweis" aria-live="polite"></span>
+    <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
+    Mistral AI, eine Firma aus Frankreich. Schreib keine Namen, Mail-Adressen oder
+    anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
+    <div class="bewertung" id="deckung-ki-mit-antwort"></div>
+    <p class="hinweis" id="deckung-ki-mit-rest" aria-live="polite"></p>
+  </div>
+
+  <div class="karte">
     <h3>Deine letzten Übungsstände</h3>
     <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
     Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
@@ -1261,6 +1301,26 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     <p class="hinweis" id="breakeven-notiz-anzahl" aria-live="polite"></p>
     <ul class="notiz-liste" id="breakeven-notiz-liste" hidden></ul>
     <p class="hinweis" id="breakeven-notiz-leer">Noch keine Notiz gemerkt.</p>
+  </div>
+
+  <div class="karte">
+    <h3>Mit KI prüfen</h3>
+    <p class="hinweis">Schreibe deine Antwort auf die Prüfungsaufgabe hier in das
+    große Feld — die KI liest sie und sagt kurz, was gut ist und was fehlt.</p>
+    <!-- Nur angemeldet (Hausregel): Zähler und Prüfung gibt es nur für
+         Angemeldete — der Server prüft den Ausweis noch einmal selbst. -->
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="breakeven-ki-mit-feld">Deine Antwort auf die Prüfungsaufgabe (mehrzeilig möglich)</label>
+      <textarea id="breakeven-ki-mit-feld" maxlength="2000"></textarea>
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="breakeven-ki-mit-knopf"
+      onclick="kiMitPruefen('breakeven')">🤖 Mit KI prüfen</button>
+    <span class="speicher-hinweis" id="breakeven-ki-mit-hinweis" aria-live="polite"></span>
+    <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
+    Mistral AI, eine Firma aus Frankreich. Schreib keine Namen, Mail-Adressen oder
+    anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
+    <div class="bewertung" id="breakeven-ki-mit-antwort"></div>
+    <p class="hinweis" id="breakeven-ki-mit-rest" aria-live="polite"></p>
   </div>
 
   <div class="karte">
@@ -1929,6 +1989,114 @@ function kiPruefen(thema, teil){
         'Die KI-Auswertung ist gerade nicht erreichbar — bitte später noch einmal versuchen.', teil);
   });
 }
+
+/* ---------- Freie KI-Prüfung über den Server-Teil /api/ki ----------
+   Die Person schreibt ihre Antwort in ein großes Feld; der Server-Teil
+   prüft zuerst die Anmeldung (der Ausweis aus der Supabase-Sitzung geht
+   für die Prüfung nur an Supabase, nie an Mistral), zählt das Limit
+   (20 Anfragen in 24 Stunden, Tabelle ki_nutzung) und fragt dann Mistral.
+   Fragen, Ausweise und Antworten werden nie in die Konsole geschrieben. */
+var KI_MIT_BESCHRIFTUNG = '🤖 Mit KI prüfen';
+var KI_MIT_LAEUFT = {};
+
+/* Kleine Nachricht neben dem Knopf (wie beim Notiz-Merken): nur Text
+   über textContent, keine Farbfläche. */
+function kiMitHinweis(thema, text, fehler){
+  var h = document.getElementById(thema + '-ki-mit-hinweis');
+  if (!h) return;
+  if (!text){
+    h.classList.remove('sichtbar');
+    h.textContent = '';
+    h.style.color = '';
+    return;
+  }
+  h.textContent = text;
+  h.style.color = fehler ? 'var(--farbe-fehler)' : '';
+  h.classList.add('sichtbar');
+}
+
+function kiMitPruefen(thema){
+  if (!angemeldet || !db){
+    /* Hausregel: nur Angemeldete. (Der Knopf ist ohne Anmeldung ohnehin
+       nicht sichtbar — das hier ist die zweite Sicherheit.) */
+    kiMitHinweis(thema, 'Zum Prüfen mit der KI melde dich oben an', true);
+    return;
+  }
+  if (KI_MIT_LAEUFT[thema]) return;   /* nur eine Anfrage je Thema zugleich */
+  var feld  = document.getElementById(thema + '-ki-mit-feld');
+  var knopf = document.getElementById(thema + '-ki-mit-knopf');
+  var box   = document.getElementById(thema + '-ki-mit-antwort');
+  var restZ = document.getElementById(thema + '-ki-mit-rest');
+  if (!feld || !knopf || !box) return;
+  var text = feld.value.trim();
+  /* Frage und Antwort nur in die Anfrage — nie in die Konsole. */
+  if (text === ''){
+    kiMitHinweis(thema, 'Erst etwas in das Feld schreiben', true);
+    return;
+  }
+  kiMitHinweis(thema, '');
+  box.classList.remove('sichtbar');
+  box.textContent = '';
+  box.style.borderColor = '';
+  if (restZ) restZ.textContent = '';
+  KI_MIT_LAEUFT[thema] = true;
+  knopf.disabled = true;
+  knopf.textContent = 'Die KI denkt …';
+  function fertig(){
+    KI_MIT_LAEUFT[thema] = false;
+    knopf.disabled = false;
+    knopf.textContent = KI_MIT_BESCHRIFTUNG;
+  }
+  function zeigen(inhalt, fehler){
+    /* Reiner Text über textContent — die Antwort der KI kommt nie über
+       innerHTML in die Seite. */
+    box.textContent = inhalt;
+    box.classList.add('sichtbar');
+    box.style.borderColor = fehler ? 'var(--farbe-fehler)' : '';
+    if (fehler && restZ) restZ.textContent = '';
+  }
+  db.auth.getSession().then(function(antwort){
+    var sitzung = antwort.data && antwort.data.session;
+    if (!sitzung || !sitzung.access_token){
+      fertig();
+      zeigen('Bitte melde dich an.', true);
+      return;
+    }
+    return fetch('/api/ki', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + sitzung.access_token
+      },
+      body: JSON.stringify({ text: text })
+    })
+    .then(function(helferAntwort){
+      return helferAntwort.json().catch(function(){ return null; })
+        .then(function(data){
+          fertig();
+          if (!data){
+            zeigen('Keine Verbindung. Versuch es gleich noch einmal.', true);
+            return;
+          }
+          if (helferAntwort.ok && typeof data.antwort === 'string' && data.antwort.trim() !== ''){
+            zeigen(data.antwort, false);
+            /* Der Rest vom KI-Limit (20 in 24 Stunden). */
+            if (restZ) restZ.textContent = (typeof data.rest === 'number')
+              ? 'Noch ' + data.rest + ' Anfragen frei' : '';
+            return;
+          }
+          /* Fehler: der deutsche Satz aus der Antwort des Helfers. */
+          zeigen((typeof data.fehler === 'string' && data.fehler)
+            ? data.fehler : 'Keine Verbindung. Versuch es gleich noch einmal.', true);
+        });
+    });
+  })
+  .catch(function(){
+    fertig();
+    zeigen('Keine Verbindung. Versuch es gleich noch einmal.', true);
+  });
+}
+
 
 /* ---------- Datenbank: der Übungsstand wandert nach Supabase ----------
    Lesen: Beim Öffnen wird die NEUESTE Zeile zum Thema geholt.

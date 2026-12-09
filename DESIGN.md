@@ -702,8 +702,48 @@ KI-Knopf unter dem „✅ Teil x) prüfen"-Knopf:
   des Teils; die Status-Box des Teils zeigt als Gesamtbild nur, wie viele
   Punkte der Teil von der KI bekommen hat (● Erfolg/Warnung/Fehler, Text
   „Teil a) von der KI geprüft — 4 / 4 Punkte").
-- Der große „Mit KI prüfen"-Knopf in der Auswerten-Karte bleibt zusätzlich
+- Der große „Mit KI prüfen“-Knopf in der Auswerten-Karte bleibt zusätzlich
   bestehen und prüft alle Teils auf einmal.
+
+### KI-Karte „Mit KI prüfen“ mit großem Antwort-Feld (seit 9. Dezember 2026)
+
+Eine Karte am Ende des Bearbeiten-Reiters jedes Themas (zwischen „Meine Notiz“
+und „Deine letzten Übungsstände“). Die Person schreibt ihre Antwort auf die
+Prüfungsaufgabe als freien Text in ein großes Feld; die KI prüft sie und sagt
+kurz, was gut ist und was fehlt. Die Karte erscheint **nur angemeldet**
+(Hausregel: die Prüfung läuft über `/api/ki`, der Server prüft den Ausweis der
+Sitzung) — ganz wie die Schreib-Teile des Notizbereichs.
+
+```
+[ Meine Notiz zu dieser Aufgabe ]
+────────────────────────────────────────
+Mit KI prüfen
+Schreibe deine Antwort auf die Prüfungsaufgabe … ← Hinweis (.hinweis)
+[ Feld mit Beschriftung oben ]               ← mehrzeilig (.notiz-zeile),
+                                               nur angemeldet
+[ 🤖 Mit KI prüfen ]                          ← Neben-Knopf (.btn zweit),
+                                               nur angemeldet
+Die KI bekommt nur, was du hier eingibst. …   ← Hinweis (.hinweis),
+                                               nur angemeldet
+[ Bewertung-Box: KI-Antwort, reiner Text ]    ← (.bewertung / .sichtbar)
+Noch 19 Anfragen frei                         ← (.hinweis, Rest vom KI-Limit)
+```
+
+- Beschriftung `🤖 Mit KI prüfen`; während der Prüfung deaktiviert mit dem
+  Text `Die KI denkt …` (dieselbe Regel wie beim KI-Prüf-Knopf).
+- Nur vorhandene Bausteine: `.notiz-zeile` mit Beschriftung oben für das Feld
+  (mehrzeilig, wie beim Notizen-Schreiben), Neben-Knopf, `.hinweis`,
+  Bewertung-Box nach dem Ampel-Bauplan. Kein neuer Token, keine neue Farbe.
+- Die KI-Antwort steht als **reiner Text** in der Bewertung-Box (immer über
+  `textContent`, nie über `innerHTML`); bei Fehlern bekommt die Box den roten
+  Rand (--farbe-fehler) und zeigt den deutschen Satz aus der Antwort des
+  Servers. Darunter steht der Rest vom KI-Limit („Noch 19 Anfragen frei“).
+- Der kurze Sicherheitssatz bleibt unter dem Knopf sichtbar: Die KI bekommt
+  nur, was im Feld steht, es geht an Mistral AI (eine Firma aus Frankreich),
+  keine persönlichen Daten hinein, Antworten können falsch sein.
+- Technisch: nur angemeldet; der Ausweis aus der Supabase-Sitzung geht als
+  Authorization-Kopf nach `/api/ki` und wird dort nur an Supabase geprüft,
+  nie an Mistral geschickt. Fragen und Antworten landen nie in der Konsole.
 
 ---
 

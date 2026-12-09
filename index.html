@@ -278,8 +278,6 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
       <div class="bewertung" id="b-a2"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('zuschlag','a')">✅ Teil a) prüfen</button>
-    <button class="btn zweit" type="button" id="zuschlag-ki-a-knopf" onclick="kiPruefen('zuschlag','a')">🤖 KI prüft Teil a)</button>
-    <div class="bewertung" id="zuschlag-ki-a-status"></div>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -321,8 +319,6 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
       <div class="bewertung" id="b-b2"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('zuschlag','b')">✅ Teil b) prüfen</button>
-    <button class="btn zweit" type="button" id="zuschlag-ki-b-knopf" onclick="kiPruefen('zuschlag','b')">🤖 KI prüft Teil b)</button>
-    <div class="bewertung" id="zuschlag-ki-b-status"></div>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -361,8 +357,6 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
       <div class="bewertung" id="b-c1"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('zuschlag','c')">✅ Teil c) prüfen</button>
-    <button class="btn zweit" type="button" id="zuschlag-ki-c-knopf" onclick="kiPruefen('zuschlag','c')">🤖 KI prüft Teil c)</button>
-    <div class="bewertung" id="zuschlag-ki-c-status"></div>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -392,8 +386,6 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
       <div class="bewertung" id="b-d1"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('zuschlag','d')">✅ Teil d) prüfen</button>
-    <button class="btn zweit" type="button" id="zuschlag-ki-d-knopf" onclick="kiPruefen('zuschlag','d')">🤖 KI prüft Teil d)</button>
-    <div class="bewertung" id="zuschlag-ki-d-status"></div>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -420,8 +412,6 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
   <div class="karte">
     <button class="btn" onclick="bewerten('zuschlag')">✅ Antworten bewerten</button>
     <div class="punkte" id="zuschlag-gesamterg"></div>
-    <button class="btn zweit" type="button" id="zuschlag-ki-knopf" onclick="kiPruefen('zuschlag')">🤖 Mit KI prüfen</button>
-    <div class="bewertung" id="zuschlag-ki-status"></div>
     <button class="btn aufklapp" id="zuschlag-muster-knopf" onclick="musterUmschalten(this,'zuschlag')">▸ Musterlösung anzeigen</button>
     <div class="hinweis" style="margin-top:calc(.5 * var(--abstand));">
       Für einen neuen Übungsversuch: „Alles zurücksetzen" löscht Antworten, Bewertungen,
@@ -505,8 +495,8 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
     Mistral AI, eine Firma aus Frankreich. Schreib keine Namen, Mail-Adressen oder
     anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
-    <div class="bewertung" id="zuschlag-ki-mit-antwort"></div>
-    <p class="hinweis" id="zuschlag-ki-mit-rest" aria-live="polite"></p>
+    <div class="bewertung nur-angemeldet" id="zuschlag-ki-mit-antwort"></div>
+    <p class="hinweis nur-angemeldet" id="zuschlag-ki-mit-rest" aria-live="polite"></p>
   </div>
 
   <div class="karte">
@@ -684,8 +674,6 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
       <div class="bewertung" id="b-da2"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('deckung','a')">✅ Teil a) prüfen</button>
-    <button class="btn zweit" type="button" id="deckung-ki-a-knopf" onclick="kiPruefen('deckung','a')">🤖 KI prüft Teil a)</button>
-    <div class="bewertung" id="deckung-ki-a-status"></div>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -734,8 +722,6 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
       <div class="bewertung" id="b-db3"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('deckung','b')">✅ Teil b) prüfen</button>
-    <button class="btn zweit" type="button" id="deckung-ki-b-knopf" onclick="kiPruefen('deckung','b')">🤖 KI prüft Teil b)</button>
-    <div class="bewertung" id="deckung-ki-b-status"></div>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -776,8 +762,6 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
       <div class="bewertung" id="b-dc1"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('deckung','c')">✅ Teil c) prüfen</button>
-    <button class="btn zweit" type="button" id="deckung-ki-c-knopf" onclick="kiPruefen('deckung','c')">🤖 KI prüft Teil c)</button>
-    <div class="bewertung" id="deckung-ki-c-status"></div>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -813,8 +797,6 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
       <div class="bewertung" id="b-dd1"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('deckung','d')">✅ Teil d) prüfen</button>
-    <button class="btn zweit" type="button" id="deckung-ki-d-knopf" onclick="kiPruefen('deckung','d')">🤖 KI prüft Teil d)</button>
-    <div class="bewertung" id="deckung-ki-d-status"></div>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -847,8 +829,6 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
   <div class="karte">
     <button class="btn" onclick="bewerten('deckung')">✅ Antworten bewerten</button>
     <div class="punkte" id="deckung-gesamterg"></div>
-    <button class="btn zweit" type="button" id="deckung-ki-knopf" onclick="kiPruefen('deckung')">🤖 Mit KI prüfen</button>
-    <div class="bewertung" id="deckung-ki-status"></div>
     <button class="btn aufklapp" id="deckung-muster-knopf" onclick="musterUmschalten(this,'deckung')">▸ Musterlösung anzeigen</button>
     <div class="hinweis" style="margin-top:calc(.5 * var(--abstand));">
       Für einen neuen Übungsversuch: „Alles zurücksetzen" löscht Antworten, Bewertungen,
@@ -930,8 +910,8 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
     Mistral AI, eine Firma aus Frankreich. Schreib keine Namen, Mail-Adressen oder
     anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
-    <div class="bewertung" id="deckung-ki-mit-antwort"></div>
-    <p class="hinweis" id="deckung-ki-mit-rest" aria-live="polite"></p>
+    <div class="bewertung nur-angemeldet" id="deckung-ki-mit-antwort"></div>
+    <p class="hinweis nur-angemeldet" id="deckung-ki-mit-rest" aria-live="polite"></p>
   </div>
 
   <div class="karte">
@@ -1098,8 +1078,6 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
       <div class="bewertung" id="b-ba2"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('breakeven','a')">✅ Teil a) prüfen</button>
-    <button class="btn zweit" type="button" id="breakeven-ki-a-knopf" onclick="kiPruefen('breakeven','a')">🤖 KI prüft Teil a)</button>
-    <div class="bewertung" id="breakeven-ki-a-status"></div>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -1140,8 +1118,6 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
       <div class="bewertung" id="b-bb2"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('breakeven','b')">✅ Teil b) prüfen</button>
-    <button class="btn zweit" type="button" id="breakeven-ki-b-knopf" onclick="kiPruefen('breakeven','b')">🤖 KI prüft Teil b)</button>
-    <div class="bewertung" id="breakeven-ki-b-status"></div>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -1177,8 +1153,6 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
       <div class="bewertung" id="b-bc1"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('breakeven','c')">✅ Teil c) prüfen</button>
-    <button class="btn zweit" type="button" id="breakeven-ki-c-knopf" onclick="kiPruefen('breakeven','c')">🤖 KI prüft Teil c)</button>
-    <div class="bewertung" id="breakeven-ki-c-status"></div>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -1209,8 +1183,6 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
       <div class="bewertung" id="b-bd1"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('breakeven','d')">✅ Teil d) prüfen</button>
-    <button class="btn zweit" type="button" id="breakeven-ki-d-knopf" onclick="kiPruefen('breakeven','d')">🤖 KI prüft Teil d)</button>
-    <div class="bewertung" id="breakeven-ki-d-status"></div>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -1239,8 +1211,6 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
   <div class="karte">
     <button class="btn" onclick="bewerten('breakeven')">✅ Antworten bewerten</button>
     <div class="punkte" id="breakeven-gesamterg"></div>
-    <button class="btn zweit" type="button" id="breakeven-ki-knopf" onclick="kiPruefen('breakeven')">🤖 Mit KI prüfen</button>
-    <div class="bewertung" id="breakeven-ki-status"></div>
     <button class="btn aufklapp" id="breakeven-muster-knopf" onclick="musterUmschalten(this,'breakeven')">▸ Musterlösung anzeigen</button>
     <div class="hinweis" style="margin-top:calc(.5 * var(--abstand));">
       Für einen neuen Übungsversuch: „Alles zurücksetzen" löscht Antworten, Bewertungen,
@@ -1319,8 +1289,8 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
     Mistral AI, eine Firma aus Frankreich. Schreib keine Namen, Mail-Adressen oder
     anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
-    <div class="bewertung" id="breakeven-ki-mit-antwort"></div>
-    <p class="hinweis" id="breakeven-ki-mit-rest" aria-live="polite"></p>
+    <div class="bewertung nur-angemeldet" id="breakeven-ki-mit-antwort"></div>
+    <p class="hinweis nur-angemeldet" id="breakeven-ki-mit-rest" aria-live="polite"></p>
   </div>
 
   <div class="karte">
@@ -1887,107 +1857,6 @@ function bewerten(thema){
   document.getElementById(thema + '-gesamterg').textContent =
       'Gesamtergebnis: ' + gesamt + ' / ' + AUFGABEN[thema].gesamtpunkte + ' Punkte — ' + rueckmeldung;
   speichern(thema);
-}
-
-/* ---------- KI-Bewertung (über den kleinen Server-Teil, /api/pruefen) ----------
-   Der Browser schickt nur Themenname, Feldnamen und Antworten — die Aufgaben,
-   Musterlösungen und der Zugangsschlüssel bleiben auf dem Server. Die KI
-   bewertet hier zusätzlich zu den lokalen Prüfungen: Sinn statt Wortlaut,
-   auch für die Textantworten. */
-
-function kiTextSichern(text){
-  return String(text).replace(/[&<>"']/g, function(z){
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[z];
-  });
-}
-
-function kiStatusZeigen(thema, farbe, kopf, text, teil){
-  var box = document.getElementById(teil ? (thema + '-ki-' + teil + '-status') : (thema + '-ki-status'));
-  if (!box) return;
-  box.classList.add('sichtbar');
-  box.style.borderColor = farbe || '';
-  box.innerHTML = (kopf
-      ? '<strong style="color:' + farbe + ';">● ' + kopf + '</strong> — '
-      : '') + text;
-}
-
-/* Welche Felder gehören zu welchem Teil? (für die KI-Knöpfe an den
-   Teilaufgaben — der große KI-Knopf unten benutzt alle Felder) */
-var TEIL_FELDER = {
-  zuschlag:  { a: ['a1','a2'],       b: ['b1','b2'],       c: ['c1'],     d: ['d1'] },
-  deckung:   { a: ['da1','da2'],     b: ['db1','db2','db3'], c: ['dc1'],  d: ['dd1'] },
-  breakeven: { a: ['ba1','ba2'],     b: ['bb1','bb2'],     c: ['bc1'],    d: ['bd1'] }
-};
-
-function kiPruefen(thema, teil){
-  var felder = teil ? TEIL_FELDER[thema][teil] : AUFGABEN[thema].felder;
-  var antworten = [];
-  felder.forEach(function(id){
-    var text = document.getElementById(id).value.trim();
-    if (text !== '') antworten.push({ feld: id, antwort: text });
-  });
-  var knopf = document.getElementById(teil ? (thema + '-ki-' + teil + '-knopf') : (thema + '-ki-knopf'));
-  var beschriftung = knopf.textContent;
-  if (antworten.length === 0){
-    kiStatusZeigen(thema, 'var(--farbe-warnung)', 'nichts zu prüfen',
-        'Trage zuerst Antworten ein — leer gelassene Felder überspringt die KI.', teil);
-    return;
-  }
-  knopf.disabled = true;
-  knopf.textContent = '⏳ Die KI liest deine Antworten …';
-  kiStatusZeigen(thema, '', '', '<span class="hinweis">Die KI bewertet ' + antworten.length +
-      ' Antwort(en) — das dauert ein paar Sekunden.</span>', teil);
-  fetch('/api/pruefen', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ thema: thema, antworten: antworten })
-  })
-  .then(function(antwort){
-    return antwort.json().then(function(data){ return { ok: antwort.ok, data: data }; });
-  })
-  .then(function(ergebnis){
-    knopf.disabled = false;
-    knopf.textContent = beschriftung;
-    if (!ergebnis.ok){
-      kiStatusZeigen(thema, 'var(--farbe-fehler)', 'KI-Auswertung nicht möglich',
-          kiTextSichern((ergebnis.data && ergebnis.data.fehler) || 'Bitte später noch einmal versuchen.'), teil);
-      return;
-    }
-    var punkte = 0;
-    var maximum = 0;
-    (ergebnis.data.ergebnisse || []).forEach(function(r){
-      punkte += r.punkte;
-      maximum += r.maxpunkte;
-      var farbe, urteil;
-      if (r.urteil === 'richtig')      { farbe = 'var(--farbe-erfolg)';  urteil = 'richtig'; }
-      else if (r.urteil === 'teils')   { farbe = 'var(--farbe-warnung)'; urteil = 'teils richtig'; }
-      else                             { farbe = 'var(--farbe-fehler)';  urteil = 'falsch'; }
-      var box = document.getElementById('b-' + r.feld);
-      box.classList.add('sichtbar');
-      box.style.borderColor = farbe;
-      box.innerHTML = '<strong style="color:' + farbe + ';">● ' + urteil + ' (KI)</strong> — ' +
-          r.punkte + ' / ' + r.maxpunkte + ' Punkte' +
-          '<br><span class="hinweis">' + kiTextSichern(r.begruendung) + '</span>';
-    });
-    if (teil){
-      /* Teil-Zusammenfassung: eigene Ampel in der Box unter dem Teil-Knopf. */
-      var summenFarbe = (punkte >= maximum) ? 'var(--farbe-erfolg)'
-                      : (punkte > 0) ? 'var(--farbe-warnung)' : 'var(--farbe-fehler)';
-      kiStatusZeigen(thema, summenFarbe, 'geprüft (KI)',
-          'Teil ' + teil.toUpperCase() + ') von der KI geprüft — ' + punkte + ' / ' + maximum + ' Punkte. '
-          + 'Die Begründungen stehen an den Feldern.', teil);
-    } else {
-      document.getElementById(thema + '-gesamterg').textContent =
-          'Gesamtergebnis (KI): ' + punkte + ' / ' + AUFGABEN[thema].gesamtpunkte + ' Punkte';
-    }
-    speichern(thema);
-  })
-  .catch(function(){
-    knopf.disabled = false;
-    knopf.textContent = beschriftung;
-    kiStatusZeigen(thema, 'var(--farbe-fehler)', 'keine Verbindung',
-        'Die KI-Auswertung ist gerade nicht erreichbar — bitte später noch einmal versuchen.', teil);
-  });
 }
 
 /* ---------- Freie KI-Prüfung über den Server-Teil /api/ki ----------
@@ -2801,10 +2670,16 @@ function musterUmschalten(knopf, thema){
 /* ---------- Alles zurücksetzen — für einen neuen Übungsversuch ----------
    Löscht alle Antworten, Ampeln, Punkte, die Musterlösung-Anzeige und die
    Stoppuhr — erst nach Bestätigung, weil dabei auch Gespeichertes verschwindet. */
-function allesZuruecksetzen(thema){
+/* ---------- Ansicht leeren (nur der Bildschirm, nichts mit der Datenbank) ----------
+   Diese Arbeit teilen sich „Alles zurücksetzen“ und das Abmelden: Sie leert
+   auf der Seite die Antwort-Felder, die Ampel-Boxen, das Gesamtergebnis, die
+   Teil-Punkte, die Musterlösung-Anzeige, die Stoppuhr, das Notiz-Eingabefeld,
+   die KI-Karte und die Taschenrechner — OHNE in der Datenbank zu speichern.
+   „Alles zurücksetzen“ sichert den leeren Stand direkt danach; beim Abmelden
+   bleibt der alte Stand in der Datenbank unangetastet, die Ansicht startet
+   einfach sauber. */
+function ansichtLeeren(thema){
   var aufgabe = AUFGABEN[thema];
-  var sicher = confirm('Wirklich alles zurücksetzen? Antworten, Bewertungen, Punkte und die Stoppuhr werden gelöscht.');
-  if (!sicher) return;
   aufgabe.felder.forEach(function(id){
     var feld = document.getElementById(id);
     if (feld) feld.value = '';
@@ -2815,21 +2690,65 @@ function allesZuruecksetzen(thema){
       box.classList.remove('sichtbar');
     }
   });
-  document.getElementById(thema + '-gesamterg').textContent = '';
-  var kiBox = document.getElementById(thema + '-ki-status');
-  if (kiBox){
-    kiBox.innerHTML = '';
-    kiBox.style.borderColor = '';
-    kiBox.classList.remove('sichtbar');
-  }
+  var zielGesamt = document.getElementById(thema + '-gesamterg');
+  if (zielGesamt) zielGesamt.textContent = '';
   TEIL_LISTE.forEach(function(teil){
     var karte = document.getElementById(thema + '-teil-' + teil);
     if (karte){ delete karte.dataset.punkte; karte.dataset.geprueft = '0'; }
   });
   fortschrittZeigen(thema);
-  document.getElementById(thema + '-musterbox').classList.remove('sichtbar');
-  document.getElementById(thema + '-muster-knopf').textContent = '▸ Musterlösung anzeigen';
+  var musterbox = document.getElementById(thema + '-musterbox');
+  if (musterbox) musterbox.classList.remove('sichtbar');
+  var musterknopf = document.getElementById(thema + '-muster-knopf');
+  if (musterknopf) musterknopf.textContent = '▸ Musterlösung anzeigen';
   uhrZurueck(thema);
+  /* KI-Karte leeren: großes Feld, Antwort-Box, Rest-Satz und kleine Nachricht. */
+  var kiFeld = document.getElementById(thema + '-ki-mit-feld');
+  if (kiFeld) kiFeld.value = '';
+  var kiBox = document.getElementById(thema + '-ki-mit-antwort');
+  if (kiBox){
+    kiBox.classList.remove('sichtbar');
+    kiBox.textContent = '';
+    kiBox.style.borderColor = '';
+  }
+  var kiRest = document.getElementById(thema + '-ki-mit-rest');
+  if (kiRest) kiRest.textContent = '';
+  kiMitHinweis(thema, '');
+  /* Das Eingabefeld für eine neue Notiz leeren — die gemerkten Notizen in
+     der Liste bleiben und laden im nächsten Schritt wie gehabt neu. */
+  var notizFeld = document.getElementById('notiz-' + thema);
+  if (notizFeld) notizFeld.value = '';
+  /* Taschenrechner an den Anfang (Anzeige 0, Rechenweg, Verlauf, Speicher weg). */
+  document.querySelectorAll('.thema-bereich[data-thema="' + thema + '"] .rechner').forEach(function(r){
+    var anzeige = r.querySelector('.rechner-anzeige');
+    if (anzeige) anzeige.value = '0';
+    r.dataset.expr = '';
+    r.dataset.neu  = '1';
+    r.dataset.sto  = '0';
+    r.dataset.runden = '2';
+    if (!r.verlauf) r.verlauf = [];
+    r.verlauf.length = 0;
+    r.vars = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+    r.mem = 0;
+    r.ans = 0;
+    var lager = r.querySelector('.rechner-lager');
+    if (lager){ lager.hidden = true; lager.textContent = ''; }
+    var verlauf = r.querySelector('.rechner-verlauf');
+    if (verlauf){ verlauf.hidden = true; verlauf.innerHTML = ''; }
+    var select = r.querySelector('.rechner-rundung select');
+    if (select) select.value = '2';
+  });
+}
+
+/* Beim Abmelden: alle drei Themen auf einen Schlag leeren. */
+function alleAnsichtLeeren(){
+  NOTIZ_THEMEN.forEach(ansichtLeeren);
+}
+
+function allesZuruecksetzen(thema){
+  var sicher = confirm('Wirklich alles zurücksetzen? Antworten, Bewertungen, Punkte und die Stoppuhr werden gelöscht.');
+  if (!sicher) return;
+  ansichtLeeren(thema);
   speichern(thema);   /* den leeren Stand sofort sichern */
 }
 
@@ -3400,6 +3319,10 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
       kontoPassZweiFeld.value = '';
       kontoMeldZeile.textContent = '';
       kontoMeldZeile.style.color = '';
+      /* Abmelden räumt die Ansicht auf: Antworten, Ampeln, Punkte, Uhr,
+         Notizfeld, KI-Karte und Taschenrechner der drei Themen leeren —
+         auf dem Bildschirm, ohne in der Datenbank zu speichern. */
+      alleAnsichtLeeren();
     }
     /* Nach jedem An- und Abmelden lädt die Liste neu — auch den
        Lern-Zähler oben. Der Notiz-Umschalter startet wieder bei „Alle",

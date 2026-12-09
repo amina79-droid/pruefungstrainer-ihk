@@ -553,6 +553,18 @@ Nicht angemeldet                          Angemeldet
 - Beide Aktionen sind **Neben-Knöpfe** (`.btn.zweit`) — die eigentliche
   Haupt-Aktion der Seite bleibt „Zur Aufgabe üben"; Abmelden ebenfalls
   Neben-Knopf
+- **Abmelden räumt die Ansicht auf (seit 9. Dezember 2026):** Mit dem Beenden
+  der Anmeldung leert die App auf dem Bildschirm die Antworten der
+  Teilaufgaben, die Ampel-Boxen, das Gesamtergebnis, die Teil-Punkte, die
+  Musterlösung-Anzeige, die Stoppuhr, das Notiz-Eingabefeld, die KI-Karte
+  (Antwort-Feld, Antwort-Box, Rest-Satz, kleine Nachricht) und die
+  Taschenrechner — **ohne** in der Datenbank zu speichern (der alte Stand
+  bleibt unangetastet und lädt nach der nächsten Anmeldung wie gehabt). Die
+  Antwort-Box und der Rest-Satz der KI-Karte sind zusätzlich mit der Klasse
+  `nur-angemeldet` verborgen, so lange niemand angemeldet ist. Baustein:
+  `ansichtLeeren(thema)` je Thema und `alleAnsichtLeeren()` für alle drei;
+  „Alles zurücksetzen" nutzt dieselbe Arbeit und sichert dann den leeren
+  Stand.
 - Meldungen (Fehler wie „falsches Passwort", Erfolg wie „Angemeldet.")
   stehen als Textzeile im Feld der **Bauplan-Ampel**: Text in
   `--farbe-fehler` bei Fehler, `--farbe-erfolg` bei Erfolg — nie eine
@@ -656,7 +668,19 @@ a ✓ · b ◐ · c · d — 12/20 Punkte
 - Punktangabe „(4 Punkte)" in der Aufgabenstellung (`.zaehler`) steht
   dazupassend leise in `--farbe-text-leise`.
 
-### KI-Prüf-Knopf (Auswerten-Karte)
+### KI-Prüf-Knopf (Auswerten-Karte) — **entfernt am 9. Dezember 2026**
+
+Diese Komponente (der große „Mit KI prüfen“-Knopf in der Auswerten-Karte und
+die kleinen „KI prüft Teil a)“- bis „KI prüft Teil d)“-Knöpfe an den
+Teilaufgaben, alle über `/api/pruefen`) ist **aus allen drei Themen
+entfernt**. Gründe: Die Arbeit hat die neue KI-Karte unten übernommen (nur
+angemeldet, mit Ausweis-Prüfung auf dem Server und dem Limit von 20 in 24
+Stunden), während die alten Knöpfe auch ohne Anmeldung gearbeitet haben — das
+widerprach der Hausregel „KI nur für Angemeldete" — und der hinter ihnen
+liegende KI-Dienst meldet sich seit dem 8. Dezember nur mit Fehlern. Die
+Hauptbausteine der Karten („✅ Antworten bewerten", „✅ Teil x) prüfen“,
+Musterlösung, Taschenrechner) sind unverändert. Dokumentation der alten
+Knöpfe im Folgenden nur noch zur Historie.
 
 Ein Neben-Knopf in der Auswerten-Karte jedes Themas, neben dem Haupt-Knopf
 „Antworten bewerten" die zweite Art zu prüfen: eine KI liest alle ausgefüllten

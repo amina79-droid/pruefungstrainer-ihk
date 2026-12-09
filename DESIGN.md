@@ -729,6 +729,39 @@ KI-Knopf unter dem „✅ Teil x) prüfen"-Knopf:
 - Der große „Mit KI prüfen“-Knopf in der Auswerten-Karte bleibt zusätzlich
   bestehen und prüft alle Teils auf einmal.
 
+### KI-Frage-Knopf an der Teilaufgabe (seit 9. Dezember 2026)
+
+Ein kleiner Neben-Knopf **„🤖 KI fragen“** (`.btn zweit`, mit `nur-angemeldet`)
+unter dem „✅ Teil x) prüfen“-Knopf an jeder Teilaufgabe a) bis d) aller drei
+Themen, dazu eine Antwort-Box (`.bewertung` mit `nur-angemeldet`) direkt
+darunter. Er löst die früheren „KI prüft Teil“-Knöpfe ohne Anmeldung ab.
+
+```
+[ ✅ Teil a) prüfen ]
+[ 🤖 KI fragen ]          ← Neben-Knopf (.btn zweit, nur angemeldet);
+                            während der Anfrage deaktiviert mit „Die KI denkt …“
+[ Antwort-Box der KI ]    ← Bewertung-Box (.bewertung nur-angemeldet),
+                            reiner Text, roter Rand bei Fehler
+```
+
+- Klick sammelt die nicht-leeren Antwort-Felder **genau dieses Teils**
+  (mit ihren Feld-Beschriften) und schickt einen klaren Text an denselben
+  Helfer `/api/ki` wie die große Karte — mit dem Ausweis aus der Sitzung,
+  denselben Prüfungen (Anmeldung, 2000 Zeichen, 20 in 24 Stunden) und
+  demselben System-Prompt auf dem Server. Der Browser schickt nur den Text.
+- Die Rückmeldung der KI erscheint als **reiner Text über `textContent`** in
+  der Box an der Teilaufgabe — man muss nicht bis zur Karte
+  herunterscrollen. Der Satz „Noch X Anfragen frei“ steht weiter bei der
+  KI-Karte (`.hinweis` mit `nur-angemeldet`).
+- Sind alle Felder des Teils leer, steht in der Box ein Warnhinweis
+  (Rand `--farbe-warnung`): „Erst bei Teil x) etwas eintragen — die KI prüft
+  nur, was du geschrieben hast.“
+- Fehler zeigen den Satz aus der Server-Antwort bzw. „Keine Verbindung.
+  Versuch es gleich noch einmal.“ — wie bei der KI-Karte; der Knopf sperrt
+  sich nur für die Dauer der Anfrage.
+- Beim Abmelden leert `ansichtLeeren` auch diese Boxen; sie sind über
+  `nur-angemeldet` ohnehin verborgen, solange niemand angemeldet ist.
+
 ### KI-Karte „Mit KI prüfen“ mit großem Antwort-Feld (seit 9. Dezember 2026)
 
 Eine Karte am Ende des Bearbeiten-Reiters jedes Themas (zwischen „Meine Notiz“

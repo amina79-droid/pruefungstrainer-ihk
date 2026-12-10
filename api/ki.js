@@ -1,13 +1,14 @@
 /* ================================================================
    Server-Teil des KI-Knopfs (Vercel-Funktion, CommonJS).
-   Diese Funktion schickt den Text der Person an Mistral und gibt
-   die Rückmeldung zurück. Sie prüft alles der Reihe nach: Methode,
-   Anmeldung (der Ausweis geht nur an Supabase, nie an Mistral),
+   Diese Funktion schickt den Text der Person zur KI bei Ollama
+   Cloud (Modell glm-5.3-flash) und gibt die Rückmeldung zurück.
+   Sie prüft alles der Reihe nach: Methode,
+   Anmeldung (der Ausweis geht nur an Supabase, nie zur KI),
    Textlänge, Schlüssel, Limit (20 Anfragen in 24 Stunden, gezhält
-   in der Tabelle ki_nutzung) und erst dann kommt Mistral an der
+   in der Tabelle ki_nutzung) und erst dann kommt die KI an der
    Reihe. Der Schlüssel liegt nur hier auf dem Server — er kommt nie
    in die App im Browser. In die Log-Datei wird nur der Statuscode
-   von Supabase oder Mistral geschrieben, nie Schlüssel, Ausweis,
+   von Supabase oder Ollama geschrieben, nie Schlüssel, Ausweis,
    Frage oder Antwort — dafür leitet die App den Text selbst weg.
    Adresse und Publishable Key sind öffentlich und stehen in
    config.js — hier als Konstanten (der Server kann config.js
@@ -16,7 +17,8 @@
 const SUPABASE_URL = 'https://evtuzvsghthtwetbozls.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_pBQ1CTsTZs8c07noJ9GdpA_U0VH32-H';
 
-const MISTRAL_URL = 'https://api.mistral.ai/v1/chat/completions';
+const OLLAMA_URL = 'https://ollama.com/api/chat';
+const MODELL = 'glm-5.3-flash';                 /* KI-Modell bei Ollama Cloud */
 const LIMITE = 20;                              /* Anfragen in 24 Stunden */
 const ZEITFENSTER_MS = 24 * 60 * 60 * 1000;     /* 24 Stunden in Millisekunden */
 const ABBRUCH_MS = 20000;                       /* nach 20 Sekunden abbrechen */
@@ -79,8 +81,8 @@ module.exports = async (req, res) => {
     }
 
     /* ---------- 4. Schlüssel vom Server holen ---------- */
-    const mistralSchluessel = process.env.MISTRAL_API_KEY;
-    if (!mistralSchluessel) {
+    const ollamaSchluessel = process.env.OLLAMA_API_KEY;
+    if (!ollamaSchluessel) {
       res.status(503).json({ fehler: 'Die KI ist noch nicht eingerichtet.' });
       return;
     }
@@ -144,83 +146,59 @@ module.exports = async (req, res) => {
       return;
     }
 
-    /* ---------- 6. Mistral fragen ---------- */
-    const bauAnfrage = (mitGrund) => JSON.stringify(Object.assign(
-      {
-        model: 'mistral-small-latest',
-        max_tokens: 400,
+    /* ---------- 6. Ollama Cloud fragen ---------- */
+    const bauAnfrage = () => JSON.stringify({
+      model: MODELL,
+      stream: false,
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: text },
+      ],
+      options: {
         temperature: 0.3,
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: text },
-        ],
+        num_predict: 400,
       },
-      mitGrund ? { reasoning_effort: 'none' } : {}
-    ));
+    });
 
-    let mistralAntwort;
-    let benutztGrund = true;
+    let kiAntwort;
     try {
       const antwortSteuerung = new AbortController();
       const abbruch = setTimeout(() => antwortSteuerung.abort(), ABBRUCH_MS);
       try {
-        mistralAntwort = await fetch(MISTRAL_URL, {
+        kiAntwort = await fetch(OLLAMA_URL, {
           method: 'POST',
           signal: antwortSteuerung.signal,
           headers: {
-            Authorization: 'Bearer ' + mistralSchluessel,
+            Authorization: 'Bearer ' + ollamaSchluessel,
             'Content-Type': 'application/json',
           },
-          body: bauAnfrage(true),
+          body: bauAnfrage(),
         });
       } finally {
         clearTimeout(abbruch);
       }
-      /* Nimmt das Modell den Parameter nicht an (Fehler 400, der ihn
-         nennt), geht dieselbe Anfrage EINMAL ohne ihn hinaus. */
-      const erstRoh = await mistralAntwort.text();
-      let erst;
-      try { erst = JSON.parse(erstRoh); } catch { erst = null; }
-      const nenntGrund = !!(erst && JSON.stringify(erst).includes('reasoning_effort'));
-      if (mistralAntwort.status === 400 && nenntGrund) {
-        benutztGrund = false;
-        const antwortSteuerung2 = new AbortController();
-        const abbruch2 = setTimeout(() => antwortSteuerung2.abort(), ABBRUCH_MS);
-        try {
-          mistralAntwort = await fetch(MISTRAL_URL, {
-            method: 'POST',
-            signal: antwortSteuerung2.signal,
-            headers: {
-              Authorization: 'Bearer ' + mistralSchluessel,
-              'Content-Type': 'application/json',
-            },
-            body: bauAnfrage(false),
-          });
-        } finally {
-          clearTimeout(abbruch2);
-        }
-      }
     } catch {
-      console.log('Mistral-Status: nicht erreichbar');
+      console.log('Ollama-Status: nicht erreichbar');
       res.status(502).json({ fehler: 'Die KI antwortet gerade nicht. Versuch es gleich noch einmal.' });
       return;
     }
 
     /* ---------- 7. Antwort auslesen ---------- */
-    if (!mistralAntwort.ok) {
-      console.log('Mistral-Status: ' + mistralAntwort.status);
+    if (!kiAntwort.ok) {
+      console.log('Ollama-Status: ' + kiAntwort.status);
       res.status(502).json({ fehler: 'Die KI antwortet gerade nicht. Versuch es gleich noch einmal.' });
       return;
     }
     let nutzAntwort;
-    try { nutzAntwort = await mistralAntwort.json(); } catch {
-      console.log('Mistral-Status: ' + mistralAntwort.status);
+    try { nutzAntwort = await kiAntwort.json(); } catch {
+      console.log('Ollama-Status: ' + kiAntwort.status);
       res.status(502).json({ fehler: 'Die KI antwortet gerade nicht. Versuch es gleich noch einmal.' });
       return;
     }
+    /* Bei Ollama Cloud steckt der Antwort-Text in message.content.
+       Zur Sicherheit wird auch ein content als Feldliste gelesen. */
     let inhalt = '';
-    const roh = nutzAntwort && nutzAntwort.choices && nutzAntwort.choices[0]
-      && nutzAntwort.choices[0].message && nutzAntwort.choices[0].message.content;
+    const roh = nutzAntwort && nutzAntwort.message && nutzAntwort.message.content;
     if (typeof roh === 'string') {
       inhalt = roh;
     } else if (Array.isArray(roh)) {
@@ -231,7 +209,7 @@ module.exports = async (req, res) => {
         .join('');
     }
     if (!inhalt.trim()) {
-      console.log('Mistral-Status: leere Antwort');
+      console.log('Ollama-Status: leere Antwort');
       res.status(502).json({ fehler: 'Die KI antwortet gerade nicht. Versuch es gleich noch einmal.' });
       return;
     }

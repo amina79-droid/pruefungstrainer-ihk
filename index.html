@@ -1935,11 +1935,12 @@ function bewerten(thema){
    (20 Anfragen in 24 Stunden, Tabelle ki_nutzung) und fragt dann
    die KI bei Ollama Cloud.
    Fragen, Ausweise und Antworten werden nie in die Konsole geschrieben. */
-var KI_MIT_BESCHRIFTUNG = '🤖 Mit KI prüfen';
 var KI_MIT_LAEUFT = {};
 
 /* Kleine Nachricht neben dem Knopf (wie beim Notiz-Merken): nur Text
-   über textContent, keine Farbfläche. */
+   über textContent, keine Farbfläche. fehler=true gibt die Fehlerfarbe,
+   'leise' eine ruhige Textfarbe (z. B. „Die KI denkt …“), alles andere
+   bleibt ohne Sonderfarbe. */
 function kiMitHinweis(thema, text, fehler){
   var h = document.getElementById(thema + '-ki-mit-hinweis');
   if (!h) return;
@@ -1950,8 +1951,64 @@ function kiMitHinweis(thema, text, fehler){
     return;
   }
   h.textContent = text;
-  h.style.color = fehler ? 'var(--farbe-fehler)' : '';
+  h.style.color = (fehler === true) ? 'var(--farbe-fehler)'
+    : (fehler === 'leise') ? 'var(--farbe-text-leise)' : '';
   h.classList.add('sichtbar');
+}
+
+/* ---------- KI-Antwort kopieren ----------
+   Ein Neben-Knopf „📋 Antwort kopieren“, der erst nach einer gelungenen
+   KI-Rückmeldung unter der Antwort-Box erscheint (an der großen Karte und
+   an den Teil-Knöpfen). Er kopiert den reinen Text dieser Box in die
+   Zwischenablage — nichts anderes, nirgendwo sonst, nie in die Konsole. */
+function kiKopierKnopfWeg(box){
+  var knopf = document.getElementById(box.id + '-kopieren');
+  if (knopf && knopf.parentNode) knopf.parentNode.removeChild(knopf);
+}
+
+function kiKopierKnopfZeigen(box){
+  kiKopierKnopfWeg(box);
+  var knopf = document.createElement('button');
+  knopf.type = 'button';
+  knopf.className = 'btn zweit nur-angemeldet';
+  knopf.id = box.id + '-kopieren';
+  knopf.textContent = '📋 Antwort kopieren';
+  knopf.addEventListener('click', function(){
+    kiTextKopieren(box.textContent, knopf);
+  });
+  box.insertAdjacentElement('afterend', knopf);
+}
+
+function kiTextKopieren(text, knopf){
+  /* Kurze Rückmeldung am Knopf selbst, dann wieder die alte Beschriftung. */
+  var alt = knopf.textContent;
+  function gelungen(){
+    knopf.textContent = 'Kopiert!';
+    knopf.disabled = true;
+    setTimeout(function(){ knopf.textContent = alt; knopf.disabled = false; }, 1500);
+  }
+  function misslungen(){
+    knopf.textContent = 'Kopieren nicht geklappt';
+    setTimeout(function(){ knopf.textContent = alt; }, 1500);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(gelungen, misslungen);
+    return;
+  }
+  /* Fallback für ältere Browser: ein kurzlebiges Hilfsfeld außerhalb des
+     Bildschirms trägt den Text, wird markiert und sofort wieder entfernt. */
+  try {
+    var hilf = document.createElement('textarea');
+    hilf.value = text;
+    hilf.setAttribute('readonly', '');
+    hilf.style.position = 'fixed';
+    hilf.style.left = '-9999px';
+    document.body.appendChild(hilf);
+    hilf.select();
+    var ok = document.execCommand('copy');
+    document.body.removeChild(hilf);
+    if (ok) gelungen(); else misslungen();
+  } catch (e) { misslungen(); }
 }
 
 /* Die gemeinsame Anfrage an den Helfer: nur der Text wandert weg, der
@@ -2014,9 +2071,10 @@ function kiMitPruefen(thema){
   var restZ = document.getElementById(thema + '-ki-mit-rest');
   if (!feld || !knopf || !box) return;
   var rohText = feld.value.trim();
-  /* Frage und Antwort nur in die Anfrage — nie in die Konsole. */
+  /* Frage und Antwort nur in die Anfrage — nie in die Konsole. Leeres Feld:
+     gar nicht erst fragen, freundlich sagen was fehlt. */
   if (rohText === ''){
-    kiMitHinweis(thema, 'Erst etwas in das Feld schreiben', true);
+    kiMitHinweis(thema, 'Bitte gib zuerst etwas ein.', true);
     return;
   }
   /* Die Aufgabendaten reisen mit (erfundene Beispieldaten) — ohne sie kann
@@ -2029,18 +2087,20 @@ function kiMitPruefen(thema){
       '\nMeine Antwort:\n' + rohText;
     if (mitKontext.length <= 2000) text = mitKontext;
   }
-  kiMitHinweis(thema, '');
+  kiKopierKnopfWeg(box);
+  kiMitHinweis(thema, 'Die KI denkt …', 'leise');
   box.classList.remove('sichtbar');
   box.textContent = '';
   box.style.borderColor = '';
   if (restZ) restZ.textContent = '';
   KI_MIT_LAEUFT[thema] = true;
+  /* Der Knopf bleibt mit seiner Beschriftung stehen und wird nur gesperrt;
+     der Denk-Hinweis steht in der kleinen Nachricht daneben. */
   knopf.disabled = true;
-  knopf.textContent = 'Die KI denkt …';
   function fertig(){
     KI_MIT_LAEUFT[thema] = false;
     knopf.disabled = false;
-    knopf.textContent = KI_MIT_BESCHRIFTUNG;
+    kiMitHinweis(thema, '');
   }
   function zeigen(inhalt, fehler, rest){
     fertig();
@@ -2050,7 +2110,8 @@ function kiMitPruefen(thema){
     box.classList.add('sichtbar');
     box.style.borderColor = fehler ? 'var(--farbe-fehler)' : '';
     if (restZ) restZ.textContent =
-      (!fehler && rest !== null) ? 'Noch ' + rest + ' Anfragen frei' : '';
+      (!fehler && rest !== null) ? 'Noch ' + rest + ' von 20 Anfragen frei' : '';
+    if (!fehler) kiKopierKnopfZeigen(box);
   }
   kiHelferFragen(text, zeigen);
 }
@@ -2108,8 +2169,6 @@ var TEIL_FELDER = {
    Frage bis zur Karte herunterscrollen muss. Fragen und Antworten landen
    nie in der Konsole. */
 
-var KI_TEIL_BESCHRIFTUNG = '🤖 KI fragen';
-
 function kiTeilPruefen(thema, teil){
   var schluss = thema + ':' + teil;
   if (!angemeldet || !db) return;   /* der Knopf ist ohnehin nur angemeldet sichtbar */
@@ -2132,8 +2191,9 @@ function kiTeilPruefen(thema, teil){
     stuecke.push(beschriftung + ': ' + wert);
   });
   if (!stuecke.length){
-    box.textContent = 'Erst bei Teil ' + teil.toUpperCase() +
-      ') etwas eintragen — die KI prüft nur, was du geschrieben hast.';
+    /* Leeres Feld: gar nicht erst fragen. */
+    box.textContent = 'Bitte gib zuerst etwas bei Teil ' + teil.toUpperCase() +
+      ') ein — die KI prüft nur, was du geschrieben hast.';
     box.classList.add('sichtbar');
     box.style.borderColor = 'var(--farbe-warnung)';
     return;
@@ -2152,17 +2212,20 @@ function kiTeilPruefen(thema, teil){
   if (text.length > 2000){
     text = kopf + '\n' + antworten;
   }
+  kiKopierKnopfWeg(box);
   box.classList.remove('sichtbar');
   box.textContent = '';
   box.style.borderColor = '';
   if (restZ) restZ.textContent = '';
   KI_MIT_LAEUFT[schluss] = true;
+  /* Der Knopf bleibt mit seiner Beschriftung stehen und wird nur gesperrt;
+     der Denk-Hinweis steht in der Box. */
   knopf.disabled = true;
-  knopf.textContent = 'Die KI denkt …';
+  box.textContent = 'Die KI denkt …';
+  box.classList.add('sichtbar');
   function fertig(){
     KI_MIT_LAEUFT[schluss] = false;
     knopf.disabled = false;
-    knopf.textContent = KI_TEIL_BESCHRIFTUNG;
   }
   kiHelferFragen(text, function(inhalt, fehler, rest){
     fertig();
@@ -2171,7 +2234,8 @@ function kiTeilPruefen(thema, teil){
     box.classList.add('sichtbar');
     box.style.borderColor = fehler ? 'var(--farbe-fehler)' : '';
     if (restZ) restZ.textContent =
-      (!fehler && rest !== null) ? 'Noch ' + rest + ' Anfragen frei' : '';
+      (!fehler && rest !== null) ? 'Noch ' + rest + ' von 20 Anfragen frei' : '';
+    if (!fehler) kiKopierKnopfZeigen(box);
   });
 }
 
@@ -2911,11 +2975,13 @@ function ansichtLeeren(thema){
   var musterknopf = document.getElementById(thema + '-muster-knopf');
   if (musterknopf) musterknopf.textContent = '▸ Musterlösung anzeigen';
   uhrZurueck(thema);
-  /* KI-Karte leeren: großes Feld, Antwort-Box, Rest-Satz und kleine Nachricht. */
+  /* KI-Karte leeren: großes Feld, Antwort-Box, Rest-Satz und kleine Nachricht.
+     Der Kopier-Knopf verschwindet mit der Antwort-Box. */
   var kiFeld = document.getElementById(thema + '-ki-mit-feld');
   if (kiFeld) kiFeld.value = '';
   var kiBox = document.getElementById(thema + '-ki-mit-antwort');
   if (kiBox){
+    kiKopierKnopfWeg(kiBox);
     kiBox.classList.remove('sichtbar');
     kiBox.textContent = '';
     kiBox.style.borderColor = '';
@@ -2923,10 +2989,11 @@ function ansichtLeeren(thema){
   var kiRest = document.getElementById(thema + '-ki-mit-rest');
   if (kiRest) kiRest.textContent = '';
   kiMitHinweis(thema, '');
-  /* Auch die KI-Boxen an den Teilaufgaben leeren. */
+  /* Auch die KI-Boxen an den Teilaufgaben leeren — Kopier-Knöpfe mit weg. */
   TEIL_LISTE.forEach(function(teil){
     var kibox = document.getElementById(thema + '-ki-' + teil + '-antwort');
     if (kibox){
+      kiKopierKnopfWeg(kibox);
       kibox.classList.remove('sichtbar');
       kibox.textContent = '';
       kibox.style.borderColor = '';

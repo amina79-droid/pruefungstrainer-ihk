@@ -739,9 +739,11 @@ darunter. Er löst die früheren „KI prüft Teil“-Knöpfe ohne Anmeldung ab.
 ```
 [ ✅ Teil a) prüfen ]
 [ 🤖 KI fragen ]          ← Neben-Knopf (.btn zweit, nur angemeldet);
-                            während der Anfrage deaktiviert mit „Die KI denkt …“
+                            während der Anfrage gesperrt (Beschriftung bleibt)
 [ Antwort-Box der KI ]    ← Bewertung-Box (.bewertung nur-angemeldet),
+                            während der Anfrage „Die KI denkt …“,
                             reiner Text, roter Rand bei Fehler
+[ 📋 Antwort kopieren ]   ← Kopier-Knopf, nur nach gelungener Antwort
 ```
 
 - Klick sammelt die nicht-leeren Antwort-Felder **genau dieses Teils**
@@ -757,20 +759,53 @@ darunter. Er löst die früheren „KI prüft Teil“-Knöpfe ohne Anmeldung ab.
   nur der eigene Text hinaus.
 - Die Rückmeldung der KI erscheint als **reiner Text über `textContent`** in
   der Box an der Teilaufgabe — man muss nicht bis zur Karte
-  herunterscrollen. Der Satz „Noch X Anfragen frei“ steht weiter bei der
-  KI-Karte (`.hinweis` mit `nur-angemeldet`).
+  herunterscrollen. Der Satz „Noch X von 20 Anfragen frei“ steht weiter bei
+  der KI-Karte (`.hinweis` mit `nur-angemeldet`), mit der Zahl aus der
+  letzten Antwort des Helfers.
 - Unter der Antwort-Box steht der kurze Sicherheitssatz (vorhandenes Bauteil
   `.hinweis` mit `nur-angemeldet`, wie bei der KI-Karte): „Die KI (Ollama
   Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder
   Mail-Adressen hinein. Antworten können falsch sein.“
-- Sind alle Felder des Teils leer, steht in der Box ein Warnhinweis
-  (Rand `--farbe-warnung`): „Erst bei Teil x) etwas eintragen — die KI prüft
-  nur, was du geschrieben hast.“
+- Sind alle Felder des Teils leer, wird **gar nicht erst gefragt** — die Box
+  zeigt einen Warnhinweis (Rand `--farbe-warnung`): „Bitte gib zuerst etwas
+  bei Teil x) ein — die KI prüft nur, was du geschrieben hast.“
+- Während der Anfrage bleibt der Knopf gesperrt (mit seiner Beschriftung,
+  halbtransparent über den bestehenden `[disabled]`-Regeln), und die Box
+  zeigt „Die KI denkt …“.
+- Nach einer gelungenen KI-Rückmeldung erscheint unter der Box der
+  **Kopier-Knopf** (eigener Bauplan: „KI-Antwort kopieren“); bei Fehlern und
+  beim Leeren verschwindet er wieder.
 - Fehler zeigen den Satz aus der Server-Antwort bzw. „Keine Verbindung.
   Versuch es gleich noch einmal.“ — wie bei der KI-Karte; der Knopf sperrt
-  sich nur für die Dauer der Anfrage.
+  sich nur für die Dauer der Anfrage. Die Frage bleibt immer im Feld — die
+  App leert die Felder nie selbst.
 - Beim Abmelden leert `ansichtLeeren` auch diese Boxen; sie sind über
   `nur-angemeldet` ohnehin verborgen, solange niemand angemeldet ist.
+
+### KI-Antwort kopieren (seit 10. Dezember 2026)
+
+Ein Neben-Knopf **„📋 Antwort kopieren“**, der erst erscheint, wenn eine
+KI-Rückmeldung gelungen ist — an der Antwort-Box der großen KI-Karte und an
+den Antwort-Boxen der Teil-Knöpfe. Er kopiert den Text dieser Box in die
+Zwischenablage, sonst nichts.
+
+```
+[ Antwort-Box der KI ]
+[ 📋 Antwort kopieren ]   ← Neben-Knopf (.btn zweit, nur angemeldet),
+                            per JavaScript neu angelegt, nach der Box
+```
+
+- Nur vorhandene Bausteine: Neben-Knopf (`.btn zweit`), dazu die Klasse
+  `nur-angemeldet`, damit der Knopf ohne Anmeldung unsichtbar ist. Kein
+  neuer Token, keine neue Farbe, kein Eintrag im HTML — der Knopf wird nach
+  einer gelungenen Antwort per JavaScript eingefügt und sonst wieder
+  entfernt (auch beim Leeren der Ansicht und beim Abmelden).
+- Kopiert wird der **reine Text der Box** (`textContent`) über die
+  Zwischenablage (`navigator.clipboard`, für ältere Browser ein kurzlebiges
+  Hilfsfeld); der Text landet nirgendwo sonst und nie in der Konsole.
+- Kurze Rückmeldung am Knopf selbst: „Kopiert!“ nach dem Gelingen,
+  „Kopieren nicht geklappt“ beim Fehlschlag — jeweils kurz, dann steht die
+  alte Beschriftung wieder da.
 
 ### KI-Karte „Mit KI prüfen“ mit großem Antwort-Feld (seit 9. Dezember 2026)
 
@@ -793,18 +828,29 @@ Schreibe deine Antwort auf die Prüfungsaufgabe … ← Hinweis (.hinweis)
 Die KI bekommt nur, was du hier eingibst. …   ← Hinweis (.hinweis),
                                                nur angemeldet
 [ Bewertung-Box: KI-Antwort, reiner Text ]    ← (.bewertung / .sichtbar)
-Noch 19 Anfragen frei                         ← (.hinweis, Rest vom KI-Limit)
+[ 📋 Antwort kopieren ]                        ← Kopier-Knopf, nur nach
+                                               gelungener Antwort
+Noch 19 von 20 Anfragen frei                  ← (.hinweis, Rest vom KI-Limit)
 ```
 
-- Beschriftung `🤖 Mit KI prüfen`; während der Prüfung deaktiviert mit dem
-  Text `Die KI denkt …` (dieselbe Regel wie beim KI-Prüf-Knopf).
+- Beschriftung `🤖 Mit KI prüfen`; während der Prüfung bleibt der Knopf mit
+  seiner Beschriftung stehen und wird gesperrt (halbtransparent über die
+  bestehenden `[disabled]`-Regeln), die kleine Nachricht neben dem Knopf
+  zeigt `Die KI denkt …` (leise Textfarbe `--farbe-text-leise`, kein
+  Erfolgsgrün).
+- Ist das Feld leer, wird **gar nicht erst gefragt** — die kleine Nachricht
+  sagt in Rot: „Bitte gib zuerst etwas ein.“
 - Nur vorhandene Bausteine: `.notiz-zeile` mit Beschriftung oben für das Feld
   (mehrzeilig, wie beim Notizen-Schreiben), Neben-Knopf, `.hinweis`,
-  Bewertung-Box nach dem Ampel-Bauplan. Kein neuer Token, keine neue Farbe.
+  Bewertung-Box nach dem Ampel-Bauplan, dazu der Kopier-Knopf (eigener
+  Bauplan oben in „KI-Antwort kopieren“). Kein neuer Token, keine neue Farbe.
 - Die KI-Antwort steht als **reiner Text** in der Bewertung-Box (immer über
   `textContent`, nie über `innerHTML`); bei Fehlern bekommt die Box den roten
   Rand (--farbe-fehler) und zeigt den deutschen Satz aus der Antwort des
-  Servers. Darunter steht der Rest vom KI-Limit („Noch 19 Anfragen frei“).
+  Servers bzw. „Keine Verbindung. Versuch es gleich noch einmal.“ Darunter
+  steht der Rest vom KI-Limit („Noch 19 von 20 Anfragen frei“) mit der Zahl
+  aus der letzten Antwort des Helfers. Die Frage bleibt immer im Feld — die
+  App leert das Feld nie selbst.
 - Der kurze Sicherheitssatz bleibt unter dem Knopf sichtbar: Die KI bekommt
   nur, was im Feld steht, es geht an Ollama Cloud (eine Firma aus den USA),
   keine persönlichen Daten hinein, Antworten können falsch sein.

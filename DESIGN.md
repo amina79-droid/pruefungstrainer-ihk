@@ -896,7 +896,10 @@ Noch 19 von 20 Anfragen frei              ← Rest-Zähler (.hinweis), nur angem
   Meldungen mit (gleiche Arbeit wie beim Rest der KI-Bausteine).
 - Der Server kennt die dritte Art „zusammenfassen": gleiche Reihenfolge
   (Methode → Anmeldung → Länge → Schlüssel → Limit → KI), gleiche
-  Ausweis-Prüfung, gleiche Grenzen — nur der System-Prompt ist ein anderer.
+  Ausweis-Prüfung, gleiche Grenzen, dasselbe Limit wie die erste Funktion —
+  nur der System-Prompt ist ein anderer. Die Sicherheits-Regeln am Ende
+  stehen als derselbe Baustein in beiden System-Prompts; eine unbekannte
+  Art bekommt eine freundliche Fehlermeldung mit Status 400.
 
 ### KI-Karte „Mit KI prüfen“ mit großem Antwort-Feld (seit 9. Dezember 2026)
 

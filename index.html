@@ -528,6 +528,18 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     <p class="hinweis" id="zuschlag-notiz-anzahl" aria-live="polite"></p>
     <ul class="notiz-liste" id="zuschlag-notiz-liste" hidden></ul>
     <p class="hinweis" id="zuschlag-notiz-leer">Noch keine Notiz gemerkt.</p>
+    <!-- Zusammenfassungs-Block (DESIGN.md „Meine Einträge zusammenfassen"):
+         Nur angemeldet — die App holt die eigenen Notizen und den Übungsstand
+         dieses Themas und schickt sie als einen Text an /api/ki. -->
+    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-zusammen-knopf"
+      onclick="kiZusammenfassen('zuschlag')">🤖 Meine Einträge zusammenfassen</button>
+    <span class="speicher-hinweis" id="zuschlag-zusammen-hinweis" aria-live="polite"></span>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine gemerkten
+    Notizen zu diesem Thema und deinen letzten Übungsstand. Schreib keine Namen oder
+    Mail-Adressen in deine Notizen. Die Zusammenfassung ist ein Überblick — sie kann
+    etwas vergessen.</p>
+    <div class="bewertung nur-angemeldet" id="zuschlag-zusammen-antwort"></div>
+    <p class="hinweis nur-angemeldet" id="zuschlag-zusammen-rest" aria-live="polite"></p>
   </div>
 
   <div class="karte">
@@ -991,6 +1003,16 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     <p class="hinweis" id="deckung-notiz-anzahl" aria-live="polite"></p>
     <ul class="notiz-liste" id="deckung-notiz-liste" hidden></ul>
     <p class="hinweis" id="deckung-notiz-leer">Noch keine Notiz gemerkt.</p>
+    <!-- Zusammenfassungs-Block (DESIGN.md „Meine Einträge zusammenfassen"): -->
+    <button class="btn zweit nur-angemeldet" type="button" id="deckung-zusammen-knopf"
+      onclick="kiZusammenfassen('deckung')">🤖 Meine Einträge zusammenfassen</button>
+    <span class="speicher-hinweis" id="deckung-zusammen-hinweis" aria-live="polite"></span>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine gemerkten
+    Notizen zu diesem Thema und deinen letzten Übungsstand. Schreib keine Namen oder
+    Mail-Adressen in deine Notizen. Die Zusammenfassung ist ein Überblick — sie kann
+    etwas vergessen.</p>
+    <div class="bewertung nur-angemeldet" id="deckung-zusammen-antwort"></div>
+    <p class="hinweis nur-angemeldet" id="deckung-zusammen-rest" aria-live="polite"></p>
   </div>
 
   <div class="karte">
@@ -1418,6 +1440,16 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     <p class="hinweis" id="breakeven-notiz-anzahl" aria-live="polite"></p>
     <ul class="notiz-liste" id="breakeven-notiz-liste" hidden></ul>
     <p class="hinweis" id="breakeven-notiz-leer">Noch keine Notiz gemerkt.</p>
+    <!-- Zusammenfassungs-Block (DESIGN.md „Meine Einträge zusammenfassen"): -->
+    <button class="btn zweit nur-angemeldet" type="button" id="breakeven-zusammen-knopf"
+      onclick="kiZusammenfassen('breakeven')">🤖 Meine Einträge zusammenfassen</button>
+    <span class="speicher-hinweis" id="breakeven-zusammen-hinweis" aria-live="polite"></span>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine gemerkten
+    Notizen zu diesem Thema und deinen letzten Übungsstand. Schreib keine Namen oder
+    Mail-Adressen in deine Notizen. Die Zusammenfassung ist ein Überblick — sie kann
+    etwas vergessen.</p>
+    <div class="bewertung nur-angemeldet" id="breakeven-zusammen-antwort"></div>
+    <p class="hinweis nur-angemeldet" id="breakeven-zusammen-rest" aria-live="polite"></p>
   </div>
 
   <div class="karte">
@@ -2134,9 +2166,11 @@ function kiPost(koerper){
 
 /* Art „bewerten": der Text wandert weg, die Rückmeldung kommt als Text.
    Die Anzeige-Funktion bekommt drei Dinge: den Inhalt, ob es ein Fehler
-   ist und den Rest vom Limit (oder null, wenn es keinen gibt). */
-function kiHelferFragen(text, anzeige){
-  return kiPost({ text: text }).then(function(erg){
+   ist und den Rest vom Limit (oder null, wenn es keinen gibt). Der
+   dritte Aufruf-Parameter art dient der Art „zusammenfassen" — ohne
+   art bleibt alles beim Bewerten. */
+function kiHelferFragen(text, anzeige, art){
+  return kiPost({ text: text, art: art || 'bewerten' }).then(function(erg){
     if (erg.fehlerAnzeige){
       anzeige(erg.fehlerAnzeige, true, null);
       return;
@@ -2436,6 +2470,121 @@ function kiAusfuellen(thema, ziel){
       angebracht + (angebracht === 1 ? ' Feld ausgefüllt' : ' Felder ausgefüllt') +
       ' — ' + weiter + (hinweis ? ' ' + hinweis : ''), '');
   });
+}
+
+
+/* ---------- Meine Einträge zusammenfassen (Helfer-Art „zusammenfassen") ----------
+   Im Notizbereich je Thema. Die App holt NUR die eigenen Einträge des Themas —
+   die zuletzt gemerkten Notizen (gefiltert nach der eigenen Nutzer-ID, höchstens
+   die letzten 20) und den letzten Übungsstand (die neueste Zeile in versuch).
+   Alles zusammen ergibt einen Text von höchstens 2000 Zeichen, der mit
+   art „zusammenfassen" an denselben Helfer geht. Die Antwort zeigt die App
+   nur mit textContent an — selbst speichert sie nichts. */
+var ZUSAMMEN_MAX_ZEICHEN = 2000;   /* dieselbe Grenze wie beim Helfer */
+var ZUSAMMEN_NOTIZ_ZAHL = 20;      /* höchstens die letzten 20 Notizen */
+
+function kiZusammenfassen(thema){
+  var schluss = thema + ':zusammen';
+  var knopf = document.getElementById(thema + '-zusammen-knopf');
+  var box = document.getElementById(thema + '-zusammen-antwort');
+  var restZ = document.getElementById(thema + '-zusammen-rest');
+  var status = document.getElementById(thema + '-zusammen-hinweis');
+  if (!angemeldet || !db || !eigeneId || !knopf || !box || !status) return;
+  if (KI_MIT_LAEUFT[schluss]) return;   /* nur eine Anfrage zugleich */
+  function statusSetzen(text, fehler){
+    if (text === ''){
+      status.classList.remove('sichtbar');
+      status.textContent = '';
+      status.style.color = '';
+      return;
+    }
+    status.classList.add('sichtbar');
+    status.textContent = text;
+    status.style.color = (fehler === true) ? 'var(--farbe-fehler)'
+      : (fehler === 'leise') ? 'var(--farbe-text-leise)' : '';
+  }
+  /* Eigene Notizen dieses Themas: neueste zuerst, höchstens 20. */
+  var notizen = db.from('notiz').select('notiz, created_at')
+    .eq('thema', thema).eq('user_id', eigeneId)
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .limit(ZUSAMMEN_NOTIZ_ZAHL);
+  /* Der letzte Übungsstand dieses Themas: die neueste Zeile. */
+  var stand = besitzerFilter(db.from('versuch').select('stand, created_at'))
+    .eq('thema', thema)
+    .order('created_at', { ascending: false })
+    .limit(1);
+  statusSetzen('Die Einträge werden geholt …', 'leise');
+  Promise.all([notizen, stand]).then(function(ergebnisse){
+    if (ergebnisse[0].error || ergebnisse[1].error){
+      console.error('Datenbank meldet beim Sammeln der Einträge (thema ' + thema + ').');
+      statusSetzen('Deine Einträge ließen sich gerade nicht holen. Versuch es gleich noch einmal.', true);
+      return;
+    }
+    satzBauen(ergebnisse);
+  });
+  function satzBauen(ergebnisse){
+    var zeilen = [];
+    /* Der Übungsstand wird kurz: Gesamtergebnis, Punkte je Teil und die
+       Antworten hinter ihren Beschriftungen — die Bewertungen (mit HTML)
+       reisen nie zur KI. */
+    var standZeile = ((ergebnisse[1].data) || [])[0];
+    var s = (standZeile && standZeile.stand && typeof standZeile.stand === 'object')
+      ? standZeile.stand : null;
+    if (s){
+      var standTeile = ['Übungsstand vom ' + notizDatum(standZeile.created_at)];
+      if (typeof s.gesamt === 'string' && s.gesamt) standTeile.push('Gesamtergebnis: ' + s.gesamt);
+      if (s.teilStand && typeof s.teilStand === 'object'){
+        var punkte = Object.keys(s.teilStand).map(function(teil){
+          return teil + ') ' + s.teilStand[teil] + ' Punkte';
+        }).join(', ');
+        if (punkte) standTeile.push('Punkte je Teil — ' + punkte);
+      }
+      if (s.felder && typeof s.felder === 'object'){
+        var antworten = Object.keys(s.felder).map(function(id){
+          var zeile = document.querySelector('label[for="' + id + '"]');
+          var beschriftung = (zeile && zeile.textContent)
+            ? zeile.textContent.replace(/\s+/g, ' ').trim() : id;
+          /* Alles in eine Zeile — Umbrüche im Wert stören den Satz nicht. */
+          return beschriftung + ': ' + String(s.felder[id]).replace(/\s+/g, ' ').trim();
+        }).join('; ');
+        if (antworten) standTeile.push('Antworten — ' + antworten);
+      }
+      zeilen.push(standTeile.join('. '));
+    }
+    /* Danach die eigenen Notizen, neueste zuerst. */
+    ((ergebnisse[0].data) || []).forEach(function(zeile){
+      var notizText = String(zeile.notiz || '').replace(/\s+/g, ' ').trim();
+      if (notizText) zeilen.push('Notiz vom ' + notizDatum(zeile.created_at) + ': ' + notizText);
+    });
+    var satz = zeilen.join('\n');
+    /* Die Grenze des Helfers: über 2000 Zeichen fallen die ältesten Notizen
+       hinten heraus — am Rest des Satzes ändert sich nichts. */
+    if (satz.length > ZUSAMMEN_MAX_ZEICHEN) satz = satz.slice(0, ZUSAMMEN_MAX_ZEICHEN);
+    if (!satz){
+      statusSetzen('Es gibt noch keine eigenen Einträge zu diesem Thema — merke zuerst eine Notiz oder speichere einen Übungsstand.', true);
+      return;
+    }
+    statusSetzen('Die KI denkt …', 'leise');
+    KI_MIT_LAEUFT[schluss] = true;
+    knopf.disabled = true;
+    function fertig(){
+      KI_MIT_LAEUFT[schluss] = false;
+      knopf.disabled = false;
+    }
+    function zeigen(inhalt, fehler, rest){
+      fertig();
+      /* Reiner Text über textContent — die Antwort der KI kommt nie
+         über innerHTML in die Seite. */
+      box.textContent = inhalt;
+      box.classList.add('sichtbar');
+      box.style.borderColor = fehler ? 'var(--farbe-fehler)' : '';
+      if (restZ) restZ.textContent =
+        (!fehler && rest !== null) ? 'Noch ' + rest + ' von 20 Anfragen frei' : '';
+      statusSetzen('', '');
+    }
+    kiHelferFragen(satz, zeigen, 'zusammenfassen');
+  }
 }
 
 
@@ -3205,6 +3354,22 @@ function ansichtLeeren(thema){
   var kiRest = document.getElementById(thema + '-ki-mit-rest');
   if (kiRest) kiRest.textContent = '';
   kiMitHinweis(thema, '');
+  /* Auch den Zusammenfassungs-Block leeren: Antwort-Box, Rest-Satz und
+     die kleine Nachricht am Knopf. */
+  var zusBox = document.getElementById(thema + '-zusammen-antwort');
+  if (zusBox){
+    zusBox.classList.remove('sichtbar');
+    zusBox.textContent = '';
+    zusBox.style.borderColor = '';
+  }
+  var zusRest = document.getElementById(thema + '-zusammen-rest');
+  if (zusRest) zusRest.textContent = '';
+  var zusStatus = document.getElementById(thema + '-zusammen-hinweis');
+  if (zusStatus){
+    zusStatus.classList.remove('sichtbar');
+    zusStatus.textContent = '';
+    zusStatus.style.color = '';
+  }
   /* Auch die Ausfüll-Hilfen leeren: Satz-Felder und kleine Nachrichten. */
   var fuellFeld = document.getElementById(thema + '-fuell-feld');
   if (fuellFeld) fuellFeld.value = '';

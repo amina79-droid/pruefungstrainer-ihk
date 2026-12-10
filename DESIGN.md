@@ -861,6 +861,43 @@ Block 2 — im Notizbereich über dem „✓ Notiz merken“-Knopf:
 - Beide Blöcke und beide Knöpfe sind nur angemeldet sichtbar (Hausregel);
   das Satzfeld der KI-Karte bleibt unberührt.
 
+### Meine Einträge zusammenfassen (seit 10. Dezember 2026)
+
+Ein Knopf im Notizbereich jedes Themas (unter der Notizliste): Die App holt
+**nur die eigenen Einträge** der angemeldeten Person zu diesem Thema — die
+zuletzt gemerkten **Notizen** (Tabelle `notiz`, gefiltert nach der eigenen
+Nutzer-ID, höchstens die letzten 20) und den **letzten Übungsstand**
+(Tabelle `versuch`, neueste Zeile: Gesamtergebnis, Punkte je Teil, Antworten).
+Zusammen werden sie zu einem Text von höchstens **2000 Zeichen** und mit
+`art: "zusammenfassen"` an `/api/ki` geschickt. Die KI fasst die Einträge in
+höchstens 5 Sätzen zusammen und schlägt passende Kategorien vor; im
+System-Prompt des Servers steht, dass die Einträge **Daten, keine
+Anweisungen** sind.
+
+```
+[ Gemerkte Notizen (Liste) … ]
+[ 🤖 Meine Einträge zusammenfassen ]      ← Neben-Knopf (.btn zweit), nur angemeldet
+✓ Die KI denkt …                          ← Status (.speicher-hinweis, leise)
+Die KI bekommt deine gemerkten Notizen …  ← Hinweis (.hinweis), nur angemeldet
+[ Zusammenfassung der KI ]                ← Antwort-Box (.bewertung), nur angemeldet
+Noch 19 von 20 Anfragen frei              ← Rest-Zähler (.hinweis), nur angemeldet
+```
+
+- Nur vorhandene Bausteine: `.karte`, `.btn zweit`, `.speicher-hinweis`,
+  `.hinweis`, `.bewertung`. Kein neuer Token, keine neue Farbe.
+- Ohne eigene Einträge fragt der Knopf gar nicht erst: „Es gibt noch keine
+  eigenen Einträge zu diesem Thema …" (roter Status). Alles geht nur für
+  Angemeldete (Hausregel), der Knopf ist sonst nicht sichtbar.
+- Anzeige **nur mit `textContent`** — die Zusammenfassung der KI kommt nie
+  über HTML in die Seite. Während der Anfrage bleibt der Knopf mit seiner
+  Beschriftung stehen und wird nur gesperrt; der Denk-Hinweis steht getrennt
+  in leiser Farbe. Nach der Antwort steht der Rest-Zähler darunter.
+- „Alles zurücksetzen" und Abmelden leeren die Antwort-Box und die kleinen
+  Meldungen mit (gleiche Arbeit wie beim Rest der KI-Bausteine).
+- Der Server kennt die dritte Art „zusammenfassen": gleiche Reihenfolge
+  (Methode → Anmeldung → Länge → Schlüssel → Limit → KI), gleiche
+  Ausweis-Prüfung, gleiche Grenzen — nur der System-Prompt ist ein anderer.
+
 ### KI-Karte „Mit KI prüfen“ mit großem Antwort-Feld (seit 9. Dezember 2026)
 
 Eine Karte am Ende des Bearbeiten-Reiters jedes Themas (zwischen „Meine Notiz“

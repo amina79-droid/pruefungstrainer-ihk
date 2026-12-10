@@ -147,9 +147,14 @@ module.exports = async (req, res) => {
     }
 
     /* ---------- 6. Ollama Cloud fragen ---------- */
+    /* think: false — das Modell glm-5.3-flash „denkt" laut vor sich
+       hin und verbraucht damit das Antwort-Budget, oder der Text
+       landet im Fach Nachdenken statt im Fach Antwort; beides
+       äußert sich als leere Antwort. Der Schalter untersagt das. */
     const bauAnfrage = () => JSON.stringify({
       model: MODELL,
       stream: false,
+      think: false,
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
         { role: 'user', content: text },

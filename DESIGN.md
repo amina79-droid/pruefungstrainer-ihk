@@ -816,6 +816,37 @@ Noch 19 Anfragen frei                         ← (.hinweis, Rest vom KI-Limit)
   Beispieldaten), denn ohne sie kann die KI nichts prüfen; bleibt der
   ganze Text über 2000 Zeichen, fällt der Zusatz weg.
 
+### Übungs-Sperre: Bearbeiten nur angemeldet (seit 10. Dezember 2026)
+
+Hausregel „Üben komplett nur angemeldet“: Ohne Anmeldung zeigt jeder
+Bearbeiten-Reiter der drei Themen anstelle der Aufgaben, Eingabefelder,
+Prüfknöpfe und Übungsstände **nur eine Sperr-Karte**. Der Reiter selbst
+bleibt anwählbar, damit sich das Verhalten der Reiter nicht ändert —
+im Reiter steht dann nur die Karte. Lesbar bleiben ohne Anmeldung der
+Startbereich, 📖 Nachlesen und 🧮 Formeln (Lernstoff) sowie Anmeldung und
+Konto-Anlage.
+
+```
+[ 🔒 Zum Üben bitte anmelden ]            ← Sperr-Karte (.karte)
+Zum Üben brauchst du ein Konto. …         ← Hinweis (.hinweis)
+[ Anmelden ]                              ← Neben-Knopf (.btn zweit),
+                                            nur ohne Anmeldung sichtbar
+```
+
+- Drei Sperr-Karten, je Thema eine; sie stehen als **erster Baustein**
+  direkt nach dem Anfang des Bearbeiten-Bereichs.
+- Nur vorhandene Bausteine: `.karte`, `.hinweis`, Neben-Knopf
+  (`.btn zweit nur-ohne-anmeldung`) mit `zurAnmeldung()`. Kein neuer
+  Token, keine neue Farbe, kein neues JavaScript.
+- Technik: die bestehende Anmeldung-Schaltung am body-Knoten
+  (`ohne-anmeldung` / `mit-anmeldung`) blendet im Bearbeiten-Bereich per
+  CSS alles außer der Sperr-Karte aus; mit Anmeldung verschwindet die
+  Karte selbst (Regeln hinter `.ohne-anmeldung .nur-angemeldet` in
+  styles.css).
+- Ehrliche Grenze: das ist eine sichtbare Tür-Sperre im Browser. Der
+  Seitenquelltext bleibt grundsätzlich lesbar; echte Sicherheit liegt
+  weiterhin auf dem Server (KI, Datenbank).
+
 ---
 
 ## 3. Regeln

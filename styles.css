@@ -383,5 +383,12 @@ footer{max-width:var(--breite-maximum);margin:0 auto;padding:var(--abstand);
    Anmeldung verboten sind, verschwinden (Lesen bleibt ja erlaubt). */
 .ohne-anmeldung .nur-angemeldet{display:none !important;}
 .mit-anmeldung .nur-ohne-anmeldung{display:none !important;}
+/* Hausregel „Üben nur angemeldet“: Ohne Anmeldung zeigt der
+   Bearbeiten-Reiter jedes Themas nur die Sperr-Karte (.uebung-sperre),
+   alle anderen Bausteine darin verschwinden. Mit Anmeldung verschwindet
+   die Sperr-Karte selbst. */
+.ohne-anmeldung section[data-tab="bearbeiten"] > :not(.uebung-sperre){display:none !important;}
+.ohne-anmeldung section[data-tab="bearbeiten"] > .uebung-sperre{display:block !important;}
+.mit-anmeldung .uebung-sperre{display:none !important;}
 /* Eigene Einträge tragen in den Listen den Nachsatz „von dir". */
 .von-dir-zeichen{color:var(--farbe-haupt-text);font-weight:700;}

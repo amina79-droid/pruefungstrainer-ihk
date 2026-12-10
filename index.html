@@ -273,6 +273,27 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </div>
   </div>
 
+  <!-- Mit KI ausfüllen (DESIGN.md „Mit KI ausfüllen"): Ein Satz wird von der
+       KI auf die Felder der Teilaufgaben verteilt — nur .value, nichts wird
+       gespeichert, die Person prüft und klickt selbst weiter. -->
+  <div class="karte">
+    <h3>Mit KI ausfüllen</h3>
+    <p class="hinweis">Schreibe deine Zahlen und Antwortteile in einem Satz auf —
+    die KI verteilt sie auf die Felder der Teilaufgaben a) bis d). Du prüfst die
+    Felder danach selbst; gespeichert wird erst, wenn du selbst prüfst oder
+    speicherst.</p>
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="zuschlag-fuell-feld">Deine Antwort als Satz (mehrzeilig möglich)</label>
+      <textarea id="zuschlag-fuell-feld" maxlength="2000"></textarea>
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-fuell-knopf"
+      onclick="kiAusfuellen('zuschlag','antworten')">🤖 Mit KI ausfüllen</button>
+    <span class="speicher-hinweis" id="zuschlag-fuell-status" aria-live="polite"></span>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt nur diesen Satz
+    und die Feld-Beschriften. Schreib keine Namen oder Mail-Adressen hinein.
+    Antworten können falsch sein — prüfe jedes Feld.</p>
+  </div>
+
   <div class="karte" id="zuschlag-teil-a">
     <h3>Aufgabentext — Teilaufgaben a) bis d)</h3>
 
@@ -483,6 +504,13 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
       <label for="notiz-zuschlag">Deine Notiz (mehrzeilig möglich)</label>
       <textarea id="notiz-zuschlag"></textarea>
     </div>
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="zuschlag-notiz-fuell-feld">Satz für die KI — sie schreibt daraus eine kurze Notiz in das Feld oben</label>
+      <input type="text" id="zuschlag-notiz-fuell-feld" maxlength="300">
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-notiz-fuell-knopf"
+      onclick="kiAusfuellen('zuschlag','notiz')">🤖 Mit KI ausfüllen</button>
+    <span class="speicher-hinweis" id="zuschlag-notiz-fuell-hinweis" aria-live="polite"></span>
     <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-notiz-knopf" onclick="notizMerken('zuschlag')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="zuschlag-notiz-hinweis" aria-live="polite"></span>
     <p class="hinweis nur-ohne-anmeldung">Notizen merken und abhaken kannst du,
@@ -690,6 +718,24 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
       <tr><td>Geplante Absatzmenge im Monat</td><td class="zahl">900 Stück</td></tr>
     </table>
     </div>
+  </div>
+
+  <div class="karte">
+    <h3>Mit KI ausfüllen</h3>
+    <p class="hinweis">Schreibe deine Zahlen und Antwortteile in einem Satz auf —
+    die KI verteilt sie auf die Felder der Teilaufgaben a) bis d). Du prüfst die
+    Felder danach selbst; gespeichert wird erst, wenn du selbst prüfst oder
+    speicherst.</p>
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="deckung-fuell-feld">Deine Antwort als Satz (mehrzeilig möglich)</label>
+      <textarea id="deckung-fuell-feld" maxlength="2000"></textarea>
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="deckung-fuell-knopf"
+      onclick="kiAusfuellen('deckung','antworten')">🤖 Mit KI ausfüllen</button>
+    <span class="speicher-hinweis" id="deckung-fuell-status" aria-live="polite"></span>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt nur diesen Satz
+    und die Feld-Beschriften. Schreib keine Namen oder Mail-Adressen hinein.
+    Antworten können falsch sein — prüfe jedes Feld.</p>
   </div>
 
   <div class="karte" id="deckung-teil-a">
@@ -921,6 +967,13 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
       <label for="notiz-deckung">Deine Notiz (mehrzeilig möglich)</label>
       <textarea id="notiz-deckung"></textarea>
     </div>
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="deckung-notiz-fuell-feld">Satz für die KI — sie schreibt daraus eine kurze Notiz in das Feld oben</label>
+      <input type="text" id="deckung-notiz-fuell-feld" maxlength="300">
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="deckung-notiz-fuell-knopf"
+      onclick="kiAusfuellen('deckung','notiz')">🤖 Mit KI ausfüllen</button>
+    <span class="speicher-hinweis" id="deckung-notiz-fuell-hinweis" aria-live="polite"></span>
     <button class="btn zweit nur-angemeldet" type="button" id="deckung-notiz-knopf" onclick="notizMerken('deckung')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="deckung-notiz-hinweis" aria-live="polite"></span>
     <p class="hinweis nur-ohne-anmeldung">Notizen merken und abhaken kannst du,
@@ -1117,6 +1170,24 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
       <tr><td>Geplante Absatzmenge im Monat</td><td class="zahl">260 Stück</td></tr>
     </table>
     </div>
+  </div>
+
+  <div class="karte">
+    <h3>Mit KI ausfüllen</h3>
+    <p class="hinweis">Schreibe deine Zahlen und Antwortteile in einem Satz auf —
+    die KI verteilt sie auf die Felder der Teilaufgaben a) bis d). Du prüfst die
+    Felder danach selbst; gespeichert wird erst, wenn du selbst prüfst oder
+    speicherst.</p>
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="breakeven-fuell-feld">Deine Antwort als Satz (mehrzeilig möglich)</label>
+      <textarea id="breakeven-fuell-feld" maxlength="2000"></textarea>
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="breakeven-fuell-knopf"
+      onclick="kiAusfuellen('breakeven','antworten')">🤖 Mit KI ausfüllen</button>
+    <span class="speicher-hinweis" id="breakeven-fuell-status" aria-live="polite"></span>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt nur diesen Satz
+    und die Feld-Beschriften. Schreib keine Namen oder Mail-Adressen hinein.
+    Antworten können falsch sein — prüfe jedes Feld.</p>
   </div>
 
   <div class="karte" id="breakeven-teil-a">
@@ -1323,6 +1394,13 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
       <label for="notiz-breakeven">Deine Notiz (mehrzeilig möglich)</label>
       <textarea id="notiz-breakeven"></textarea>
     </div>
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="breakeven-notiz-fuell-feld">Satz für die KI — sie schreibt daraus eine kurze Notiz in das Feld oben</label>
+      <input type="text" id="breakeven-notiz-fuell-feld" maxlength="300">
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="breakeven-notiz-fuell-knopf"
+      onclick="kiAusfuellen('breakeven','notiz')">🤖 Mit KI ausfüllen</button>
+    <span class="speicher-hinweis" id="breakeven-notiz-fuell-hinweis" aria-live="polite"></span>
     <button class="btn zweit nur-angemeldet" type="button" id="breakeven-notiz-knopf" onclick="notizMerken('breakeven')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="breakeven-notiz-hinweis" aria-live="polite"></span>
     <p class="hinweis nur-ohne-anmeldung">Notizen merken und abhaken kannst du,
@@ -2011,16 +2089,16 @@ function kiTextKopieren(text, knopf){
   } catch (e) { misslungen(); }
 }
 
-/* Die gemeinsame Anfrage an den Helfer: nur der Text wandert weg, der
-   Ausweis kommt aus der laufenden Sitzung als Kopfinformation dazu.
-   Die Anzeige-Funktion bekommt drei Dinge: den Inhalt, ob es ein Fehler
-   ist und den Rest vom Limit (oder null, wenn es keinen gibt). */
-function kiHelferFragen(text, anzeige){
+/* Die gemeinsame Anfrage an den Helfer: die Sitzung wird geholt, der
+   Ausweis wandert als Kopfinformation an den Server (nur für Supabase,
+   nie zur KI) und der Anfrage-Körper mit. Raus kommt entweder
+   { fehlerAnzeige: ... } oder { daten: ... } — die beiden Arten unten
+   (bewerten, felder) setzen das in ihre Anzeige-Texte um. */
+function kiPost(koerper){
   return db.auth.getSession().then(function(antwort){
     var sitzung = antwort.data && antwort.data.session;
     if (!sitzung || !sitzung.access_token){
-      anzeige('Bitte melde dich an.', true, null);
-      return;
+      return { fehlerAnzeige: 'Bitte melde dich an.' };
     }
     return fetch('/api/ki', {
       method: 'POST',
@@ -2028,32 +2106,57 @@ function kiHelferFragen(text, anzeige){
         'Content-Type': 'application/json',
         'Authorization': 'Bearer ' + sitzung.access_token
       },
-      body: JSON.stringify({ text: text })
+      body: JSON.stringify(koerper)
     })
     .then(function(helferAntwort){
       return helferAntwort.json().catch(function(){ return null; })
         .then(function(data){
           if (!data){
-            anzeige('Keine Verbindung. Versuch es gleich noch einmal.', true, null);
-            return;
+            return { fehlerAnzeige: 'Keine Verbindung. Versuch es gleich noch einmal.' };
           }
           if (helferAntwort.ok && typeof data.antwort === 'string' && data.antwort.trim() !== ''){
-            /* Der Rest vom KI-Limit (20 in 24 Stunden). */
-            anzeige(data.antwort, false,
-              (typeof data.rest === 'number') ? data.rest : null);
-            return;
+            return { daten: data };
+          }
+          if (helferAntwort.ok && data.felder && typeof data.felder === 'object'
+              && !Array.isArray(data.felder)){
+            return { daten: data };
           }
           /* Fehler: der deutsche Satz aus der Antwort des Helfers. */
-          anzeige((typeof data.fehler === 'string' && data.fehler)
-            ? data.fehler : 'Keine Verbindung. Versuch es gleich noch einmal.', true, null);
+          return { fehlerAnzeige: (typeof data.fehler === 'string' && data.fehler)
+            ? data.fehler : 'Keine Verbindung. Versuch es gleich noch einmal.' };
         });
-    })
-    .catch(function(){
-      anzeige('Keine Verbindung. Versuch es gleich noch einmal.', true, null);
     });
   })
   .catch(function(){
-    anzeige('Keine Verbindung. Versuch es gleich noch einmal.', true, null);
+    return { fehlerAnzeige: 'Keine Verbindung. Versuch es gleich noch einmal.' };
+  });
+}
+
+/* Art „bewerten": der Text wandert weg, die Rückmeldung kommt als Text.
+   Die Anzeige-Funktion bekommt drei Dinge: den Inhalt, ob es ein Fehler
+   ist und den Rest vom Limit (oder null, wenn es keinen gibt). */
+function kiHelferFragen(text, anzeige){
+  return kiPost({ text: text }).then(function(erg){
+    if (erg.fehlerAnzeige){
+      anzeige(erg.fehlerAnzeige, true, null);
+      return;
+    }
+    anzeige(erg.daten.antwort, false,
+      (typeof erg.daten.rest === 'number') ? erg.daten.rest : null);
+  });
+}
+
+/* Art „felder": Satz und Feld-Liste wandern weg, ein geprüftes Formular-Objekt
+   kommt zurück. Die Anzeige-Funktion bekommt das Objekt, ob es ein Fehler
+   ist und den Hinweistext des Helfers (z. B. ein weggelassenes Datum). */
+function kiFelderFragen(text, liste, anzeige){
+  return kiPost({ text: text, art: 'felder', felder: liste }).then(function(erg){
+    if (erg.fehlerAnzeige){
+      anzeige(erg.fehlerAnzeige, true, '');
+      return;
+    }
+    anzeige(erg.daten.felder || {}, false,
+      (typeof erg.daten.hinweis === 'string') ? erg.daten.hinweis : '');
   });
 }
 
@@ -2236,6 +2339,96 @@ function kiTeilPruefen(thema, teil){
     if (restZ) restZ.textContent =
       (!fehler && rest !== null) ? 'Noch ' + rest + ' von 20 Anfragen frei' : '';
     if (!fehler) kiKopierKnopfZeigen(box);
+  });
+}
+
+
+/* ---------- Mit KI ausfüllen (Helfer-Art „felder") ----------
+   Zwei Blöcke, je Thema einer (Antwort-Felder vor den Aufgaben-Karten und
+   kurze Notiz im Notizbereich). Der Satz wird an den Helfer geschickt,
+   das geprüfte Formular-Objekt kommt zurück; die App setzt die Werte nur
+   mit .value in die Felder — es wird NICHTS gespeichert: Die Person prüft
+   die Felder und klickt selbst auf „Teil prüfen" bzw. „Notiz merken". */
+function kiFuellStatus(id, text, fehler){
+  var z = document.getElementById(id);
+  if (!z) return;
+  z.classList.add('sichtbar');
+  z.textContent = text;
+  z.style.color = (fehler === true) ? 'var(--farbe-fehler)'
+    : (fehler === 'leise') ? 'var(--farbe-text-leise)' : '';
+}
+
+/* Die Feld-Liste des Themas: Feld-Kennung plus Beschriftung (die Labels
+   der Seite). Nur diese Felder darf die KI füllen — alles andere fällt
+   schon auf dem Server weg. */
+function kiFelderListe(thema){
+  var liste = [];
+  (TEIL_FELDER[thema] || []).forEach(function(id){
+    var zeile = document.querySelector('label[for="' + id + '"]');
+    var beschriftung = (zeile && zeile.textContent)
+      ? zeile.textContent.replace(/\s+/g, ' ').trim() : id;
+    liste.push({ name: id, text: beschriftung });
+  });
+  return liste;
+}
+
+function kiAusfuellen(thema, ziel){
+  var schluss = thema + ':fuell-' + ziel;
+  var notizArt = (ziel === 'notiz');
+  var feldId = notizArt ? thema + '-notiz-fuell-feld' : thema + '-fuell-feld';
+  var statusId = notizArt ? thema + '-notiz-fuell-hinweis' : thema + '-fuell-status';
+  var knopf = document.getElementById(thema + (notizArt ? '-notiz-fuell-knopf' : '-fuell-knopf'));
+  var feld = document.getElementById(feldId);
+  if (!angemeldet || !db || !feld || !knopf) return;
+  if (KI_MIT_LAEUFT[schluss]) return;   /* nur eine Anfrage zugleich */
+  var rohText = feld.value.trim();
+  /* Frage nur bei etwas im Feld — nie mit leerem Satz. */
+  if (rohText === ''){
+    kiFuellStatus(statusId, 'Bitte gib zuerst etwas ein.', true);
+    return;
+  }
+  /* Nur die Felder dieses Themas (bzw. die eine Notiz) dürfen gefüllt
+     werden; die Liste reist mit, damit der Server sie für die KI und
+     für die Prüfung benutzen kann. */
+  var liste = notizArt
+    ? [{ name: 'notiz', text: 'Deine Notiz zu dieser Aufgabe — kurz gefasst' }]
+    : kiFelderListe(thema);
+  if (!liste.length) return;
+  /* Der Satz bleibt immer im Feld — die App leert ihn nie selbst. */
+  kiFuellStatus(statusId, 'Die KI denkt …', 'leise');
+  KI_MIT_LAEUFT[schluss] = true;
+  knopf.disabled = true;
+  function fertig(){
+    KI_MIT_LAEUFT[schluss] = false;
+    knopf.disabled = false;
+  }
+  kiFelderFragen(rohText, liste, function(werte, fehler, hinweis){
+    fertig();
+    if (fehler){
+      kiFuellStatus(statusId, werte, true);
+      return;
+    }
+    var angebracht = 0;
+    Object.keys(werte).forEach(function(name){
+      /* Nur Felder, die es wirklich gibt; nur .value — die App speichert
+         nichts selbst und macht nichts kaputt, die Person prüft selbst. */
+      var zielFeld = (name === 'notiz')
+        ? document.getElementById('notiz-' + thema)
+        : document.getElementById(name);
+      if (!zielFeld) return;
+      zielFeld.value = werte[name];
+      angebracht++;
+    });
+    if (!angebracht){
+      kiFuellStatus(statusId, 'Die KI konnte nichts Passendes finden. Versuch es gleich noch einmal.', true);
+      return;
+    }
+    var weiter = notizArt
+      ? 'Schau sie durch und klicke dann selbst auf „✓ Notiz merken“.'
+      : 'Schau sie durch und klicke dann selbst auf „✅ Teil prüfen“.';
+    kiFuellStatus(statusId,
+      angebracht + (angebracht === 1 ? ' Feld ausgefüllt' : ' Felder ausgefüllt') +
+      ' — ' + weiter + (hinweis ? ' ' + hinweis : ''), '');
   });
 }
 
@@ -2989,6 +3182,23 @@ function ansichtLeeren(thema){
   var kiRest = document.getElementById(thema + '-ki-mit-rest');
   if (kiRest) kiRest.textContent = '';
   kiMitHinweis(thema, '');
+  /* Auch die Ausfüll-Hilfen leeren: Satz-Felder und kleine Nachrichten. */
+  var fuellFeld = document.getElementById(thema + '-fuell-feld');
+  if (fuellFeld) fuellFeld.value = '';
+  var fuellStatus = document.getElementById(thema + '-fuell-status');
+  if (fuellStatus){
+    fuellStatus.classList.remove('sichtbar');
+    fuellStatus.textContent = '';
+    fuellStatus.style.color = '';
+  }
+  var notizFuellFeld = document.getElementById(thema + '-notiz-fuell-feld');
+  if (notizFuellFeld) notizFuellFeld.value = '';
+  var notizFuellHinweis = document.getElementById(thema + '-notiz-fuell-hinweis');
+  if (notizFuellHinweis){
+    notizFuellHinweis.classList.remove('sichtbar');
+    notizFuellHinweis.textContent = '';
+    notizFuellHinweis.style.color = '';
+  }
   /* Auch die KI-Boxen an den Teilaufgaben leeren — Kopier-Knöpfe mit weg. */
   TEIL_LISTE.forEach(function(teil){
     var kibox = document.getElementById(thema + '-ki-' + teil + '-antwort');

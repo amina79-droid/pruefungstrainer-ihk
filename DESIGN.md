@@ -807,6 +807,56 @@ Zwischenablage, sonst nichts.
   „Kopieren nicht geklappt“ beim Fehlschlag — jeweils kurz, dann steht die
   alte Beschriftung wieder da.
 
+### Mit KI ausfüllen — die KI verteilt einen Satz auf die Felder (seit 10. Dezember 2026)
+
+Zwei neue Blöcke, je Thema einer: Die Person schreibt ihre Angaben **in einen
+Satz**, die KI (Helfer-Art `felder`, `/api/ki`) liefert ein geprüftes
+JSON-Objekt, und die App setzt die Werte **nur mit `.value`** in die Felder.
+Es wird **nichts von selbst gespeichert** — die Person prüft die Felder und
+klickt selbst auf „Teil prüfen“ bzw. „Notiz merken“.
+
+```
+Block 1 — vor der ersten Aufgaben-Karte (Antwort-Felder):
+[ Mit KI ausfüllen ]
+Schreib deine Zahlen und Antwortteile in einen Satz …   ← Hinweis (.hinweis)
+[ Feld mit Beschriftung oben ]                          ← mehrzeilig
+                                                          (.notiz-zeile), nur angemeldet
+[ 🤖 Mit KI ausfüllen ]                                  ← Neben-Knopf (.btn zweit),
+                                                          nur angemeldet
+✓ 4 Felder ausgefüllt …                                  ← Status (.speicher-hinweis)
+Die KI bekommt nur diesen Satz … „                       ← Hinweis (.hinweis),
+                                                          nur angemeldet
+
+Block 2 — im Notizbereich über dem „✓ Notiz merken“-Knopf:
+[ Satz für die KI — sie schreibt daraus eine kurze Notiz … ]  ← einzeilig
+                                                               (.notiz-zeile), nur angemeldet
+[ 🤖 Mit KI ausfüllen ]  ✓ 1 Feld ausgefüllt …                ← Neben-Knopf + Status
+```
+
+- Nur vorhandene Bausteine: `.karte`, `.notiz-zeile`, `.btn zweit`,
+  `.hinweis`, `.speicher-hinweis`. Kein neuer Token, keine neue Farbe.
+- Der Knopf sammelt die **Feld-Liste des Themas** (Feld-Kennung plus
+  Feld-Beschriftung, aus den Labels der Seite) oder beim Notiz-Block nur das
+  eine Feld `notiz`, und schickt Satz plus Feld-Liste an `/api/ki`
+  (`art: "felder"`) — Ausweis, Länge (2000 Zeichen) und Limit wie bei allen
+  KI-Anfragen.
+- Der Server verlangt von der KI **nur ein JSON-Objekt** mit genau diesen
+  Feldern (erst mit `response_format json_object`, lehnt die KI das ab,
+  kommt eine zweite Frage ohne Zwangsformat und das JSON wird aus dem Text
+  herausgesucht), prüft das Objekt (nur erlaubte Felder, Werte als kurze
+  Texte, Werte, die wie ein Datum aussehen, müssen echte Daten sein) und
+  gibt **nur das geprüfte Objekt** zurück — sonst eine freundliche
+  Fehlermeldung. Die App setzt nur Werte zurückgekommener erlaubter Felder
+  in die zugehörigen Felder (`textContent` bleibt die Regel für jede
+  Anzeige; die Feld-Werte gehen nur über `.value`).
+- Status am Block: „Die KI denkt …“ (leise) während der Anfrage, danach die
+  Zahl der ausgefüllten Felder mit dem Satz, dass die Person selbst prüft
+  und selbst weiterklickt; bei Fehlern die freundliche Meldung des Helfers
+  in Rot. Der Satz im Ausfüll-Feld bleibt stehen und wird nie selbst
+  geleert — nur „Alles zurücksetzen“ leert die Blöcke mit der Ansicht.
+- Beide Blöcke und beide Knöpfe sind nur angemeldet sichtbar (Hausregel);
+  das Satzfeld der KI-Karte bleibt unberührt.
+
 ### KI-Karte „Mit KI prüfen“ mit großem Antwort-Feld (seit 9. Dezember 2026)
 
 Eine Karte am Ende des Bearbeiten-Reiters jedes Themas (zwischen „Meine Notiz“

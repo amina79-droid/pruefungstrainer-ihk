@@ -47,7 +47,7 @@ Die App ist ein Prüfungstrainer für die IHK-Weiterbildung (Technische Betriebs
 - Modell (aktuell `glm-5.3-flash`), System-Prompt und Antwortlänge stehen nur in `api/ki.js`. Der Browser schickt nur den Text.
 - Antworten der KI zeigt die App nur als Text, nie als HTML. Sie lösen nichts aus und ändern keine Daten.
 - Schlüssel, Ausweise, Fragen und Antworten kommen nie ins Log oder in die Konsole.
-- Du schickst selbst keine Anfragen an Supabase oder Mistral und legst keine Konten an. Getestet wird im Browser auf der Live-Adresse.
+- Du schickst selbst keine Anfragen an Supabase oder Ollama Cloud und legst keine Konten an. Getestet wird im Browser auf der Live-Adresse.
 - Keine Pakete, keine `package.json`.
 
 ## Regeln für den Umgang

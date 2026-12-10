@@ -796,11 +796,11 @@ Noch 19 Anfragen frei                         ← (.hinweis, Rest vom KI-Limit)
   Rand (--farbe-fehler) und zeigt den deutschen Satz aus der Antwort des
   Servers. Darunter steht der Rest vom KI-Limit („Noch 19 Anfragen frei“).
 - Der kurze Sicherheitssatz bleibt unter dem Knopf sichtbar: Die KI bekommt
-  nur, was im Feld steht, es geht an Mistral AI (eine Firma aus Frankreich),
+  nur, was im Feld steht, es geht an Ollama Cloud (eine Firma aus den USA),
   keine persönlichen Daten hinein, Antworten können falsch sein.
 - Technisch: nur angemeldet; der Ausweis aus der Supabase-Sitzung geht als
   Authorization-Kopf nach `/api/ki` und wird dort nur an Supabase geprüft,
-  nie an Mistral geschickt. Fragen und Antworten landen nie in der Konsole.
+  nie zur KI geschickt. Fragen und Antworten landen nie in der Konsole.
 
 ---
 

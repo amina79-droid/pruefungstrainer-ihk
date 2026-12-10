@@ -501,7 +501,7 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
       onclick="kiMitPruefen('zuschlag')">🤖 Mit KI prüfen</button>
     <span class="speicher-hinweis" id="zuschlag-ki-mit-hinweis" aria-live="polite"></span>
     <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
-    Mistral AI, eine Firma aus Frankreich. Schreib keine Namen, Mail-Adressen oder
+    Ollama Cloud, eine Firma aus den USA. Schreib keine Namen, Mail-Adressen oder
     anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
     <div class="bewertung nur-angemeldet" id="zuschlag-ki-mit-antwort"></div>
     <p class="hinweis nur-angemeldet" id="zuschlag-ki-mit-rest" aria-live="polite"></p>
@@ -924,7 +924,7 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
       onclick="kiMitPruefen('deckung')">🤖 Mit KI prüfen</button>
     <span class="speicher-hinweis" id="deckung-ki-mit-hinweis" aria-live="polite"></span>
     <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
-    Mistral AI, eine Firma aus Frankreich. Schreib keine Namen, Mail-Adressen oder
+    Ollama Cloud, eine Firma aus den USA. Schreib keine Namen, Mail-Adressen oder
     anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
     <div class="bewertung nur-angemeldet" id="deckung-ki-mit-antwort"></div>
     <p class="hinweis nur-angemeldet" id="deckung-ki-mit-rest" aria-live="polite"></p>
@@ -1311,7 +1311,7 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
       onclick="kiMitPruefen('breakeven')">🤖 Mit KI prüfen</button>
     <span class="speicher-hinweis" id="breakeven-ki-mit-hinweis" aria-live="polite"></span>
     <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
-    Mistral AI, eine Firma aus Frankreich. Schreib keine Namen, Mail-Adressen oder
+    Ollama Cloud, eine Firma aus den USA. Schreib keine Namen, Mail-Adressen oder
     anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
     <div class="bewertung nur-angemeldet" id="breakeven-ki-mit-antwort"></div>
     <p class="hinweis nur-angemeldet" id="breakeven-ki-mit-rest" aria-live="polite"></p>
@@ -1886,8 +1886,9 @@ function bewerten(thema){
 /* ---------- Freie KI-Prüfung über den Server-Teil /api/ki ----------
    Die Person schreibt ihre Antwort in ein großes Feld; der Server-Teil
    prüft zuerst die Anmeldung (der Ausweis aus der Supabase-Sitzung geht
-   für die Prüfung nur an Supabase, nie an Mistral), zählt das Limit
-   (20 Anfragen in 24 Stunden, Tabelle ki_nutzung) und fragt dann Mistral.
+   für die Prüfung nur an Supabase, nie zur KI), zählt das Limit
+   (20 Anfragen in 24 Stunden, Tabelle ki_nutzung) und fragt dann
+   die KI bei Ollama Cloud.
    Fragen, Ausweise und Antworten werden nie in die Konsole geschrieben. */
 var KI_MIT_BESCHRIFTUNG = '🤖 Mit KI prüfen';
 var KI_MIT_LAEUFT = {};

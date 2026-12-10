@@ -759,6 +759,10 @@ darunter. Er löst die früheren „KI prüft Teil“-Knöpfe ohne Anmeldung ab.
   der Box an der Teilaufgabe — man muss nicht bis zur Karte
   herunterscrollen. Der Satz „Noch X Anfragen frei“ steht weiter bei der
   KI-Karte (`.hinweis` mit `nur-angemeldet`).
+- Unter der Antwort-Box steht der kurze Sicherheitssatz (vorhandenes Bauteil
+  `.hinweis` mit `nur-angemeldet`, wie bei der KI-Karte): „Die KI (Ollama
+  Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder
+  Mail-Adressen hinein. Antworten können falsch sein.“
 - Sind alle Felder des Teils leer, steht in der Box ein Warnhinweis
   (Rand `--farbe-warnung`): „Erst bei Teil x) etwas eintragen — die KI prüft
   nur, was du geschrieben hast.“

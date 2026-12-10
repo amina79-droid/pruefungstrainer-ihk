@@ -2363,11 +2363,17 @@ function kiFuellStatus(id, text, fehler){
    schon auf dem Server weg. */
 function kiFelderListe(thema){
   var liste = [];
-  (TEIL_FELDER[thema] || []).forEach(function(id){
-    var zeile = document.querySelector('label[for="' + id + '"]');
-    var beschriftung = (zeile && zeile.textContent)
-      ? zeile.textContent.replace(/\s+/g, ' ').trim() : id;
-    liste.push({ name: id, text: beschriftung });
+  var plan = TEIL_FELDER[thema] || {};
+  /* Der Bauplan je Thema ist ein Objekt mit den Teilaufgaben a) bis d)
+     und darin eine Liste der Feld-Kennungen — also erst über die Teile,
+     dann über die Felder laufen. */
+  Object.keys(plan).forEach(function(teil){
+    (plan[teil] || []).forEach(function(id){
+      var zeile = document.querySelector('label[for="' + id + '"]');
+      var beschriftung = (zeile && zeile.textContent)
+        ? zeile.textContent.replace(/\s+/g, ' ').trim() : id;
+      liste.push({ name: id, text: beschriftung });
+    });
   });
   return liste;
 }
@@ -3115,6 +3121,23 @@ document.querySelectorAll('.antwort-zeile input, .antwort-zeile textarea').forEa
   var thema = bereich ? bereich.dataset.thema : aktuelleAufgabe;
   feld.addEventListener('input', function(){ speichern(thema); });
 });
+
+/* Tippt die Person in ein Ausfüll-Feld („Mit KI ausfüllen"), verschwindet
+   die alte Meldung am Block sofort — sie soll nie neben Inhalt stehen
+   bleiben, der längst im Feld liegt. */
+[['-fuell-feld','-fuell-status'],['-notiz-fuell-feld','-notiz-fuell-hinweis']]
+  .forEach(function(paare){
+    ['zuschlag','deckung','breakeven'].forEach(function(thema){
+      var feld = document.getElementById(thema + paare[0]);
+      var meldung = document.getElementById(thema + paare[1]);
+      if (feld && meldung){
+        feld.addEventListener('input', function(){
+          meldung.classList.remove('sichtbar');
+          meldung.textContent = '';
+        });
+      }
+    });
+  });
 
 /* Enter in einem Antwortfeld prüft direkt das eigene Teil — so wie der
    Prüfen-Knopf. Nur bei den Zahlenfeldern: Das Textfeld d) braucht Enter

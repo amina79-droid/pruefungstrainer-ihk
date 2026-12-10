@@ -852,7 +852,11 @@ Block 2 — im Notizbereich über dem „✓ Notiz merken“-Knopf:
 - Status am Block: „Die KI denkt …“ (leise) während der Anfrage, danach die
   Zahl der ausgefüllten Felder mit dem Satz, dass die Person selbst prüft
   und selbst weiterklickt; bei Fehlern die freundliche Meldung des Helfers
-  in Rot. Der Satz im Ausfüll-Feld bleibt stehen und wird nie selbst
+  in Rot. **Tippt die Person ins Ausfüll-Feld, verschwindet die alte
+  Meldung sofort** — sie soll niemals neben Inhalt stehen bleiben, der
+  längst da ist (das war der Fehler vom 10. Dezember 2026: eine alte
+  „Bitte gib zuerst etwas ein.“-Meldung blieb stehen, obwohl Text im Feld
+  lag). Der Satz im Ausfüll-Feld bleibt stehen und wird nie selbst
   geleert — nur „Alles zurücksetzen“ leert die Blöcke mit der Ansicht.
 - Beide Blöcke und beide Knöpfe sind nur angemeldet sichtbar (Hausregel);
   das Satzfeld der KI-Karte bleibt unberührt.

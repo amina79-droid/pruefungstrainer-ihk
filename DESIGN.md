@@ -749,6 +749,12 @@ darunter. Er löst die früheren „KI prüft Teil“-Knöpfe ohne Anmeldung ab.
   Helfer `/api/ki` wie die große Karte — mit dem Ausweis aus der Sitzung,
   denselben Prüfungen (Anmeldung, 2000 Zeichen, 20 in 24 Stunden) und
   demselben System-Prompt auf dem Server. Der Browser schickt nur den Text.
+  Im Fragetext reisen **Aufgabendaten und Aufgabenstellung** mit (Baustein
+  `KI_AUFGABE` in der Seite: je Thema die Ausgangssituation samt
+  Anlage-Zahlen — alles erfundene Beispieldaten — und je Aufgabenteil die
+  Fragenstellung), denn ohne die Aufgabendaten kann die KI nichts prüfen.
+  Bleibt der ganze Text über 2000 Zeichen, fällt der Zusatz weg und es geht
+  nur der eigene Text hinaus.
 - Die Rückmeldung der KI erscheint als **reiner Text über `textContent`** in
   der Box an der Teilaufgabe — man muss nicht bis zur Karte
   herunterscrollen. Der Satz „Noch X Anfragen frei“ steht weiter bei der
@@ -801,6 +807,10 @@ Noch 19 Anfragen frei                         ← (.hinweis, Rest vom KI-Limit)
 - Technisch: nur angemeldet; der Ausweis aus der Supabase-Sitzung geht als
   Authorization-Kopf nach `/api/ki` und wird dort nur an Supabase geprüft,
   nie zur KI geschickt. Fragen und Antworten landen nie in der Konsole.
+  Dem Fragetext reisen die **Aufgabendaten des Themas** mit (aus demselben
+  Baustein `KI_AUFGABE` wie bei den Teil-Knöpfen — erfundene
+  Beispieldaten), denn ohne sie kann die KI nichts prüfen; bleibt der
+  ganze Text über 2000 Zeichen, fällt der Zusatz weg.
 
 ---
 

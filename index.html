@@ -1968,11 +1968,21 @@ function kiMitPruefen(thema){
   var box   = document.getElementById(thema + '-ki-mit-antwort');
   var restZ = document.getElementById(thema + '-ki-mit-rest');
   if (!feld || !knopf || !box) return;
-  var text = feld.value.trim();
+  var rohText = feld.value.trim();
   /* Frage und Antwort nur in die Anfrage — nie in die Konsole. */
-  if (text === ''){
+  if (rohText === ''){
     kiMitHinweis(thema, 'Erst etwas in das Feld schreiben', true);
     return;
+  }
+  /* Die Aufgabendaten reisen mit (erfundene Beispieldaten) — ohne sie kann
+     die KI nichts prüfen. Bleibt der ganze Text über der Grenze von 2000
+     Zeichen, reisen sie nicht mit, damit keine Fehlermeldung entsteht. */
+  var kontext = KI_AUFGABE[thema] || {};
+  var text = rohText;
+  if (kontext.grundlagen){
+    var mitKontext = 'Aufgabendaten: ' + kontext.grundlagen +
+      '\nMeine Antwort:\n' + rohText;
+    if (mitKontext.length <= 2000) text = mitKontext;
   }
   kiMitHinweis(thema, '');
   box.classList.remove('sichtbar');
@@ -1999,6 +2009,42 @@ function kiMitPruefen(thema){
   }
   kiHelferFragen(text, zeigen);
 }
+
+/* ---------- KI-Kontext: die Zahlen der Prüfungsaufgabe ----------
+   Die KI kann Antworten nur prüfen, wenn sie die Aufgabendaten kennt.
+   Deshalb steht hier je Thema die Ausgangssituation samt Anlage-Zahlen
+   (kurz) und je Aufgabenteil die Aufgabenstellung — alles erfundene
+   Beispieldaten aus den Aufgabenkarten der Seite. Ändert sich eine
+   Aufgabenkarte, muß dieser Baustein mitgeändert werden. */
+var KI_AUFGABE = {
+  zuschlag: {
+    grundlagen: 'NB 200 der Nordblech Maschinenbau GmbH, geplant 6.000 Stück. Anlage 1: Materialeinzelkosten 250.000,00 €, Materialgemeinkosten 125.000,00 €, Fertigungslöhne 180.000,00 €, Fertigungsgemeinkosten 216.000,00 €, Sondereinzelkosten der Fertigung 29.000,00 €, Verwaltungsgemeinkosten-Zuschlag 8 % auf Herstellkosten, Vertriebsgemeinkosten-Zuschlag 12 % auf Herstellkosten, kalkulatorischer Gewinnaufschlag 5 % auf Selbstkosten.',
+    fragen: {
+      a: 'Berechnen Sie den Materialgemeinkosten- und den Fertigungsgemeinkostenzuschlagssatz.',
+      b: 'Berechnen Sie die Selbstkosten für den Gesamtauftrag und die Selbstkosten je Stück.',
+      c: 'Ermitteln Sie den Angebotspreis netto je Stück bei einem kalkulatorischen Gewinnaufschlag von 5 % auf die Selbstkosten.',
+      d: 'Ein Konkurrent verkauft ein vergleichbares Gerät für 155 € je Stück. Ist der Angebotspreis aus Teil c) am Markt durchsetzbar? Nennen Sie zwei Reaktionsmöglichkeiten.'
+    }
+  },
+  deckung: {
+    grundlagen: 'Luna 50 der Lichtblick Leuchten GmbH, geplant 900 Stück im Monat. Anlage 1: Nettoverkaufspreis 80,00 € je Stück, Material 30,00 € je Stück (variabel), Fertigungslöhne 16,00 € je Stück (variabel), Verpackung und Versand 2,00 € je Stück (variabel), Verkaufsprovision 5 % vom Nettoverkaufspreis, Fixkosten im Monat 19.600,00 €.',
+    fragen: {
+      a: 'Berechnen Sie die variablen Kosten je Stück und den Deckungsbeitrag je Stück.',
+      b: 'Berechnen Sie den Deckungsbeitrag gesamt, den Deckungsbeitrag in % vom Umsatz und das Betriebsergebnis für den Monat (Menge: 900 Stück).',
+      c: 'Zusatzauftrag: 300 zusätzliche Stück im Monat für 60,00 € netto je Stück; freie Kapazität, Fixkosten unverändert. Berechnen Sie den Deckungsbeitrag dieses Zusatzauftrags.',
+      d: 'Soll die Geschäftsführung den Zusatzauftrag aus Teil c) annehmen? Begründen Sie mit dem Deckungsbeitrag.'
+    }
+  },
+  breakeven: {
+    grundlagen: 'Volt 7 der Nordrad Fahrradwerke GmbH, geplant 260 Stück im Monat. Anlage 1: Nettoverkaufspreis 1.600,00 € je Stück, variable Kosten 1.000,00 € je Stück (Material, Löhne, Verpackung, Provision zusammengefasst), Fixkosten im Monat 120.000,00 €.',
+    fragen: {
+      a: 'Berechnen Sie den Deckungsbeitrag je Stück und die Break-even-Menge pro Monat.',
+      b: 'Berechnen Sie den Break-even-Umsatz sowie das Betriebsergebnis bei der geplanten Menge von 260 Stück.',
+      c: 'Die Fixkosten steigen um 18.000,00 € im Monat (automatische Montagestraße), Preis und variable Kosten ändern sich nicht. Berechnen Sie die neue Break-even-Menge pro Monat.',
+      d: 'Wie kann die Break-even-Menge ohne Qualitätsverlust gesenkt werden? Nennen Sie zwei Möglichkeiten und erklären Sie kurz, warum jeweils die Schwelle sinkt.'
+    }
+  }
+};
 
 /* ---------- KI-Knopf an der Teilaufgabe ----------
    Welche Felder gehören zu welchem Teil? (für die KI-Frage-Knöpfe an den
@@ -2047,8 +2093,20 @@ function kiTeilPruefen(thema, teil){
     box.style.borderColor = 'var(--farbe-warnung)';
     return;
   }
-  var text = 'Rückmeldung bitte zur Prüfungsaufgabe „' + (THEMA_NAMEN[thema] || thema) +
-    '“, Teil ' + teil.toUpperCase() + ').\nMeine Antworten:\n' + stuecke.join('\n');
+  var aufgabe = KI_AUFGABE[thema] || {};
+  var antworten = 'Meine Antworten:\n' + stuecke.join('\n');
+  var kopf = 'Rückmeldung bitte zur Prüfungsaufgabe „' + (THEMA_NAMEN[thema] || thema) +
+    '“, Teil ' + teil.toUpperCase() + ').';
+  var stellung = (aufgabe.fragen && aufgabe.fragen[teil])
+    ? '\nAufgabenstellung: ' + aufgabe.fragen[teil]
+    : '';
+  var grund = aufgabe.grundlagen ? '\nAufgabendaten: ' + aufgabe.grundlagen : '';
+  /* Bleibt der ganze Text über der Grenze von 2000 Zeichen, schicken wir
+     Kopf und Antworten allein — der Server lehnt längeres ohnehin ab. */
+  var text = kopf + grund + stellung + '\n' + antworten;
+  if (text.length > 2000){
+    text = kopf + '\n' + antworten;
+  }
   box.classList.remove('sichtbar');
   box.textContent = '';
   box.style.borderColor = '';

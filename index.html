@@ -2878,11 +2878,14 @@ function notizMerken(thema){
   }
   var feld = notizFeld(thema);
   if (!feld) return;
-  var text = feld.value.trim();
-  if (text === ''){
+  /* Die Prüfung (nur Leerraum → kein Eintrag, sonst getrimmter Text)
+     wohnt in logik.js — dort läuft sie auch in den automatischen Tests. */
+  var geprueft = notizTextPruefen(feld.value);
+  if (!geprueft.ok){
     notizHinweisZeigen(thema, 'Erst etwas in das Feld schreiben', true);
     return;
   }
+  var text = geprueft.text;
   if (!db){
     notizHinweisZeigen(thema, '⚠️ Notiz gerade nicht möglich — Datenbank nicht erreichbar', true);
     console.error('Kein Datenbank-Client (db) vorhanden — Notiz konnte nicht gespeichert werden (thema ' + thema + ').');

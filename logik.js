@@ -81,6 +81,17 @@ export function textBewerten(antwortText, schluessel){
   return { ergebnis: ergebnis, treffer: treffer };
 }
 
+/* ---------- Einen Notiz-Einsatz prüfen ---------- */
+
+/* Prüft den rohen Text aus dem Notiz-Feld, bevor etwas eingetragen wird:
+   Ränder-Leerzeichen fallen weg (ok = true, text = der saubere Text).
+   Ergibt der Einsatz nur Leerraum (Leerzeichen, nichts), wird nichts
+   eingetragen (ok = false) — so entsteht nie ein leerer Eintrag. */
+export function notizTextPruefen(rohText){
+  var text = String(rohText == null ? '' : rohText).trim();
+  return { ok: text !== '', text: text };
+}
+
 /* ---------- Zeiten und Datumsangaben lesbar machen ---------- */
 
 /* Sekunden als Minuten:Sekunden mit führenden Nullen — so zeigt die
@@ -289,6 +300,7 @@ if (typeof globalThis !== 'undefined'){
   globalThis.pruefen = pruefen;
   globalThis.punkteFuer = punkteFuer;
   globalThis.textBewerten = textBewerten;
+  globalThis.notizTextPruefen = notizTextPruefen;
   globalThis.uhrFormat = uhrFormat;
   globalThis.notizDatum = notizDatum;
   globalThis.variablenTasten = variablenTasten;

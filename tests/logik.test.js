@@ -116,6 +116,29 @@ test('pruefen akzeptiert bei Toleranz 0 nur das exakt gleiche Ergebnis', async (
 });
 
 /* ================================================================
+   notizTextPruefen — darf eine Notiz eingetragen werden?
+   ================================================================ */
+
+test('notizTextPruefen lässt eine echte Notiz zu und übernimmt sie getrimmt', async () => {
+  const { notizTextPruefen } = await logikLaden;
+  var pruefung = notizTextPruefen('  Break-even bei 800 Stück erreicht  ');
+  assert.equal(pruefung.ok, true);
+  assert.equal(pruefung.text, 'Break-even bei 800 Stück erreicht');
+});
+
+test('notizTextPruefen lehnt drei Leerzeichen ab — kein leerer Eintrag in der Liste', async () => {
+  const { notizTextPruefen } = await logikLaden;
+  assert.equal(notizTextPruefen('   ').ok, false);
+});
+
+test('notizTextPruefen lehnt ein leeres Feld ab', async () => {
+  const { notizTextPruefen } = await logikLaden;
+  assert.equal(notizTextPruefen('').ok, false);
+  assert.equal(notizTextPruefen(null).ok, false);
+  assert.equal(notizTextPruefen(undefined).ok, false);
+});
+
+/* ================================================================
    punkteFuer — Punkte zu einem Ampel-Ergebnis
    ================================================================ */
 

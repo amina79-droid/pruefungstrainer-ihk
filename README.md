@@ -15,6 +15,51 @@ Ein Prüfungstrainer für die IHK-Weiterbildung: Er zeigt eine Prüfungsaufgabe 
 - Button „Auswerten": Ampel-Bewertung (grün/gelb/rot) mit Punkten, Musterlösung und aufklappbarem Lösungsweg
 - Kostenlos, funktioniert am Handy und am Computer; die Anmeldung ist freiwillig (siehe „Anmeldung und Datenschutz“)
 
+## KI in meiner App
+
+Die App hat drei KI-Funktionen. Alle schicken ihre Frage über denselben
+Helfer im Server (`api/ki.js`) an **Ollama Cloud** und zählen zusammen auf
+dasselbe Kontingent:
+
+- **Mit KI prüfen:** Die KI liest die Antwort auf die Aufgabe und sagt kurz,
+  was gut ist und was fehlt.
+- **Mit KI ausfüllen:** Die KI schlägt für das Antwortfeld einen Inhalt vor.
+  Gespeichert wird nichts von allein — die Person prüft den Vorschlag und
+  füllt ihn erst mit einem eigenen Klick in die Felder ein.
+- **Meine Einträge zusammenfassen:** Die KI fasst die eigenen Notizen und den
+  letzten Übungsstand zu einem Thema in wenigen Sätzen zusammen und schlägt
+  am Ende passende Kategorien vor.
+
+**Wer fragen darf:** Die KI-Funktionen gibt es nur für angemeldete Personen.
+Jede Person darf höchstens **50 Anfragen in 24 Stunden** senden — alle drei
+Funktionen zählen zusammen.
+
+**Welche Daten zur KI gehen:** Nur der Text, den die Person in der App
+einträgt — bei der Prüfung der Antworttext, beim Ausfüllen der Satz mit den
+Feld-Beschriften, beim Zusammenfassen die eigenen Notizen und der letzte
+Übungsstand. Konto-Daten (E-Mail-Adresse, Passwort, Anzeigename) gehen die
+KI nie. Trotzdem gilt: **Schreib keine Namen oder Mail-Adressen in
+Antworten oder Notizen.** Die App weist auch direkt neben den KI-Knöpfen
+darauf hin.
+
+**Wo der Schlüssel liegt:** Der Zugangs-Schlüssel für Ollama Cloud steht nur
+bei Vercel als Umgebungsvariable `OLLAMA_API_KEY`. Im Repository liegt kein
+Schlüssel — im Code steht nur der Name `process.env.OLLAMA_API_KEY` in
+`api/ki.js`, nie der Wert. Der Browser bekommt den Schlüssel nie zu sehen,
+und Fragen und Antworten stehen in keinem Protokoll.
+
+**Was es kostet:** Ein fester Betrag lässt sich hier nicht angeben — er
+hängt vom Tarif der KI-Anmeldung und von der Nutzung ab. Das Limit von 50
+Anfragen je Person und Tag hält die Zahl der Anfragen klein.
+
+**Wenn die KI nicht antwortet:** Die App sagt es in einer freundlichen
+Meldung. Alles andere in der App läuft weiter, gespeicherte Daten bleiben
+unverändert.
+
+**Was man beim Nutzen wissen sollte:** KI-Antworten können falsch sein —
+prüfe sie nach, bevor du mit ihnen weiterlernst. Die App zeigt KI-Antworten
+nur als reinen Text an; sie ändern keine Daten und lösen nichts aus.
+
 ## Design
 
 Das Aussehen der App folgt einem Design-System (Tokens, Komponenten, Regeln —

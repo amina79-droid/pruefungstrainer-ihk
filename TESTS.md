@@ -1,0 +1,61 @@
+# TESTS.md — Testplan Prüfungstrainer IHK (Stand: 11. Dezember 2026)
+
+So benutzt du diese Tabelle: Arbeite die Fälle der Reihe nach ab und trage in
+den Spalten **Laptop** und **Handy** ein ✓ (läuft) oder ✗ (fällt) ein. Bei
+einem ✗ schreibst du mir die Nummer und deine Beobachtung — dann schaue ich
+mir den Fall an. Die Spalten bleiben anfangs leer.
+
+**Live-Adresse:** https://pruefungstrainer-ihk.vercel.app/
+Falls der Browser eine alte Kopie zeigt, hänge `?frisch=20261211` an.
+
+**Konten für die Tests:** Konto A und Konto B sind erfundene Testkonten,
+die du selbst vor den Tests anlegst (Knopf „Konto anlegen" oben in der App).
+E-Mail-Adressen und Passwörter stehen hier bewusst nicht.
+
+**Offline testen:** Nur für die Offline-Fälle: Taste F12 drücken, Reiter
+**Network** wählen, bei „Throttling" **Offline** einstellen. Danach dort
+wieder auf **No throttling** zurückstellen.
+
+---
+
+## Die Testfälle
+
+| Nr | Art | Wenn | Dann | Laptop | Handy |
+|---|---|---|---|---|---|
+| 1 | Glücksfall | Wenn ich mit Konto A angemeldet bin, im Dropdown **Break-even** wähle, im Reiter **Bearbeiten** bei Teil a) den richtigen Deckungsbeitrag (**600**) und die richtige Break-even-Menge (**200**) eingebe und auf „✅ Teil a) prüfen" klicke | dann wird Teil a) als richtig bewertet, die Ampel ist grün, und meine Punkte erscheinen | | |
+| 2 | Grenzfall | Wenn ich bei Break-even Teil a) im Feld für den Deckungsbeitrag „600,00" mit Komma statt „600" eingebe und auf „✅ Teil a) prüfen" klicke | dann wird die Antwort genauso als richtig erkannt | | |
+| 3 | Fehlerfall | Wenn ich im Reiter **Bearbeiten** (Thema frei) ohne Internet (F12 › Network › Offline) eine Notiz schreibe und auf „✓ Notiz merken" klicke | dann sagt die App „Keine Verbindung", und mein Text bleibt im Feld | | |
+| 4 | Fremder | Wenn ich mit Konto B angemeldet bin und in der Notizliste eine Notiz von Konto A als erledigt markieren will | dann gibt es dafür keinen Knopf (kein „✓ erledigt" bei fremden Einträgen), und die Notiz von Konto A bleibt unverändert | | |
+| 5 | Handy | Wenn ich die App auf dem Handy öffne und eine Aufgabe bearbeite | dann sehe ich keinen KI-Knopf, und meine Antworten werden nicht als Übungsstand gespeichert | | |
+| 6 | Glücksfall | Wenn ich mich mit Konto A anmelde (E-Mail und Passwort, dann „Anmelden") | dann zeigt die Anmelde-Leiste den Anzeigenamen von Konto A, und meine gespeicherten Antworten, Notizen und Haken erscheinen wieder | | |
+| 7 | Grenzfall | Wenn ich mit Konto A angemeldet bin, „Abmelden" klicke und mich danach wieder mit Konto A anmelde | dann sind meine Antworten, Notizen und Haken danach noch alle da — nichts ist beim Abmelden verloren gegangen | | |
+| 8 | Grenzfall | Wenn ich den KI-Knopf „🤖 Mit KI ausfüllen" (z. B. für die Notiz) benutze, mir die vorgeschlagenen Felder ansehe und dann **nicht** selbst speichere (kein „Notiz merken", kein „Teil prüfen"), sondern die Seite neu lade | dann ist nichts gespeichert — die Felder sind danach wieder leer oder stehen auf dem alten Stand | | |
+| 9 | Fehlerfall | Wenn ich die KI absichtlich blockiere (F12 › Network › Offline) und dann auf „🤖 Mit KI prüfen" klicke | dann zeigt die App einen freundlichen Satz als Meldung (nichts Technisches, keine schlauen Daten), und meine Antwort bleibt im Feld. Danach: F12 wieder auf „No throttling" stellen | | |
+| 10 | Fremder | Wenn ich die App **ohne Anmeldung** (Gast ohne Konto) öffne und eine Notiz schreiben will | dann sehe ich statt „✓ Notiz merken" nur einen Anmelde-Hinweis, es gibt keinen Schreib-Knopf, und nichts wird gespeichert | | |
+| 11 | Fremder | Wenn ich mich mit Konto B anmelde und mir die Ergebnisse und Listen anschaue | dann sehe ich in „Deine Übungsstände" nur die Stände von Konto B — die Stände von Konto A erscheinen nicht; in der Notizlisten stehen fremde Einträge nur mit dem Namen der Besitzerin, nie mit einer E-Mail-Adresse | | |
+| 12 | Handy | Wenn ich die App auf dem Handy öffne und am Thema **Deckungsbeitrag** alles durchklicke (Dropdown, die drei Reiter, Stoppuhr Start/Stopp, Taschenrechner einblenden, ein Antwortfeld tippen, „✅ Teil a) prüfen") | dann lassen sich alle Knöpfe und Felder gut mit dem Finger bedienen, und nichts ragt über den Bildschirmrand hinaus | | |
+
+---
+
+## Welcher Fall prüft welche Hausregel
+
+Die Hausregeln lauten: **Lesen** — alle. **Eintragen** — nur Angemeldete.
+**Ändern** — nur der Besitzer. **Löschen** — nur der Besitzer.
+
+- **Eintragen, nur Angemeldete:** Fall 10 (Gast sieht keinen Schreib-Knopf) und Fall 3 (Offline: keine neue Zeile, Text bleibt liegen).
+- **Ändern/Löschen, nur der Besitzer:** Fall 4 (Konto B bekommt keinen erledigt-Knopf an einer fremden Notiz — die App bietet das Ändern fremder Daten von vornherein nicht an) und Fall 11 (Konto B sieht nur eigene Stände).
+- **Lesen, alle:** Fall 4 und Fall 11 zeigen zugleich, dass fremde Notizen in der Liste sichtbar sind (mit Anzeigename, nie mit E-Mail-Adresse) — die App zeigt also auch, dass Lesen erlaubt, aber auf die eigenen Daten gefiltert ist.
+
+## Was die App dabei eigentlich prüft
+
+- Fall 1, 2, 6, 7: die Hauptfunktionen aus SPEC.md (Aufgabe lösen, Bewertung,
+  Speichern über Anmeldung hinweg).
+- Fall 3, 9: was passiert, wenn etwas schiefgeht — die App muss dann freundlich
+  weiterlaufen und darf nichts verlieren.
+- Fall 4, 10, 11: die Hausregeln — die App darf niemandem Knöpfe zeigen, für
+  die er keine Erlaubnis hat.
+- Fall 5, 8, 12: Grenzen des normalen Gebrauchs — Handy, KI-Vorschläge ohne
+  Speichern.
+
+Ein Fall ist bestanden (✓), wenn das „Dann" genau so eintritt. Alles andere
+zählt als ✗ — auch wenn es „fast" passt.

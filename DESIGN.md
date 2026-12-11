@@ -674,7 +674,7 @@ Diese Komponente (der große „Mit KI prüfen“-Knopf in der Auswerten-Karte u
 die kleinen „KI prüft Teil a)“- bis „KI prüft Teil d)“-Knöpfe an den
 Teilaufgaben, alle über `/api/pruefen`) ist **aus allen drei Themen
 entfernt**. Gründe: Die Arbeit hat die neue KI-Karte unten übernommen (nur
-angemeldet, mit Ausweis-Prüfung auf dem Server und dem Limit von 20 in 24
+angemeldet, mit Ausweis-Prüfung auf dem Server und dem Limit von 50 in 24
 Stunden), während die alten Knöpfe auch ohne Anmeldung gearbeitet haben — das
 widerprach der Hausregel „KI nur für Angemeldete" — und der hinter ihnen
 liegende KI-Dienst meldet sich seit dem 8. Dezember nur mit Fehlern. Die
@@ -749,7 +749,7 @@ darunter. Er löst die früheren „KI prüft Teil“-Knöpfe ohne Anmeldung ab.
 - Klick sammelt die nicht-leeren Antwort-Felder **genau dieses Teils**
   (mit ihren Feld-Beschriften) und schickt einen klaren Text an denselben
   Helfer `/api/ki` wie die große Karte — mit dem Ausweis aus der Sitzung,
-  denselben Prüfungen (Anmeldung, 2000 Zeichen, 20 in 24 Stunden) und
+  denselben Prüfungen (Anmeldung, 2000 Zeichen, 50 in 24 Stunden) und
   demselben System-Prompt auf dem Server. Der Browser schickt nur den Text.
   Im Fragetext reisen **Aufgabendaten und Aufgabenstellung** mit (Baustein
   `KI_AUFGABE` in der Seite: je Thema die Ausgangssituation samt
@@ -759,7 +759,7 @@ darunter. Er löst die früheren „KI prüft Teil“-Knöpfe ohne Anmeldung ab.
   nur der eigene Text hinaus.
 - Die Rückmeldung der KI erscheint als **reiner Text über `textContent`** in
   der Box an der Teilaufgabe — man muss nicht bis zur Karte
-  herunterscrollen. Der Satz „Noch X von 20 Anfragen frei“ steht weiter bei
+  herunterscrollen. Der Satz „Noch X von 50 Anfragen frei“ steht weiter bei
   der KI-Karte (`.hinweis` mit `nur-angemeldet`), mit der Zahl aus der
   letzten Antwort des Helfers.
 - Unter der Antwort-Box steht der kurze Sicherheitssatz (vorhandenes Bauteil
@@ -880,7 +880,7 @@ Anweisungen** sind.
 ✓ Die KI denkt …                          ← Status (.speicher-hinweis, leise)
 Die KI bekommt deine gemerkten Notizen …  ← Hinweis (.hinweis), nur angemeldet
 [ Zusammenfassung der KI ]                ← Antwort-Box (.bewertung), nur angemeldet
-Noch 19 von 20 Anfragen frei              ← Rest-Zähler (.hinweis), nur angemeldet
+Noch 19 von 50 Anfragen frei              ← Rest-Zähler (.hinweis), nur angemeldet
 ```
 
 - Nur vorhandene Bausteine: `.karte`, `.btn zweit`, `.speicher-hinweis`,
@@ -924,7 +924,7 @@ Die KI bekommt nur, was du hier eingibst. …   ← Hinweis (.hinweis),
 [ Bewertung-Box: KI-Antwort, reiner Text ]    ← (.bewertung / .sichtbar)
 [ 📋 Antwort kopieren ]                        ← Kopier-Knopf, nur nach
                                                gelungener Antwort
-Noch 19 von 20 Anfragen frei                  ← (.hinweis, Rest vom KI-Limit)
+Noch 19 von 50 Anfragen frei                  ← (.hinweis, Rest vom KI-Limit)
 ```
 
 - Beschriftung `🤖 Mit KI prüfen`; während der Prüfung bleibt der Knopf mit
@@ -942,7 +942,7 @@ Noch 19 von 20 Anfragen frei                  ← (.hinweis, Rest vom KI-Limit)
   `textContent`, nie über `innerHTML`); bei Fehlern bekommt die Box den roten
   Rand (--farbe-fehler) und zeigt den deutschen Satz aus der Antwort des
   Servers bzw. „Keine Verbindung. Versuch es gleich noch einmal.“ Darunter
-  steht der Rest vom KI-Limit („Noch 19 von 20 Anfragen frei“) mit der Zahl
+  steht der Rest vom KI-Limit („Noch 19 von 50 Anfragen frei“) mit der Zahl
   aus der letzten Antwort des Helfers. Die Frage bleibt immer im Feld — die
   App leert das Feld nie selbst.
 - Der kurze Sicherheitssatz bleibt unter dem Knopf sichtbar: Die KI bekommt

@@ -2042,7 +2042,7 @@ function bewerten(thema){
    Die Person schreibt ihre Antwort in ein großes Feld; der Server-Teil
    prüft zuerst die Anmeldung (der Ausweis aus der Supabase-Sitzung geht
    für die Prüfung nur an Supabase, nie zur KI), zählt das Limit
-   (20 Anfragen in 24 Stunden, Tabelle ki_nutzung) und fragt dann
+   (50 Anfragen in 24 Stunden, Tabelle ki_nutzung) und fragt dann
    die KI bei Ollama Cloud.
    Fragen, Ausweise und Antworten werden nie in die Konsole geschrieben. */
 var KI_MIT_LAEUFT = {};
@@ -2247,7 +2247,7 @@ function kiMitPruefen(thema){
     box.classList.add('sichtbar');
     box.style.borderColor = fehler ? 'var(--farbe-fehler)' : '';
     if (restZ) restZ.textContent =
-      (!fehler && rest !== null) ? 'Noch ' + rest + ' von 20 Anfragen frei' : '';
+      (!fehler && rest !== null) ? 'Noch ' + rest + ' von 50 Anfragen frei' : '';
     if (!fehler) kiKopierKnopfZeigen(box);
   }
   kiHelferFragen(text, zeigen);
@@ -2371,7 +2371,7 @@ function kiTeilPruefen(thema, teil){
     box.classList.add('sichtbar');
     box.style.borderColor = fehler ? 'var(--farbe-fehler)' : '';
     if (restZ) restZ.textContent =
-      (!fehler && rest !== null) ? 'Noch ' + rest + ' von 20 Anfragen frei' : '';
+      (!fehler && rest !== null) ? 'Noch ' + rest + ' von 50 Anfragen frei' : '';
     if (!fehler) kiKopierKnopfZeigen(box);
   });
 }
@@ -2580,7 +2580,7 @@ function kiZusammenfassen(thema){
       box.classList.add('sichtbar');
       box.style.borderColor = fehler ? 'var(--farbe-fehler)' : '';
       if (restZ) restZ.textContent =
-        (!fehler && rest !== null) ? 'Noch ' + rest + ' von 20 Anfragen frei' : '';
+        (!fehler && rest !== null) ? 'Noch ' + rest + ' von 50 Anfragen frei' : '';
       statusSetzen('', '');
     }
     kiHelferFragen(satz, zeigen, 'zusammenfassen');

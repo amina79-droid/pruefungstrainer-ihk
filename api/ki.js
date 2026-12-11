@@ -11,7 +11,7 @@
    bekommt einen freundlichen Fehler mit Status 400.
    Sie prüft alles der Reihe nach: Methode,
    Anmeldung (der Ausweis geht nur an Supabase, nie zur KI),
-   Textlänge, Schlüssel, Limit (20 Anfragen in 24 Stunden, gezhält
+   Textlänge, Schlüssel, Limit (50 Anfragen in 24 Stunden, gezhält
    in der Tabelle ki_nutzung) und erst dann kommt die KI an der
    Reihe. Der Schlüssel liegt nur hier auf dem Server — er kommt nie
    in die App im Browser. In die Log-Datei wird nur der Statuscode
@@ -26,7 +26,7 @@ const SUPABASE_KEY = 'sb_publishable_pBQ1CTsTZs8c07noJ9GdpA_U0VH32-H';
 
 const OLLAMA_URL = 'https://ollama.com/api/chat';
 const MODELL = 'glm-5.3-flash';                 /* KI-Modell bei Ollama Cloud */
-const LIMITE = 20;                              /* Anfragen in 24 Stunden */
+const LIMITE = 50;                              /* Anfragen in 24 Stunden */
 const ZEITFENSTER_MS = 24 * 60 * 60 * 1000;     /* 24 Stunden in Millisekunden */
 const ABBRUCH_MS = 20000;                       /* nach 20 Sekunden abbrechen */
 

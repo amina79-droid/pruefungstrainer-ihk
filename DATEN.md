@@ -214,7 +214,7 @@ Felder:
 
 ## Ding 9: KI-Nutzungs-Zähler (seit 9. Dezember 2026)
 
-Die KI-Bewertung („🤖 KI prüft") ist auf **20 Anfragen in 24 Stunden** pro
+Die KI-Bewertung („🤖 KI prüft") ist auf **50 Anfragen in 24 Stunden** pro
 Person begrenzt. Um das zu zählen, trägt die App bei **jeder** KI-Anfrage
 eine Zeile in der Tabelle `ki_nutzung` (`datenbank.sql` Block 16) ein —
 auf den Knopfdruck selbst, ohne dass dafür etwas ausgefüllt werden muss.
@@ -276,7 +276,7 @@ es gilt eine eigene Hausregel: **Anlegen und Ändern nur der Besitzer**
 gilt eine **eigene, schärfere** Hausregel: **Lesen und Eintragen nur der
 Besitzer** (`(select auth.uid()) = user_id` bzw. `user_id is not distinct
 from (select auth.uid())`), **Ändern und Löschen = niemand** (kein
-`grant`, keine Policy) — sonst könnte man sein Limit von 20 in 24 Stunden
+`grant`, keine Policy) — sonst könnte man sein Limit von 50 in 24 Stunden
 zurücksetzen. Die Rolle `anon` bekommt bei dieser Tabelle gar nichts.
 
 **Schärfer seit Block 15 (8. Dezember 2026):** Beim Eintragen eines

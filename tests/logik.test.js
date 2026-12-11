@@ -1,0 +1,447 @@
+/* ================================================================
+   tests/logik.test.js — automatische Tests für logik.js
+   ================================================================
+   Ausführen: im Projektordner  node --test   (oder  node --test tests)
+   Was getestet wird: die reinen Rechen- und Prüf-Funktionen der App.
+   Regeln dieser Datei:
+   - Ohne Pakete: node:test und node:assert/strict sind in Node eingebaut.
+   - Ohne Netz: keine Anfragen an Supabase, KI oder sonstwohin; logik.js
+     macht von sich aus keine (sie rechnet und prüft nur).
+   - Ohne heutiges Datum: alle Zeit-Angaben sind feste erfundene Werte,
+     die Funktion „heute" wird nur als Parameter gebraucht — bei diesen
+     Tests schlicht nie.
+   - Ohne echte Personen: nur erfundene Werte, keine Namen, keine echten
+     Adressen.
+   Kleiner Technik-Hinweis: logik.js ist ein Modul (mit export), die
+   Test-Datei ist ein gewöhnliches Skript. Das Laden geschieht mit
+   dynamischem import() — Node behält das Modul im Gedächtnis, der erste
+   Test lädt es, alle anderen bekommen dieselbe Antwort sofort.
+   ================================================================ */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+/* Das Modul einmal anfragen; jeder Test wartet auf dieselbe Antwort. */
+const logikLaden = import('../logik.js');
+
+/* ================================================================
+   zuZahl — Eingaben nach deutschem Zahlenformat lesen
+   ================================================================ */
+
+test('zuZahl liest eine einfache Zahl "50" als die Zahl 50', async () => {
+  const { zuZahl } = await logikLaden;
+  assert.equal(zuZahl('50'), 50);
+});
+
+test('zuZahl liest "1.234,5" (Punkt als Tausender, Komma als Nachkomme) als 1234,5', async () => {
+  const { zuZahl } = await logikLaden;
+  assert.equal(zuZahl('1.234,5'), 1234.5);
+});
+
+test('zuZahl liest "1.234" (Punkt als Tausender) als die Zahl 1234', async () => {
+  const { zuZahl } = await logikLaden;
+  assert.equal(zuZahl('1.234'), 1234);
+});
+
+test('zuZahl liest "10 €" mit Euro-Zeichen als die Zahl 10', async () => {
+  const { zuZahl } = await logikLaden;
+  assert.equal(zuZahl('10 €'), 10);
+});
+
+test('zuZahl liest "2 000" mit Leerzeichen als die Zahl 2000', async () => {
+  const { zuZahl } = await logikLaden;
+  assert.equal(zuZahl('2 000'), 2000);
+});
+
+test('zuZahl liest "0" als die Zahl 0', async () => {
+  const { zuZahl } = await logikLaden;
+  assert.equal(zuZahl('0'), 0);
+});
+
+test('zuZahl liest eine negative Zahl mit Komma "-12,50" als -12,5', async () => {
+  const { zuZahl } = await logikLaden;
+  assert.equal(zuZahl('-12,50'), -12.5);
+});
+
+test('zuZahl gibt NaN für leeren Text und nur Leerzeichen zurück', async () => {
+  const { zuZahl } = await logikLaden;
+  assert.ok(Number.isNaN(zuZahl('')));
+  assert.ok(Number.isNaN(zuZahl('   ')));
+});
+
+test('zuZahl gibt NaN für unverständlichen Text wie "viel" zurück', async () => {
+  const { zuZahl } = await logikLaden;
+  assert.ok(Number.isNaN(zuZahl('viel')));
+});
+
+test('zuZahl gibt NaN für den einzelnen Bindestrich zurück', async () => {
+  const { zuZahl } = await logikLaden;
+  assert.ok(Number.isNaN(zuZahl('-')));
+});
+
+test('zuZahl gibt NaN für fehlende Eingabe (null und undefined) zurück', async () => {
+  const { zuZahl } = await logikLaden;
+  assert.ok(Number.isNaN(zuZahl(null)));
+  assert.ok(Number.isNaN(zuZahl(undefined)));
+});
+
+/* ================================================================
+   pruefen — Bewertung einer Zahlenantwort
+   ================================================================ */
+
+test('pruefen urteilt "ok", wenn die Antwort innerhalb der Toleranz liegt', async () => {
+  const { pruefen } = await logikLaden;
+  assert.equal(pruefen(50, 50, 0.5), 'ok');
+  assert.equal(pruefen(100, 101, 1), 'ok');
+});
+
+test('pruefen urteilt "nah", wenn die Antwort bis fünfmal der Toleranz daneben liegt', async () => {
+  const { pruefen } = await logikLaden;
+  assert.equal(pruefen(100, 103, 1), 'nah');
+});
+
+test('pruefen urteilt "nein", wenn die Antwort weiter als fünfmal der Toleranz daneben liegt', async () => {
+  const { pruefen } = await logikLaden;
+  assert.equal(pruefen(100, 110, 1), 'nein');
+});
+
+test('pruefen urteilt "nein", wenn die Antwort unverständlich ist (NaN)', async () => {
+  const { pruefen } = await logikLaden;
+  assert.equal(pruefen(10, NaN, 1), 'nein');
+});
+
+test('pruefen akzeptiert bei Toleranz 0 nur das exakt gleiche Ergebnis', async () => {
+  const { pruefen } = await logikLaden;
+  assert.equal(pruefen(0, 0, 0), 'ok');
+  assert.equal(pruefen(10, 10.001, 0), 'nein');
+});
+
+/* ================================================================
+   punkteFuer — Punkte zu einem Ampel-Ergebnis
+   ================================================================ */
+
+test('punkteFuer gibt bei "ok" die vollen Punkte', async () => {
+  const { punkteFuer } = await logikLaden;
+  assert.equal(punkteFuer('ok', 4), 4);
+});
+
+test('punkteFuer gibt bei "nah" die kaufmännisch gerundete Hälfte der Punkte', async () => {
+  const { punkteFuer } = await logikLaden;
+  assert.equal(punkteFuer('nah', 4), 2);
+  assert.equal(punkteFuer('nah', 3), 2);
+  assert.equal(punkteFuer('nah', 5), 3);
+});
+
+test('punkteFuer gibt bei "nein" null Punkte und bei einem unbekannten Ergebnis ebenfalls nichts', async () => {
+  const { punkteFuer } = await logikLaden;
+  assert.equal(punkteFuer('nein', 4), 0);
+  assert.equal(punkteFuer(undefined, 4), 0);
+});
+
+/* ================================================================
+   textBewerten — Freitext-Antworten über Schlüsselwörter bewerten
+   ================================================================ */
+
+test('textBewerten urteilt "ok", wenn mindestens drei Schlüsselwörter passen', async () => {
+  const { textBewerten } = await logikLaden;
+  const ergebnis = textBewerten(
+    'Wir können die Kosten senken und damit den Gewinn sichern.',
+    ['kosten', 'senk', 'gewinn', 'lohn']);
+  assert.equal(ergebnis.ergebnis, 'ok');
+  assert.deepEqual(ergebnis.treffer, ['kosten', 'senk', 'gewinn']);
+});
+
+test('textBewerten urteilt "nah", wenn genau ein Schlüsselwort passt', async () => {
+  const { textBewerten } = await logikLaden;
+  const ergebnis = textBewerten('Die Kosten sind hoch.', ['kosten', 'senk', 'gewinn']);
+  assert.equal(ergebnis.ergebnis, 'nah');
+  assert.deepEqual(ergebnis.treffer, ['kosten']);
+});
+
+test('textBewerten zählt jedes Schlüsselwort nur einmal, auch bei sehr langem Text', async () => {
+  const { textBewerten } = await logikLaden;
+  const sehrLangerText = 'kosten'.repeat(100);   /* 600 Zeichen, alle nur "kosten" */
+  const ergebnis = textBewerten(sehrLangerText, ['kosten', 'senk', 'gewinn']);
+  assert.equal(ergebnis.ergebnis, 'nah');
+  assert.deepEqual(ergebnis.treffer, ['kosten']);
+});
+
+test('textBewerten urteilt "nein", wenn nichts passt', async () => {
+  const { textBewerten } = await logikLaden;
+  const ergebnis = textBewerten('Das passt überhaupt nicht.', ['kosten', 'senk', 'gewinn']);
+  assert.equal(ergebnis.ergebnis, 'nein');
+  assert.deepEqual(ergebnis.treffer, []);
+});
+
+test('textBewerten ist unempfindlich gegen Groß- und Kleinschreibung', async () => {
+  const { textBewerten } = await logikLaden;
+  const ergebnis = textBewerten('KOSTEN SENKEN', ['kosten', 'senk']);
+  assert.deepEqual(ergebnis.treffer, ['kosten', 'senk']);
+});
+
+test('textBewerten urteilt "nein" für leeren Text und nur Leerzeichen', async () => {
+  const { textBewerten } = await logikLaden;
+  assert.equal(textBewerten('', ['kosten']).ergebnis, 'nein');
+  assert.equal(textBewerten('   ', ['kosten']).ergebnis, 'nein');
+});
+
+/* ================================================================
+   uhrFormat — Sekunden der Stoppuhr als MM:SS zeigen
+   ================================================================ */
+
+test('uhrFormat zeigt 0 Sekunden als "00:00"', async () => {
+  const { uhrFormat } = await logikLaden;
+  assert.equal(uhrFormat(0), '00:00');
+});
+
+test('uhrFormat zeigt 59 und 60 Sekunden mit führenden Nullen "00:59" und "01:00"', async () => {
+  const { uhrFormat } = await logikLaden;
+  assert.equal(uhrFormat(59), '00:59');
+  assert.equal(uhrFormat(60), '01:00');
+});
+
+test('uhrFormat zeigt 20 Minuten 5 Sekunden ("1205 Sekunden") als "20:05"', async () => {
+  const { uhrFormat } = await logikLaden;
+  assert.equal(uhrFormat(20 * 60 + 5), '20:05');
+});
+
+test('uhrFormat zählt bei einer vollen Stunde weiter oben: 3600 Sekunden zeigen "60:00"', async () => {
+  const { uhrFormat } = await logikLaden;
+  assert.equal(uhrFormat(3600), '60:00');
+});
+
+/* ================================================================
+   notizDatum — Datum und Uhrzeit in deutscher Schreibweise
+   (die geprüften Zeitpunkte sind erfundene feste Werte; als
+   Ortszeit ohne Zonenangabe geschrieben, so bleibt der Test
+   unabhängig von der Zeitzoneneinstellung des Rechners)
+   ================================================================ */
+
+test('notizDatum schreibt einen erfundenen Zeitpunkt als "01.03.2026, 12:34"', async () => {
+  const { notizDatum } = await logikLaden;
+  assert.equal(notizDatum('2026-03-01T12:34:00'), '01.03.2026, 12:34');
+});
+
+test('notizDatum hält den Monatsende-Wert "28.02.2026, 23:59" fest', async () => {
+  const { notizDatum } = await logikLaden;
+  assert.equal(notizDatum('2026-02-28T23:59:00'), '28.02.2026, 23:59');
+});
+
+test('notizDatum schreibt bei unverständlichem Datum nichts', async () => {
+  const { notizDatum } = await logikLaden;
+  assert.equal(notizDatum('kein-datum'), '');
+});
+
+test('notizDatum schreibt bei fehlender Zeitangabe (undefined) nichts', async () => {
+  const { notizDatum } = await logikLaden;
+  assert.equal(notizDatum(undefined), '');
+});
+
+/* ================================================================
+   variablenTasten und trZeile — die Tasten des Taschenrechners
+   ================================================================ */
+
+test("variablenTasten führt genau die Buchstaben A bis F auf", async () => {
+  const { variablenTasten } = await logikLaden;
+  assert.deepEqual(variablenTasten, ['A', 'B', 'C', 'D', 'E', 'F']);
+});
+
+test('trZeile baut eine Zeile mit Zahl-Taste, Operatoren-Taste und breiter Taste', async () => {
+  const { trZeile } = await logikLaden;
+  const html = trZeile([{ t: '7' }, { t: '+', k: 'op' }, { t: '0', w: 2 }], 'rechner-tasten');
+  assert.equal(html,
+    '<div class="rechner-tasten">' +
+    '<button type="button" class="sp">7</button>' +
+    '<button type="button" class="op">+</button>' +
+    '<button type="button" class="sp" style="grid-column:span 2;">0</button>' +
+    '</div>');
+});
+
+test('trZeile baut aus einer leeren Liste nur den umschlossenen Block', async () => {
+  const { trZeile } = await logikLaden;
+  assert.equal(trZeile([], 'leer'), '<div class="leer"></div>');
+});
+
+/* ================================================================
+   trAuto — fehlende Klammern am Ende ergänzen
+   ================================================================ */
+
+test('trAuto lässt eine ausgeglichene Rechnung "1+2" unverändert', async () => {
+  const { trAuto } = await logikLaden;
+  assert.equal(trAuto('1+2'), '1+2');
+});
+
+test('trAuto ergänzt fehlende Klammern am Ende: "(1+2" wird "(1+2)"', async () => {
+  const { trAuto } = await logikLaden;
+  assert.equal(trAuto('(1+2'), '(1+2)');
+  assert.equal(trAuto('((1+2)'), '((1+2))');
+});
+
+test('trAuto verändert leeren Rechenweg nicht', async () => {
+  const { trAuto } = await logikLaden;
+  assert.equal(trAuto(''), '');
+});
+
+/* ================================================================
+   trSichtbar — Rechenweg in deutscher Schreibweise zeigen
+   ================================================================ */
+
+test('trSichtbar zeigt Tausender-Punkt und Komma: "1234.5" wird "1.234,5"', async () => {
+  const { trSichtbar } = await logikLaden;
+  assert.equal(trSichtbar('1234.5+2'), '1.234,5+2');
+});
+
+test('trSichtbar zeigt Mal- und Geteilt-Zeichen als × und ÷', async () => {
+  const { trSichtbar } = await logikLaden;
+  assert.equal(trSichtbar('10*3/2'), '10×3÷2');
+});
+
+test('trSichtbar zeigt den leeren Rechenweg als "0"', async () => {
+  const { trSichtbar } = await logikLaden;
+  assert.equal(trSichtbar(''), '0');
+});
+
+/* ================================================================
+   trFormat — Zahlen fürs Display formatieren
+   ================================================================ */
+
+test('trFormat rundet auf gewählte Nachkommastellen mit deutschem Komma: 1234,5 auf "2" wird "1.234,50"', async () => {
+  const { trFormat } = await logikLaden;
+  assert.equal(trFormat(1234.5, '2'), '1.234,50');
+  assert.equal(trFormat(1000, '0'), '1.000');
+  assert.equal(trFormat(0.5, '4'), '0,5000');
+});
+
+test('trFormat rundet automatisch, wenn keine Nachkommastellen gewählt sind', async () => {
+  const { trFormat } = await logikLaden;
+  assert.equal(trFormat(12.345, ''), '12,345');
+  assert.equal(trFormat(0, ''), '0');
+});
+
+test('trFormat zeigt aus der Zahl -0 ein neutrales "0,00"', async () => {
+  const { trFormat } = await logikLaden;
+  assert.equal(trFormat(-0, '2'), '0,00');
+});
+
+test('trFormat zeigt "Fehler" für unmögliche Zahlen (NaN, unendlich)', async () => {
+  const { trFormat } = await logikLaden;
+  assert.equal(trFormat(NaN, '2'), 'Fehler');
+  assert.equal(trFormat(Infinity, ''), 'Fehler');
+});
+
+/* ================================================================
+   trTokens — Rechenweg in Bausteine zerlegen
+   ================================================================ */
+
+test('trTokens zerlegt "1+2*3" in Zahlen und Rechenzeichen', async () => {
+  const { trTokens } = await logikLaden;
+  assert.deepEqual(trTokens('1+2*3'),
+    [{ t: 'n', v: 1 }, { t: 'o', v: '+' }, { t: 'n', v: 2 }, { t: 'o', v: '*' }, { t: 'n', v: 3 }]);
+});
+
+test('trTokens erkennt Wurzel, Logarithmus, Variable und Prozent', async () => {
+  const { trTokens } = await logikLaden;
+  /* √( liest die Zerlegung paarweise ein — die Klammer gehört zum
+     Wurzel-Baustein dazu (deshalb kein eigener Klammer-Baustein). */
+  assert.deepEqual(trTokens('√(9)'), [{ t: 'f', v: 'sqrt' }, { t: 'n', v: 9 }, { t: ')', v: ')' }]);
+  assert.deepEqual(trTokens('log('), [{ t: 'f', v: 'log' }]);
+  assert.deepEqual(trTokens('A'), [{ t: 'v', v: 'A' }]);
+  assert.deepEqual(trTokens('%'), [{ t: '%', v: '%' }]);
+});
+
+test('trTokens zerlegt den leeren Rechenweg zu einer leeren Liste', async () => {
+  const { trTokens } = await logikLaden;
+  assert.deepEqual(trTokens(''), []);
+});
+
+test('trTokens weist ein unbekanntes Zeichen mit Fehler ab', async () => {
+  const { trTokens } = await logikLaden;
+  assert.throws(() => trTokens('1?2'), /unbekanntes Zeichen/);
+});
+
+/* ================================================================
+   trEval — Rechenweg ausrechnen
+   ================================================================ */
+
+test('trEval rechnet "1+2*3" nach Punktvor-Strich als 7', async () => {
+  const { trEval } = await logikLaden;
+  assert.equal(trEval('1+2*3', {}), 7);
+});
+
+test('trEval rechnet eine Klammer "(1+2)*3" als 9 und das Fehlen des Mal-Zeichens "2(3+4)" als 14', async () => {
+  const { trEval } = await logikLaden;
+  assert.equal(trEval('(1+2)*3', {}), 9);
+  assert.equal(trEval('2(3+4)', {}), 14);
+});
+
+test('trEval liest Prozent allein als 50 % = 0,5', async () => {
+  const { trEval } = await logikLaden;
+  assert.equal(trEval('50%', {}), 0.5);
+});
+
+test('trEval rechnet den Zusatz "+15%" an der Grundzahl: "200+15%" wird 230', async () => {
+  const { trEval } = await logikLaden;
+  assert.equal(trEval('200+15%', {}), 230);
+});
+
+test('trEval teilt bei "200*15%" den Prozentsatz durch 100 und rechnet 30', async () => {
+  const { trEval } = await logikLaden;
+  assert.equal(trEval('200*15%', {}), 30);
+});
+
+test('trEval rechnet Wurzel und Logarithmen: √(16), log(100) und ln(1)', async () => {
+  const { trEval } = await logikLaden;
+  assert.equal(trEval('√(16)', {}), 4);
+  assert.equal(trEval('log(100)', {}), 2);
+  assert.equal(trEval('ln(1)', {}), 0);
+});
+
+test('trEval rechnet Potenzen rechts-seitig: "2^3^2" wird 512, und "-3^2" wird -9', async () => {
+  const { trEval } = await logikLaden;
+  assert.equal(trEval('2^3^2', {}), 512);
+  assert.equal(trEval('-3^2', {}), -9);
+});
+
+test('trEval nutzt die Variablen A bis F: "A+1" mit A = 2 wird 3', async () => {
+  const { trEval } = await logikLaden;
+  assert.equal(trEval('A+1', { A: 2 }), 3);
+});
+
+test('trEval rechnet "0" als die Zahl 0', async () => {
+  const { trEval } = await logikLaden;
+  assert.equal(trEval('0', {}), 0);
+});
+
+test('trEval meldet für eine Teilung durch null NaN', async () => {
+  const { trEval } = await logikLaden;
+  assert.ok(Number.isNaN(trEval('1/0', {})));
+});
+
+test('trEval weist einen unvollständigen Rechenweg "1+" mit Fehler ab', async () => {
+  const { trEval } = await logikLaden;
+  assert.throws(() => trEval('1+', {}));
+});
+
+/* ================================================================
+   trLoescheEnde — Rücktaste löscht ganze Zeichen-Paare
+   ================================================================ */
+
+test('trLoescheEnde löscht am Ende das ganze Paar "log(" mit einem Druck', async () => {
+  const { trLoescheEnde } = await logikLaden;
+  assert.equal(trLoescheEnde('10+log('), '10+');
+});
+
+test('trLoescheEnde löscht bei gewöhnlichen Zahlen nur ein Zeichen', async () => {
+  const { trLoescheEnde } = await logikLaden;
+  assert.equal(trLoescheEnde('1+2'), '1+');
+});
+
+test('trLoescheEnde löscht die Paare "√(" und "1/(" ganz', async () => {
+  const { trLoescheEnde } = await logikLaden;
+  assert.equal(trLoescheEnde('√('), '');
+  assert.equal(trLoescheEnde('1/('), '');
+});
+
+test('trLoescheEnde löscht bei leerem Rechenweg nichts', async () => {
+  const { trLoescheEnde } = await logikLaden;
+  assert.equal(trLoescheEnde(''), '');
+});

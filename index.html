@@ -1498,6 +1498,12 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
 <!-- Datenbank: erst das Werkzeug, dann die Adresse mit Schlüssel, dann der Client db -->
 <script src="supabase.js"></script>
 <script src="config.js"></script>
+<!-- Der reine Rechen- und Prüfteil: logik.js ist ein Modul-Skript.
+     Es rechnet und prüft ohne Bild und Datenbank. Es läuft garantiert,
+     bevor das DOMContentLoaded-Ereignis kommt (Modul-Regel) — die Stellen
+     im Skript, die es schon beim Öffnen brauchen, warten deshalb auf
+     DOMContentLoaded. -->
+<script type="module" src="logik.js?v=1"></script>
 <script>
 /* ---------- Verbindung zur Datenbank ----------
    db ist der Client: Er spricht mit Supabase über die Adresse und den
@@ -1667,9 +1673,7 @@ function uhrAnzeige(t){
   var u = uhren[t];
   var anzeige = document.getElementById(t + '-uhrzeit');
   if (!anzeige) return;
-  var m = String(Math.floor(u.sek/60)).padStart(2,'0');
-  var s = String(u.sek%60).padStart(2,'0');
-  anzeige.textContent = m + ':' + s;
+  anzeige.textContent = uhrFormat(u.sek);   /* die Zeit als MM:SS formt uhrFormat in logik.js */
   anzeige.classList.toggle('spät', u.sek > AUFGABEN[t].zielMinuten * 60);
   if (u.timer) speichern(t);   /* Zeit sichern, solange die Uhr läuft */
 }
@@ -1695,33 +1699,21 @@ function uhrZurueck(t){
   document.getElementById(t + '-uhr-knopf').textContent = '▶ Start';
 }
 
-/* ---------- Eingaben nach deutschem Zahlenformat lesen ---------- */
-function zuZahl(text){
-  if (text === null || text === undefined) return NaN;
-  var t = String(text).trim().replace(/\s|€/g, '');
-  t = t.replace(/\./g, '').replace(',', '.');   /* Punkte = Tausender, Komma = Nachkommastelle */
-  if (t === '' || t === '-') return NaN;
-  var z = Number(t);
-  return isNaN(z) ? NaN : z;
-}
+/* ---------- Eingaben nach deutschem Zahlenformat lesen ----------
+   zuZahl und pruefen wohnen jetzt in logik.js (der reine Rechen- und
+   Prüfteil). Die App holt sie von dort — sie haben export in logik.js
+   und werden über globalThis in diese Skripte herübergereicht. */
 
-/* ---------- Bewertung einer Zahlenantwort: 'ok' / 'nah' / 'nein' ---------- */
-function pruefen(zielWert, istWert, toleranz){
-  if (isNaN(istWert)) return 'nein';
-  var abstand = Math.abs(istWert - zielWert);
-  if (abstand <= toleranz) return 'ok';
-  if (abstand <= toleranz * 5) return 'nah';
-  return 'nein';
-}
-
-/* Eine Antwort mit Ampel bewerten; liefert die erreichten Punkte zurück. */
+/* Eine Antwort mit Ampel bewerten; liefert die erreichten Punkte zurück
+   (die Punkte rechnet der Helfer punkteFuer in logik.js aus). */
 function ampel(feldId, ergebnis, vollePunkte, richtigText){
   var box = document.getElementById(feldId);
   box.classList.add('sichtbar');
-  var farbe, punkte, urteil;
-  if (ergebnis === 'ok')       { farbe = 'var(--farbe-erfolg)'; punkte = vollePunkte;            urteil = 'richtig'; }
-  else if (ergebnis === 'nah') { farbe = 'var(--farbe-warnung)'; punkte = Math.round(vollePunkte/2); urteil = 'teils richtig'; }
-  else                         { farbe = 'var(--farbe-fehler)'; punkte = 0;                    urteil = 'falsch'; }
+  var punkte = punkteFuer(ergebnis, vollePunkte);
+  var farbe, urteil;
+  if (ergebnis === 'ok')       { farbe = 'var(--farbe-erfolg)';  urteil = 'richtig'; }
+  else if (ergebnis === 'nah') { farbe = 'var(--farbe-warnung)'; urteil = 'teils richtig'; }
+  else                         { farbe = 'var(--farbe-fehler)';  urteil = 'falsch'; }
   box.style.borderColor = farbe;
   box.innerHTML = '<strong style="color:' + farbe + ';">● ' + urteil + '</strong> — ' +
                   punkte + ' / ' + vollePunkte + ' Punkte' +
@@ -1804,25 +1796,19 @@ function checkZuschlagD(){
         + 'erst das Problem (unser Preis ist höher), dann zwei mögliche Reaktionen.');
     return 0;
   }
-  var antwortText = rohAntwort.toLowerCase();
   var schluessel = [
     'kosten','senk','einkauf','material','auslastung','effizienz','produktivität',
     'gewinn','aufschlag','niedriger','kleiner','reduzier','qualität','nutzen','mehrwert',
     'argument','deckungsbeitrag','rabatt','fixkosten','verwaltung','vertrieb','einspar','optimier'
   ];
-  var treffer = [];
-  schluessel.forEach(function(wort){
-    if (antwortText.indexOf(wort) !== -1 && treffer.indexOf(wort) === -1) treffer.push(wort);
-  });
-  var dErgebnis, dHinweis;
-  if (treffer.length >= 3){
-    dErgebnis = 'ok';
-    dHinweis = 'Mehrere sinnvolle Ansätze erkannt (z. B.: ' + treffer.slice(0,4).join(', ') + ').';
-  } else if (treffer.length >= 1){
-    dErgebnis = 'nah';
+  /* Das Suchen der Stichworte und das Urteil macht textBewerten in logik.js. */
+  var bew = textBewerten(rohAntwort, schluessel);
+  var dErgebnis = bew.ergebnis, dHinweis;
+  if (dErgebnis === 'ok'){
+    dHinweis = 'Mehrere sinnvolle Ansätze erkannt (z. B.: ' + bew.treffer.slice(0,4).join(', ') + ').';
+  } else if (dErgebnis === 'nah'){
     dHinweis = 'Ein Ansatz erkannt — für Grün brauchst du das Problem UND zwei Reaktionen (z. B. Kosten senken + Gewinnaufschlag senken).';
   } else {
-    dErgebnis = 'nein';
     dHinweis = 'Nichts erkannt — schreibe in 2–3 Sätzen das Problem (Preis zu hoch) UND zwei mögliche Reaktionen.';
   }
   return ampel('b-d1', dErgebnis, 4, dHinweis);
@@ -1880,24 +1866,18 @@ function checkDeckungD(){
         + 'erst der Deckungsbeitrag des Auftrags, dann dein Vorschlag (annehmen oder ablehnen) mit Grund.');
     return 0;
   }
-  var antwortText = rohAntwort.toLowerCase();
   var schluessel = [
     'deckungsbeitrag','db','fixkosten','annehm','ja','positiv','kapazit','kurzfristig',
     'ergebnis','deckt','beitrag','2.400','2400','besser'
   ];
-  var treffer = [];
-  schluessel.forEach(function(wort){
-    if (antwortText.indexOf(wort) !== -1 && treffer.indexOf(wort) === -1) treffer.push(wort);
-  });
-  var dErgebnis, dHinweis;
-  if (treffer.length >= 3){
-    dErgebnis = 'ok';
-    dHinweis = 'Dein Urteil und der Grund sind erkennbar (z. B.: ' + treffer.slice(0,4).join(', ') + ').';
-  } else if (treffer.length >= 1){
-    dErgebnis = 'nah';
+  /* Das Suchen der Stichworte und das Urteil macht textBewerten in logik.js. */
+  var bew = textBewerten(rohAntwort, schluessel);
+  var dErgebnis = bew.ergebnis, dHinweis;
+  if (dErgebnis === 'ok'){
+    dHinweis = 'Dein Urteil und der Grund sind erkennbar (z. B.: ' + bew.treffer.slice(0,4).join(', ') + ').';
+  } else if (dErgebnis === 'nah'){
     dHinweis = 'Ein Baustein fehlt: der Deckungsbeitrag (2.400 € UND positiv!) mit der Folgerung — annehmen, weil das Monatsergebnis besser wird.';
   } else {
-    dErgebnis = 'nein';
     dHinweis = 'Nichts erkannt — schreibe in 2–3 Sätzen: Deckungsbeitrag 2.400 € UND was daraus folgt (annehmen oder ablehnen).';
   }
   return ampel('b-dd1', dErgebnis, 4, dHinweis);
@@ -1951,24 +1931,18 @@ function checkBreakevenD(){
         + 'zwei Möglichkeiten UND kurz, warum jeweils die Schwelle sinkt.');
     return 0;
   }
-  var antwortText = rohAntwort.toLowerCase();
   var schluessel = [
     'preis','erhö','variabel','senk','fixkosten','deckungsbeitrag','einkauf','material',
     'rabatt','reduzier','einspar','steiger','provision','höh','kosten'
   ];
-  var treffer = [];
-  schluessel.forEach(function(wort){
-    if (antwortText.indexOf(wort) !== -1 && treffer.indexOf(wort) === -1) treffer.push(wort);
-  });
-  var dErgebnis, dHinweis;
-  if (treffer.length >= 3){
-    dErgebnis = 'ok';
-    dHinweis = 'Mehrere Ansätze erkannt (z. B.: ' + treffer.slice(0,4).join(', ') + ').';
-  } else if (treffer.length >= 1){
-    dErgebnis = 'nah';
+  /* Das Suchen der Stichworte und das Urteil macht textBewerten in logik.js. */
+  var bew = textBewerten(rohAntwort, schluessel);
+  var dErgebnis = bew.ergebnis, dHinweis;
+  if (dErgebnis === 'ok'){
+    dHinweis = 'Mehrere Ansätze erkannt (z. B.: ' + bew.treffer.slice(0,4).join(', ') + ').';
+  } else if (dErgebnis === 'nah'){
     dHinweis = 'Eine Möglichkeit erkannt — für Grün brauchst du ZWEI, z. B. Preis erhöhen (größerer DB je Stück) oder Fixkosten senken.';
   } else {
-    dErgebnis = 'nein';
     dHinweis = 'Nichts erkannt — denke an: Preis oder variable Kosten ändern den DB je Stück, Fixkosten ändern die Höhe der Schwelle.';
   }
   return ampel('b-bd1', dErgebnis, 4, dHinweis);
@@ -2931,13 +2905,9 @@ function notizMerken(thema){
   });
 }
 
-/* Datum für einen Listen-Eintrag, lesbar in deutscher Schreibweise. */
-function notizDatum(wert){
-  var zeitpunkt = new Date(wert);
-  if (!zeitpunkt.getTime()) return '';
-  return zeitpunkt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
-         ', ' + zeitpunkt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-}
+/* Datum für einen Listen-Eintrag, lesbar in deutscher Schreibweise —
+   das Formen der Zeitangabe macht notizDatum in logik.js (mit export,
+   damit die Tests denselben Code prüfen). */
 
 /* Liste der zuletzt gemerkten Notizen holen. Die DATENBANK macht die
    schwere Arbeit: Sortieren (neueste zuerst), Suchen (Groß- und
@@ -3209,7 +3179,7 @@ function staendeLaden(thema){
         datum.textContent = notizDatum(zeile.created_at);
         punkt.appendChild(datum);
         var dauer = (typeof zeile.stoppuhr_sekunden === 'number') ? zeile.stoppuhr_sekunden : 0;
-        var zeit = String(Math.floor(dauer / 60)).padStart(2, '0') + ':' + String(dauer % 60).padStart(2, '0');
+        var zeit = uhrFormat(dauer);
         punkt.appendChild(document.createTextNode((zeile.gesamtergebnis || '— noch nicht bewertet') +
           ' · Dauer ' + zeit));
         /* Eigene Einträge markieren — nur die eigene user_id zählt. */
@@ -3439,8 +3409,9 @@ function allesZuruecksetzen(thema){
 
 /* Der Tasten-Plan: oben Speicher (M+ / M− / MR / MC), MS-Ziel-Wahl, Ans und
    die Variablen A bis F — alles im selben 4-Spalten-Raster wie die
-   wissenschaftlichen Tasten und das Zahlen-Raster darunter. */
-var variablenTasten = ['A','B','C','D','E','F'];
+   wissenschaftlichen Tasten und das Zahlen-Raster darunter.
+   Die Variablen-Tasten (variablenTasten) und das Bauen der Tasten-Zeilen
+   (trZeile) wohnen jetzt in logik.js — sie rechnen und formen nur. */
 var tastenPlan = [
   {t:'M+', k:'sp'}, {t:'M−', k:'sp'}, {t:'MR', k:'sp'}, {t:'MC', k:'sp'},
   {t:'MS', k:'sp'}, {t:'Ans', k:'sp'}, {t:'A', k:'sp'}, {t:'B', k:'sp'},
@@ -3466,30 +3437,41 @@ function trZeile(tasten, klasse){
   return html + '</div>';
 }
 
-/* In jeden leeren Rechner-Block Anzeige, Rundung, Verlauf und Tasten einbauen. */
-document.querySelectorAll('.rechner').forEach(function(r){
-  var html = '<input class="rechner-anzeige" value="0" readonly aria-label="Taschenrechner-Anzeige">';
-  html += '<p class="rechner-lager" hidden></p>';
-  html += '<label class="rechner-rundung">Runden auf';
-  html += '<select aria-label="Nachkommastellen"><option value="">automatisch</option>';
-  ['0','1','2','3','4'].forEach(function(n){
-    html += '<option value="' + n + '"' + (n === '2' ? ' selected' : '') + '>' + n + '</option>';
+/* In jeden leeren Rechner-Block Anzeige, Rundung, Verlauf und Tasten einbauen.
+   Der Bau braucht trZeile aus logik.js — Module laden kurz vor dem
+   DOMContentLoaded-Ereignis, darum wartet der Bau auf genau dieses Ereignis
+   (eine Später-Ausführung ändert nichts an der Ansicht: die Rechner sind
+   zugeklappt und die Tasten sind da, bevor jemand tippen kann). */
+function rechnerEinbauen(){
+  document.querySelectorAll('.rechner').forEach(function(r){
+    var html = '<input class="rechner-anzeige" value="0" readonly aria-label="Taschenrechner-Anzeige">';
+    html += '<p class="rechner-lager" hidden></p>';
+    html += '<label class="rechner-rundung">Runden auf';
+    html += '<select aria-label="Nachkommastellen"><option value="">automatisch</option>';
+    ['0','1','2','3','4'].forEach(function(n){
+      html += '<option value="' + n + '"' + (n === '2' ? ' selected' : '') + '>' + n + '</option>';
+    });
+    html += '</select></label>';
+    html += '<div class="rechner-verlauf" hidden></div>';
+    html += trZeile(tastenPlan, 'rechner-tasten');
+    r.innerHTML = html;
+    r.dataset.expr = '';   /* der unsichtbare Rechenweg (intern mit Punkt als Komma) */
+    r.dataset.neu  = '1';  /* beginnt die nächste Taste eine neue Zahl? */
+    r.dataset.sto  = '0';  /* wartet MS gerade auf einen Variablen-Buchstaben? */
+    r.dataset.runden = '2';/* rundung: '', '0' … '4' Nachkommastellen — Voreinstellung 2 */
+    r.verlauf = [];        /* letzte 5 Rechnungen */
+    r.vars = {A:0, B:0, C:0, D:0, E:0, F:0};
+    r.mem  = 0;            /* klassischer Speicher für M+ / M− / MR / MC */
+    r.ans  = 0;            /* letztes Ergebnis für Ans */
+    var sel = r.querySelector('.rechner-rundung select');
+    sel.addEventListener('change', function(){ r.dataset.runden = sel.value; });
   });
-  html += '</select></label>';
-  html += '<div class="rechner-verlauf" hidden></div>';
-  html += trZeile(tastenPlan, 'rechner-tasten');
-  r.innerHTML = html;
-  r.dataset.expr = '';   /* der unsichtbare Rechenweg (intern mit Punkt als Komma) */
-  r.dataset.neu  = '1';  /* beginnt die nächste Taste eine neue Zahl? */
-  r.dataset.sto  = '0';  /* wartet MS gerade auf einen Variablen-Buchstaben? */
-  r.dataset.runden = '2';/* rundung: '', '0' … '4' Nachkommastellen — Voreinstellung 2 */
-  r.verlauf = [];        /* letzte 5 Rechnungen */
-  r.vars = {A:0, B:0, C:0, D:0, E:0, F:0};
-  r.mem  = 0;            /* klassischer Speicher für M+ / M− / MR / MC */
-  r.ans  = 0;            /* letztes Ergebnis für Ans */
-  var sel = r.querySelector('.rechner-rundung select');
-  sel.addEventListener('change', function(){ r.dataset.runden = sel.value; });
-});
+}
+if (document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', rechnerEinbauen);
+} else {
+  rechnerEinbauen();
+}
 
 /* Auf- und zuklappen. */
 function rechnerUmschalten(knopf){
@@ -3506,146 +3488,12 @@ document.addEventListener('click', function(e){
   trDruecke(knopf.closest('.rechner'), knopf.textContent);
 });
 
-/* Fehlende Klammern am Ende ergänzen (Casio macht das beim = genauso). */
-function trAuto(s){
-  var offen = 0;
-  for (var i = 0; i < s.length; i++){
-    if (s[i] === '(') offen++;
-    else if (s[i] === ')') offen--;
-  }
-  while (offen > 0){ s += ')'; offen--; }
-  return s;
-}
-
-/* Internen Rechenweg (Punkt als Komma) fürs Display in deutsche Schreibweise
-   bringen: Komma als Dezimaltrennzeichen, Punkte als Tausendertrennzeichen. */
-function trSichtbar(s){
-  if (!s) return '0';
-  var out = '', i = 0;
-  while (i < s.length){
-    var zeichen = s[i];
-    if (zeichen >= '0' && zeichen <= '9'){
-      var m = s.slice(i).match(/^[0-9]+(\.[0-9]*)?/);
-      var zahl = m ? m[0] : '';
-      var teile = zahl.split('.');
-      var ganz = teile[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-      out += ganz + (teile.length > 1 ? ',' + teile[1] : '');
-      i += zahl.length;
-    } else {
-      out += (zeichen === '*' ? '×' : zeichen === '/' ? '÷' : zeichen);
-      i++;
-    }
-  }
-  return out;
-}
-
-/* Zahl fürs Display hübsch formatieren (deutsch, mit Komma).
-   n = feste Nachkommastellen ('0' bis '4') oder '' für automatisch. */
-function trFormat(z, n){
-  if (!isFinite(z)) return 'Fehler';
-  if (n){   /* n ist '0', '1', '2', '3' oder '4' */
-    var k = parseInt(n, 10);
-    z = Math.round((z + Number.EPSILON) * Math.pow(10, k)) / Math.pow(10, k);
-    if (z === 0) z = 0;   /* aus -0 wird 0 */
-    return z.toLocaleString('de-DE', {minimumFractionDigits: k, maximumFractionDigits: k});
-  }
-  return parseFloat(z.toPrecision(12)).toLocaleString('de-DE', {maximumFractionDigits: 8});
-}
-
-/* Der Rechenweg in Zeichenketten (Token) zerlegen. */
-function trTokens(s){
-  var liste = [], i = 0;
-  while (i < s.length){
-    if (s.startsWith('log(', i)){ liste.push({t:'f', v:'log'}); i += 4; continue; }
-    if (s.startsWith('ln(',  i)){ liste.push({t:'f', v:'ln'});  i += 3; continue; }
-    if (s.startsWith('√(',   i)){ liste.push({t:'f', v:'sqrt'}); i += 2; continue; }
-    var c = s[i];
-    if (c >= '0' && c <= '9'){
-      var m = s.slice(i).match(/^[0-9]+(\.[0-9]*)?/);
-      liste.push({t:'n', v: parseFloat(m[0])});
-      i += m[0].length;
-      continue;
-    }
-    if ('()'.indexOf(c) >= 0 || c === '%'){ liste.push({t:c, v:c}); i++; continue; }
-    if ('+-*/^'.indexOf(c) >= 0){ liste.push({t:'o', v:c}); i++; continue; }
-    if (variablenTasten.indexOf(c) >= 0){ liste.push({t:'v', v:c}); i++; continue; }
-    throw new Error('unbekanntes Zeichen: ' + c);
-  }
-  return liste;
-}
-
-/* Den Rechenweg ausrechnen — mit richtigem Punktvor-Strich:
-   Klammern, dann Wurzeln/Potenzen/Logarithmen, dann × ÷, dann + −.
-   Bei + und − hat % dort die Casio-Bedeutung:  a + 15 %  rechnet a + a·15/100,
-   bei × und ÷ (und allein) wird der Prozentsatz durch 100 geteilt. */
-function trEval(s, r){
-  var tk = trTokens(s), p = 0;
-  function ist(t, v){ var k = tk[p]; return !!k && k.t === t && (v === undefined || k.v === v); }
-  /* x.p heißt: x wurde als Prozentzahl gemeint — einmal durch 100 teilen. */
-  function norm(x){ if (x.p){ x.v = x.v / 100; x.p = false; } return x; }
-  /* x.p heißt: x wurde als Prozentzahl gemeint — wird genau einmal durch
-     100 geteilt, sobald das Rechenzeichen festlegt, wie 15 % zu lesen ist. */
-  function norm(x){ if (x.p){ x.v = x.v / 100; x.p = false; } return x; }
-  function adder(){
-    var l = mul();
-    while (ist('o','+') || ist('o','-')){
-      var op = tk[p++].v, re = mul();
-      if (re.p){ re.v = l.v * re.v / 100; re.p = false; }   /* a + 15 % = a + a·15/100 */
-      l = {v: op === '+' ? norm(l).v + re.v : norm(l).v - re.v, p:false};
-    }
-    return l;
-  }
-  function mul(){
-    var l = vorzeichen();
-    for (;;){
-      if (ist('o','*') || ist('o','/')){
-        var op = tk[p++].v, re = norm(vorzeichen()); l = norm(l);
-        l = {v: op === '*' ? l.v * re.v : (re.v === 0 ? NaN : l.v / re.v), p:false};
-      } else if (ist('(') || ist('f') || ist('v')){
-        /* 2(3+4) — das Mal-Zeichen zwischen Zahl und Klammer darf entfallen. */
-        var re2 = norm(vorzeichen()); l = norm(l);
-        l = {v: l.v * re2.v, p:false};
-      } else return l;
-    }
-  }
-  function vorzeichen(){
-    if (ist('o','-')){ p++; var x = vorzeichen(); return {v: -x.v, p: x.p}; }
-    return hoch();
-  }
-  /* Hoch (^) bindet stärker als das Vorzeichen: −3² ist −9.
-     Rechts darf wieder ein Vorzeichen folgen (2^−2) — dadurch ist
-     2^3^2 rechts-seitig: erst 3², dann 2 hoch das. */
-  function hoch(){
-    var l = nachher();
-    if (ist('o','^')){
-      p++;
-      var re = vorzeichen();
-      return {v: Math.pow(norm(l).v, norm(re).v), p:false};
-    }
-    return l;
-  }
-  function nachher(){
-    var x = grund();
-    if (ist('%')){ p++; x.p = true; }
-    return x;
-  }
-  function grund(){
-    var k = tk[p];
-    if (!k) throw new Error('Zahl fehlt');
-    if (k.t === 'n'){ p++; return {v: k.v, p:false}; }
-    if (k.t === 'v'){ p++; return {v: r.vars[k.v], p:false}; }
-    if (k.t === '('){ p++; var x = adder(); if (!ist(')')) throw new Error('Klammer fehlt'); p++; return {v: x.v, p: x.p}; }
-    if (k.t === 'f'){
-      p++;
-      var a = adder(); if (ist(')')) p++;   /* Klammer darf auch offen bleiben */
-      return {v: k.v === 'sqrt' ? Math.sqrt(a.v) : k.v === 'log' ? Math.log10(a.v) : Math.log(a.v), p:false};
-    }
-    throw new Error('unerwartetes Zeichen');
-  }
-  var erg = adder();
-  if (p !== tk.length) throw new Error('unverbrauchte Reste');
-  return norm(erg).v;
-}
+/* Das reine Rechnen und Formen des Taschenrechners wohnt jetzt in logik.js:
+   trAuto, trSichtbar, trFormat, trTokens, trEval und trLoescheEnde haben
+   dort export. Diese Datei nutzt sie weiter als Namen — sie werden über
+   globalThis in die eingebetteten Skripte herübergereicht. trEval bekommt
+   jetzt nur noch das Variablen-Fach (r.vars) mit, nicht mehr den
+   ganzen Rechner-Block. */
 
 /* Den Rechenverlauf zeichnen (letzte 5, neueste oben). */
 function trVerlaufZeichnen(r){
@@ -3674,14 +3522,8 @@ function trBereit(r){
   });
 }
 
-/* Rücktaste löscht ganze Zeichen-Paare (log( , ln( , 1/( , √() — nicht einzeln. */
-function trLoescheEnde(s){
-  var paare = ['log(', 'ln(', '1/(', '√('];
-  for (var j = 0; j < paare.length; j++){
-    if (s.slice(-paare[j].length) === paare[j]) return s.slice(0, -paare[j].length);
-  }
-  return s.slice(0, -1);
-}
+/* Rücktaste löscht ganze Zeichen-Paare (log( , ln( , 1/( , √() — nicht einzeln.
+   Das Zusammensetzen macht trLoescheEnde in logik.js. */
 
 /* Eine Taste wurde gedrückt. Der Rechenweg wächst als Zeichenkette (intern
    mit Punkt als Komma und * / ^ statt × ÷ xʸ) und erst das = rechnet ihn aus. */
@@ -3691,7 +3533,7 @@ function trDruecke(r, t){
   var neu  = r.dataset.neu === '1';
 
   function aktuellerWert(){
-    try { return trEval(trAuto(expr), r); } catch (err) { return NaN; }
+    try { return trEval(trAuto(expr), r.vars); } catch (err) { return NaN; }
   }
   function verlauf(zeile){
     r.verlauf.unshift(zeile);
@@ -3802,7 +3644,7 @@ function trDruecke(r, t){
     } else if (t === '='){
       if (expr){
         var z;
-        try { z = trEval(trAuto(expr), r); } catch (err) { z = NaN; }
+        try { z = trEval(trAuto(expr), r.vars); } catch (err) { z = NaN; }
         z = isFinite(z) ? parseFloat(z.toPrecision(12)) : NaN;
         if (isFinite(z)){
           r.ans = z;
@@ -3839,7 +3681,16 @@ try { startThema = localStorage.getItem('pruefungstrainer-thema') || startThema;
 if (!AUFGABEN[startThema]) startThema = 'zuschlag';
 document.getElementById('thema').value = startThema;
 
-themaWechseln(startThema);
+/* Der Themen-Wechsel zeigt am Ende die Stoppuhr — das Formen der Zeit
+   macht uhrFormat in logik.js. Das Modul läuft garantiert vor dem
+   DOMContentLoaded-Ereignis, darum wartet die erstmalige Auswahl des
+   gespeicherten Themas genau auf dieses Ereignis (alles Andere an
+   dieser Stelle blieb beim sofortigen Ablauf). */
+if (document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', function(){ themaWechseln(startThema); });
+} else {
+  themaWechseln(startThema);
+}
 /* Den Lern-Zähler oben füllen — die Zählung macht die Datenbank. */
 lernZaehlerLaden();
 /* Die Person wird NICHT mehr beim Laden bekannt gemacht: Hausregel

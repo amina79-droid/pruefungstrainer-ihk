@@ -1,0 +1,302 @@
+/* ================================================================
+   logik.js — der reine Rechen- und Prüfteil der App
+   ================================================================
+   Diese Datei enthält alle Teile der App, die nur rechnen oder
+   prüfen: Eingaben ins deutsche Zahlenformat lesen, Antworten
+   bewerten (Ampel, Punkte, Schlüsselwörter), Zeiten und Datums-
+   angaben lesbar formatieren und den Rechenweg des Taschenrechners
+   zerlegen und ausrechnen.
+
+   Regeln für diese Datei (bewusst festgeschrieben):
+   - Sie benutzt KEIN document, window, localStorage, fetch und
+     keinen Datenbank-Zugriff (Supabase). So bleibt sie im Browser
+     und in den automatischen Tests (node --test) identisch lauffähig.
+   - Der KI-Helfer api/ki.js bleibt genau wie er ist — hierher
+     gehört nichts daraus.
+   - Zeitangaben brauchen keinen „heute"-Wert: Es wird nie der
+     heutige Tag gelesen, nur übergebene Zahlen und Texte geformt.
+
+   Zwei Enden nutzen diese Datei:
+   1. Die automatischen Tests importieren die Funktionen mit
+      import { ... } from '../logik.js'  (jede Funktion hat export).
+   2. Die App im Browser lädt sie mit <script type="module">.
+      Weil die eingebetteten Skripte und die onclick-Aufrufe im
+      HTML die Funktionen als normale Namen ansprechen, stellt
+      diese Datei sie am Ende einmal am globalThis bereit. Ohne
+      diesen kleinen Übergang sähe die App die Funktionen nicht.
+   ================================================================ */
+
+/* ---------- Eingaben nach deutschem Zahlenformat lesen ---------- */
+
+/* Liest einen eingesetzten Text als Zahl: Leerzeichen und das
+   Euro-Zeichen fallen weg, der Punkt gilt als Tausender-Trenner und
+   das Komma als Nachkomme-Zeichen. Versteht es nichts, kommt NaN
+   zurück — null und undefined zählen ebenfalls als unverständlich. */
+export function zuZahl(text){
+  if (text === null || text === undefined) return NaN;
+  var t = String(text).trim().replace(/\s|€/g, '');
+  t = t.replace(/\./g, '').replace(',', '.');   /* Punkte = Tausender, Komma = Nachkommastelle */
+  if (t === '' || t === '-') return NaN;
+  var z = Number(t);
+  return isNaN(z) ? NaN : z;
+}
+
+/* ---------- Bewertung einer Zahlenantwort ---------- */
+
+/* Vergleicht die eingesetzte Zahl mit dem richtigen Wert:
+   'ok' = innerhalb der Toleranz, 'nah' = bis zu fünfmal der Toleranz,
+   'nein' = weiter weg oder unverständlich (NaN). */
+export function pruefen(zielWert, istWert, toleranz){
+  if (isNaN(istWert)) return 'nein';
+  var abstand = Math.abs(istWert - zielWert);
+  if (abstand <= toleranz) return 'ok';
+  if (abstand <= toleranz * 5) return 'nah';
+  return 'nein';
+}
+
+/* Die Punkte zu einem Ampel-Ergebnis: 'ok' gibt die vollen Punkte,
+   'nah' die (kaufmännisch gerundete) Hälfte, 'nein' nichts. */
+export function punkteFuer(ergebnis, vollePunkte){
+  if (ergebnis === 'ok') return vollePunkte;
+  if (ergebnis === 'nah') return Math.round(vollePunkte / 2);
+  return 0;
+}
+
+/* ---------- Bewertung einer Textantwort über Schlüsselwörter ----------
+   Der Text einer Freitext-Antwort wird gegen eine Liste kleiner
+   Stichworte gelesen (Groß- und Kleinschreibung egal, jedes Stichwort
+   zählt nur einmal). Raus kommen das Ampel-Ergebnis ('ok' ab drei
+   Stichworten, 'nah' ab einem, sonst 'nein') und die gefundenen
+   Stichworte — die App baut daraus ihre Hinweise. */
+export function textBewerten(antwortText, schluessel){
+  var text = String(antwortText || '').toLowerCase();
+  var treffer = [];
+  schluessel.forEach(function(wort){
+    if (text.indexOf(wort) !== -1 && treffer.indexOf(wort) === -1) treffer.push(wort);
+  });
+  var ergebnis;
+  if (treffer.length >= 3) ergebnis = 'ok';
+  else if (treffer.length >= 1) ergebnis = 'nah';
+  else ergebnis = 'nein';
+  return { ergebnis: ergebnis, treffer: treffer };
+}
+
+/* ---------- Zeiten und Datumsangaben lesbar machen ---------- */
+
+/* Sekunden als Minuten:Sekunden mit führenden Nullen — so zeigt die
+   Stoppuhr die Zeit (59 → 00:59). Läuft die Zeit über eine Stunde
+   hinaus, zählen die Minuten einfach weiter (3600 → 60:00),
+   genau wie bisher. */
+export function uhrFormat(sekunden){
+  var m = String(Math.floor(sekunden / 60)).padStart(2, '0');
+  var s = String(sekunden % 60).padStart(2, '0');
+  return m + ':' + s;
+}
+
+/* Datum und Uhrzeit für einen Eintrag lesbar in deutscher Schreibweise
+   (01.03.2026, 12:34). Versteht es den Einsatztext nicht, kommt ein
+   leerer Text zurück. */
+export function notizDatum(wert){
+  var zeitpunkt = new Date(wert);
+  if (!zeitpunkt.getTime()) return '';
+  return zeitpunkt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+         ', ' + zeitpunkt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+}
+
+/* ---------- Taschenrechner — der reine Rechen-Teil ----------
+   Diese Funktionen formen nur Zeichenketten und Zahlen. Alles, was
+   ins Bild schreibt (Anzeige, Verlauf, Lager-Zeile), bleibt in der
+   App; der Rechner-Block übergibt der Auswertung nur seine Variablen
+   A bis F als einfaches Objekt {A: 0, B: 0, …}. */
+
+/* Die Variablen-Tasten A bis F des Taschenrechners. */
+export const variablenTasten = ['A','B','C','D','E','F'];
+
+/* Die Tasten-Zeilen als HTML-Raster bauen (eine Zeichenkette, die die
+   App in den Rechner-Block einsetzt). */
+export function trZeile(tasten, klasse){
+  var html = '<div class="' + klasse + '">';
+  tasten.forEach(function(k){
+    html += '<button type="button"' +
+            (k.k ? ' class="' + k.k + '"' : ' class="sp"') +
+            (k.w ? ' style="grid-column:span ' + k.w + ';"' : '') +
+            '>' + k.t + '</button>';
+  });
+  return html + '</div>';
+}
+
+/* Fehlende Klammern am Ende ergänzen (Casio macht das beim = genauso). */
+export function trAuto(s){
+  var offen = 0;
+  for (var i = 0; i < s.length; i++){
+    if (s[i] === '(') offen++;
+    else if (s[i] === ')') offen--;
+  }
+  while (offen > 0){ s += ')'; offen--; }
+  return s;
+}
+
+/* Internen Rechenweg (Punkt als Komma) fürs Display in deutsche Schreibweise
+   bringen: Komma als Dezimaltrennzeichen, Punkte als Tausendertrennzeichen. */
+export function trSichtbar(s){
+  if (!s) return '0';
+  var out = '', i = 0;
+  while (i < s.length){
+    var zeichen = s[i];
+    if (zeichen >= '0' && zeichen <= '9'){
+      var m = s.slice(i).match(/^[0-9]+(\.[0-9]*)?/);
+      var zahl = m ? m[0] : '';
+      var teile = zahl.split('.');
+      var ganz = teile[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      out += ganz + (teile.length > 1 ? ',' + teile[1] : '');
+      i += zahl.length;
+    } else {
+      out += (zeichen === '*' ? '×' : zeichen === '/' ? '÷' : zeichen);
+      i++;
+    }
+  }
+  return out;
+}
+
+/* Zahl fürs Display hübsch formatieren (deutsch, mit Komma).
+   n = feste Nachkommastellen ('0' bis '4') oder '' für automatisch. */
+export function trFormat(z, n){
+  if (!isFinite(z)) return 'Fehler';
+  if (n){   /* n ist '0', '1', '2', '3' oder '4' */
+    var k = parseInt(n, 10);
+    z = Math.round((z + Number.EPSILON) * Math.pow(10, k)) / Math.pow(10, k);
+    if (z === 0) z = 0;   /* aus -0 wird 0 */
+    return z.toLocaleString('de-DE', {minimumFractionDigits: k, maximumFractionDigits: k});
+  }
+  return parseFloat(z.toPrecision(12)).toLocaleString('de-DE', {maximumFractionDigits: 8});
+}
+
+/* Der Rechenweg in Zeichenketten (Token) zerlegen. */
+export function trTokens(s){
+  var liste = [], i = 0;
+  while (i < s.length){
+    if (s.startsWith('log(', i)){ liste.push({t:'f', v:'log'}); i += 4; continue; }
+    if (s.startsWith('ln(',  i)){ liste.push({t:'f', v:'ln'});  i += 3; continue; }
+    if (s.startsWith('√(',   i)){ liste.push({t:'f', v:'sqrt'}); i += 2; continue; }
+    var c = s[i];
+    if (c >= '0' && c <= '9'){
+      var m = s.slice(i).match(/^[0-9]+(\.[0-9]*)?/);
+      liste.push({t:'n', v: parseFloat(m[0])});
+      i += m[0].length;
+      continue;
+    }
+    if ('()'.indexOf(c) >= 0 || c === '%'){ liste.push({t:c, v:c}); i++; continue; }
+    if ('+-*/^'.indexOf(c) >= 0){ liste.push({t:'o', v:c}); i++; continue; }
+    if (variablenTasten.indexOf(c) >= 0){ liste.push({t:'v', v:c}); i++; continue; }
+    throw new Error('unbekanntes Zeichen: ' + c);
+  }
+  return liste;
+}
+
+/* Den Rechenweg ausrechnen — mit richtigem Punktvor-Strich:
+   Klammern, dann Wurzeln/Potenzen/Logarithmen, dann × ÷, dann + −.
+   Bei + und − hat % dort die Casio-Bedeutung:  a + 15 %  rechnet a + a·15/100,
+   bei × und ÷ (und allein) wird der Prozentsatz durch 100 geteilt.
+   vars ist das Variablen-Fach des Rechners ({A: 0, B: 0, …}). */
+export function trEval(s, vars){
+  vars = vars || {};
+  var tk = trTokens(s), p = 0;
+  function ist(t, v){ var k = tk[p]; return !!k && k.t === t && (v === undefined || k.v === v); }
+  /* x.p heißt: x wurde als Prozentzahl gemeint — wird genau einmal durch
+     100 geteilt, sobald das Rechenzeichen festlegt, wie 15 % zu lesen ist. */
+  function norm(x){ if (x.p){ x.v = x.v / 100; x.p = false; } return x; }
+  function adder(){
+    var l = mul();
+    while (ist('o','+') || ist('o','-')){
+      var op = tk[p++].v, re = mul();
+      if (re.p){ re.v = l.v * re.v / 100; re.p = false; }   /* a + 15 % = a + a·15/100 */
+      l = {v: op === '+' ? norm(l).v + re.v : norm(l).v - re.v, p:false};
+    }
+    return l;
+  }
+  function mul(){
+    var l = vorzeichen();
+    for (;;){
+      if (ist('o','*') || ist('o','/')){
+        var op = tk[p++].v, re = norm(vorzeichen()); l = norm(l);
+        l = {v: op === '*' ? l.v * re.v : (re.v === 0 ? NaN : l.v / re.v), p:false};
+      } else if (ist('(') || ist('f') || ist('v')){
+        /* 2(3+4) — das Mal-Zeichen zwischen Zahl und Klammer darf entfallen. */
+        var re2 = norm(vorzeichen()); l = norm(l);
+        l = {v: l.v * re2.v, p:false};
+      } else return l;
+    }
+  }
+  function vorzeichen(){
+    if (ist('o','-')){ p++; var x = vorzeichen(); return {v: -x.v, p: x.p}; }
+    return hoch();
+  }
+  /* Hoch (^) bindet stärker als das Vorzeichen: −3² ist −9.
+     Rechts darf wieder ein Vorzeichen folgen (2^−2) — dadurch ist
+     2^3^2 rechts-seitig: erst 3², dann 2 hoch das. */
+  function hoch(){
+    var l = nachher();
+    if (ist('o','^')){
+      p++;
+      var re = vorzeichen();
+      return {v: Math.pow(norm(l).v, norm(re).v), p:false};
+    }
+    return l;
+  }
+  function nachher(){
+    var x = grund();
+    if (ist('%')){ p++; x.p = true; }
+    return x;
+  }
+  function grund(){
+    var k = tk[p];
+    if (!k) throw new Error('Zahl fehlt');
+    if (k.t === 'n'){ p++; return {v: k.v, p:false}; }
+    if (k.t === 'v'){ p++; return {v: vars[k.v], p:false}; }
+    if (k.t === '('){ p++; var x = adder(); if (!ist(')')) throw new Error('Klammer fehlt'); p++; return {v: x.v, p: x.p}; }
+    if (k.t === 'f'){
+      p++;
+      var a = adder(); if (ist(')')) p++;   /* Klammer darf auch offen bleiben */
+      return {v: k.v === 'sqrt' ? Math.sqrt(a.v) : k.v === 'log' ? Math.log10(a.v) : Math.log(a.v), p:false};
+    }
+    throw new Error('unerwartetes Zeichen');
+  }
+  var erg = adder();
+  if (p !== tk.length) throw new Error('unverbrauchte Reste');
+  return norm(erg).v;
+}
+
+/* Rücktaste löscht ganze Zeichen-Paare (log( , ln( , 1/( , √() — nicht einzeln. */
+export function trLoescheEnde(s){
+  var paare = ['log(', 'ln(', '1/(', '√('];
+  for (var j = 0; j < paare.length; j++){
+    if (s.slice(-paare[j].length) === paare[j]) return s.slice(0, -paare[j].length);
+  }
+  return s.slice(0, -1);
+}
+
+/* ================================================================
+   Der Übergang für die App im Browser
+   ================================================================
+   Die eingebetteten Skripte in index.html und die onclick-Aufrufe
+   sprechen die Funktionen als normale Namen an. Ein Modul-Skript
+   teilt sich seinen Innenraum nicht mit anderen Skripten — darum
+   stellt diese Datei jede Funktion zusätzlich einmal am globalThis
+   bereit. In Node (den Tests) ist das harmlos; im Browser ist es
+   genau der Übergang, den die App braucht. */
+if (typeof globalThis !== 'undefined'){
+  globalThis.zuZahl = zuZahl;
+  globalThis.pruefen = pruefen;
+  globalThis.punkteFuer = punkteFuer;
+  globalThis.textBewerten = textBewerten;
+  globalThis.uhrFormat = uhrFormat;
+  globalThis.notizDatum = notizDatum;
+  globalThis.variablenTasten = variablenTasten;
+  globalThis.trZeile = trZeile;
+  globalThis.trAuto = trAuto;
+  globalThis.trSichtbar = trSichtbar;
+  globalThis.trFormat = trFormat;
+  globalThis.trTokens = trTokens;
+  globalThis.trEval = trEval;
+  globalThis.trLoescheEnde = trLoescheEnde;
+}

@@ -84,6 +84,21 @@ test('zuZahl gibt NaN für fehlende Eingabe (null und undefined) zurück', async
   assert.ok(Number.isNaN(zuZahl(undefined)));
 });
 
+test('zuZahl liest "5" — genau ein Zeichen — als die Zahl 5', async () => {
+  const { zuZahl } = await logikLaden;
+  assert.equal(zuZahl('5'), 5);
+});
+
+test('zuZahl verzeiht Leerzeichen vorne und hinten: "  50  " wird 50', async () => {
+  const { zuZahl } = await logikLaden;
+  assert.equal(zuZahl('  50  '), 50);
+});
+
+test('zuZahl liest " 1.234,50 € " mit Rand-Leerzeichen und Euro-Zeichen als 1234,5', async () => {
+  const { zuZahl } = await logikLaden;
+  assert.equal(zuZahl(' 1.234,50 € '), 1234.5);
+});
+
 /* ================================================================
    pruefen — Bewertung einer Zahlenantwort
    ================================================================ */
@@ -136,6 +151,36 @@ test('notizTextPruefen lehnt ein leeres Feld ab', async () => {
   assert.equal(notizTextPruefen('').ok, false);
   assert.equal(notizTextPruefen(null).ok, false);
   assert.equal(notizTextPruefen(undefined).ok, false);
+});
+
+test('notizTextPruefen lässt eine Notiz aus genau einem Zeichen zu', async () => {
+  const { notizTextPruefen } = await logikLaden;
+  var pruefung = notizTextPruefen('a');
+  assert.equal(pruefung.ok, true);
+  assert.equal(pruefung.text, 'a');
+});
+
+test('notizTextPruefen lässt eine Notiz aus einem Emoji zu', async () => {
+  const { notizTextPruefen } = await logikLaden;
+  var pruefung = notizTextPruefen('😀');
+  assert.equal(pruefung.ok, true);
+  assert.equal(pruefung.text, '😀');
+});
+
+test('notizTextPruefen lässt 300 Zeichen komplett durch — nichts wird abgeschnitten', async () => {
+  const { notizTextPruefen } = await logikLaden;
+  var langerText = 'Übung'.repeat(60);   /* 60 × 5 = 300 Zeichen, ohne Rand-Leerzeichen */
+  var pruefung = notizTextPruefen(langerText);
+  assert.equal(pruefung.ok, true);
+  assert.equal(pruefung.text, langerText);
+  assert.equal(pruefung.text.length, 300);
+});
+
+test('notizTextPruefen trimmt auch Zeilenumbruch und Tab an den Rändern', async () => {
+  const { notizTextPruefen } = await logikLaden;
+  var pruefung = notizTextPruefen(' \n Übung wiederholen \t ');
+  assert.equal(pruefung.ok, true);
+  assert.equal(pruefung.text, 'Übung wiederholen');
 });
 
 /* ================================================================
@@ -207,6 +252,27 @@ test('textBewerten urteilt "nein" für leeren Text und nur Leerzeichen', async (
   assert.equal(textBewerten('   ', ['kosten']).ergebnis, 'nein');
 });
 
+test('textBewerten findet Umlaut-Schlüsselwörter auch in Großbuchstaben ("MÄNGE")', async () => {
+  const { textBewerten } = await logikLaden;
+  const ergebnis = textBewerten('Der MÄNGE-Zuschlag ist zu hoch.', ['mänge']);
+  assert.equal(ergebnis.ergebnis, 'nah');
+  assert.deepEqual(ergebnis.treffer, ['mänge']);
+});
+
+test('textBewerten findet Schlüsselwörter trotz Leerzeichen vorne und hinten', async () => {
+  const { textBewerten } = await logikLaden;
+  const ergebnis = textBewerten('  Kosten senken  ', ['kosten']);
+  assert.equal(ergebnis.ergebnis, 'nah');
+  assert.deepEqual(ergebnis.treffer, ['kosten']);
+});
+
+test('textBewerten bleibt bei leerer Schlüsselwort-Liste ruhig: "nein", keine Treffer, kein Absturz', async () => {
+  const { textBewerten } = await logikLaden;
+  const ergebnis = textBewerten('Kosten senken und Gewinn sichern.', []);
+  assert.equal(ergebnis.ergebnis, 'nein');
+  assert.deepEqual(ergebnis.treffer, []);
+});
+
 /* ================================================================
    uhrFormat — Sekunden der Stoppuhr als MM:SS zeigen
    ================================================================ */
@@ -257,6 +323,16 @@ test('notizDatum schreibt bei unverständlichem Datum nichts', async () => {
 test('notizDatum schreibt bei fehlender Zeitangabe (undefined) nichts', async () => {
   const { notizDatum } = await logikLaden;
   assert.equal(notizDatum(undefined), '');
+});
+
+test('notizDatum zeigt den 29.02.2028 im Schaltjahr als "29.02.2028, 10:00"', async () => {
+  const { notizDatum } = await logikLaden;
+  assert.equal(notizDatum('2028-02-29T10:00:00'), '29.02.2028, 10:00');
+});
+
+test('notizDatum gibt für den unmöglichen 31.04.2026 einen leeren Text statt eines falschen Datums', async () => {
+  const { notizDatum } = await logikLaden;
+  assert.equal(notizDatum('2026-04-31T10:00:00'), '');
 });
 
 /* ================================================================
@@ -379,6 +455,11 @@ test('trTokens zerlegt den leeren Rechenweg zu einer leeren Liste', async () => 
 test('trTokens weist ein unbekanntes Zeichen mit Fehler ab', async () => {
   const { trTokens } = await logikLaden;
   assert.throws(() => trTokens('1?2'), /unbekanntes Zeichen/);
+});
+
+test('trTokens weist Umlaute im Rechenweg mit Fehler ab ("1+2ä")', async () => {
+  const { trTokens } = await logikLaden;
+  assert.throws(() => trTokens('1+2ä'), /unbekanntes Zeichen/);
 });
 
 /* ================================================================

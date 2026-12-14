@@ -4,6 +4,24 @@ Neue Reviews kommen oben in die Datei. Die Spalte Entscheidung bleibt leer und w
 
 ---
 
+## Review vom 14.12.2026 — Grenzfälle in tests/logik.test.js (+ Reparatur logik.js)
+
+13 neue Tests in 5 Grenfall-Gruppen (Umlaute/Emojis, 1 Zeichen/300 Zeichen, Rand-Leerzeichen, Schaltjahr/unmögliches Datum, leere Schlüsselwort-Liste). Der 31.04.-Test war zuerst rot und deckte einen echten Fehler in `notizDatum` auf: JavaScript dreht unmögliche Angaben still weiter (31.04. → 01.05.) — die Reparatur steht in logik.js (Rundlauf-Prüfung), der Test blieb unverändert. Alle 81 Tests grün. Das script-Tag trägt jetzt `?v=3` (Frisch-Link-Hauspraxis).
+
+### Findings
+
+| Nr | Fund | Datei und Zeile | Schwere | Vorschlag | Entscheidung |
+|----|------|-----------------|---------|-----------|--------------|
+| 1 | Die neue Rundlauf-Prüfung in `notizDatum` zerschneidet echte Datumsangaben nicht, prüft aber nur Datums-Vorspann gegen Ortszeit — bei Zeitstempeln mit Zeit-Zone (Supabase: `…+00:00`) ist sie bewusst ausgeschaltet. Wer in ferner Zukunft Datumsangaben **ohne** Zone aber mit absichtlicher Zeit-Drehung prüfen will, müsste das dort nachrüsten. | logik.js, Zeilen 112–128 | Hinweis | So lassen — für die App (Notiz-Zeitstempel von Supabase, immer mit Zone) ist das Verhalten genau richtig. | (offen) |
+
+### Was gut war
+
+- Keine Schlüssel, Passwörter oder E-Mail-Adressen im Commit.
+- Der rote Test wurde nicht angefasst — Fehler zuerst lokalisiert (logik.js), dann repariert.
+- Neue Tests nutzen erfundene Werte, kein Netz, kein heutiges Datum.
+
+---
+
 ## Review vom 14.12.2026 — Commit 78c3338 (Notiz-Prüfung nach logik.js)
 
 Geprüft mit `git show HEAD`, weil `git diff HEAD` leer war (alles ist bereits committet). Die 68 automatischen Tests laufen grün. Die drei neuen Tests zu `notizTextPruefen` decken die Grenzfälle gut ab (echter Text, nur Leerraum, leer/null/undefined) — kein bestehender Test wurde verändert.

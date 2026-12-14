@@ -1,4 +1,4 @@
-# TESTS.md — Testplan Prüfungstrainer IHK (Stand: 11. Dezember 2026)
+# TESTS.md — Testplan Prüfungstrainer IHK (Stand: 14. Dezember 2026)
 
 So benutzt du diese Tabelle: Arbeite die Fälle der Reihe nach ab und trage in
 den Spalten **Laptop** und **Handy** ein ✓ (läuft) oder ✗ (fällt) ein. Bei
@@ -6,7 +6,7 @@ einem ✗ schreibst du mir die Nummer und deine Beobachtung — dann schaue ich
 mir den Fall an. Die Spalten bleiben anfangs leer.
 
 **Live-Adresse:** https://pruefungstrainer-ihk.vercel.app/
-Falls der Browser eine alte Kopie zeigt, hänge `?frisch=20261211` an.
+Falls der Browser eine alte Kopie zeigt, hänge `?frisch=20261214` an.
 
 **Konten für die Tests:** Konto A und Konto B sind erfundene Testkonten,
 die du selbst vor den Tests anlegst (Knopf „Konto anlegen" oben in der App).
@@ -34,6 +34,23 @@ wieder auf **No throttling** zurückstellen.
 | 10 | Fremder | Wenn ich die App **ohne Anmeldung** (Gast ohne Konto) öffne und eine Notiz schreiben will | dann sehe ich statt „✓ Notiz merken" nur einen Anmelde-Hinweis, es gibt keinen Schreib-Knopf, und nichts wird gespeichert | ✓ | ✓ |
 | 11 | Fremder | Wenn ich mich mit Konto B anmelde und mir die Ergebnisse und Listen anschaue | dann sehe ich in „Deine Übungsstände" nur die Stände von Konto B — die Stände von Konto A erscheinen nicht; in der Notizlisten stehen fremde Einträge nur mit dem Namen der Besitzerin, nie mit einer E-Mail-Adresse | ✓ | ✓ |
 | 12 | Handy | Wenn ich die App auf dem Handy öffne und am Thema **Deckungsbeitrag** alles durchklicke (Dropdown, die drei Reiter, Stoppuhr Start/Stopp, Taschenrechner einblenden, ein Antwortfeld tippen, „✅ Teil a) prüfen") | dann lassen sich alle Knöpfe und Felder gut mit dem Finger bedienen, und nichts ragt über den Bildschirmrand hinaus | ✓ | ✓ |
+
+---
+
+## Automatische Grenzfälle (seit 14.12.2026, node --test)
+
+Diese fünf Fälle laufen automatisch mit `node --test` (Datei
+tests/logik.test.js, 81 Tests) — sie brauchen keinen Browser und keine
+Datenbank, deshalb gibt es hier keine Laptop/Handy-Spalten.
+Stand 14.12.2026: alle 81 Tests grün.
+
+| Nr | Grenzfall | Erwartet wird |
+|----|-----------|---------------|
+| 13 | Umlaute und Emojis: Notiz nur „😀", Schlüsselwort „mänge" gegen Text „MÄNGE", Rechenweg „1+2ä" im Taschenrechner | Das Emoji gilt als echte Notiz; das Umlaut-Schlüsselwort wird auch in Großbuchstaben gefunden; „ä" wirft „unbekanntes Zeichen" |
+| 14 | Genau 1 Zeichen und genau höchste Länge: Notiz „a", Notiz mit 300 Zeichen, Zahl „5" | Ein einziges Zeichen reicht als Notiz; 300 Zeichen kommen komplett durch (nichts wird abgeschnitten); „5" wird als 5 gelesen |
+| 15 | Leerzeichen vorne und hinten: „  50  ", „ 1.234,50 € ", Notiz mit Zeilenumbruch und Tab an den Rändern, „  Kosten senken  " | Die Zahlen werden richtig gelesen (50 und 1234,5); die Notiz wird an den Rändern gesäubert; das Schlüsselwort wird trotzdem gefunden |
+| 16 | Datum am Monatsende und unmögliches Datum: 29.02.2028 (Schaltjahr) und 31.04.2026 (gibt es nicht) | Der 29.02.2028 wird angezeigt; vom 31.04.2026 kommt leerer Text — bis zum 13.12.2026 drehte die App ihn still zum 01.05. (echter Fehler in logik.js, jetzt repariert) |
+| 17 | Leere Schlüsselwort-Liste bei der Textbewertung | Ergebnis „nein", keine Treffer, kein Absturz |
 
 ---
 

@@ -106,10 +106,23 @@ export function uhrFormat(sekunden){
 
 /* Datum und Uhrzeit für einen Eintrag lesbar in deutscher Schreibweise
    (01.03.2026, 12:34). Versteht es den Einsatztext nicht, kommt ein
-   leerer Text zurück. */
+   leerer Text zurück. Drehen kann JavaScript unmögliche Angaben auch
+   still weiter (31.04. wird zum 01.05.) — die Rundlauf-Prüfung unten
+   sieht das und gibt ebenfalls einen leeren Text zurück. */
 export function notizDatum(wert){
-  var zeitpunkt = new Date(wert);
+  var text = String(wert == null ? '' : wert).trim();
+  var teile = text.match(/^(\d{4})-(\d{2})-(\d{2})([T ].*)?$/);
+  var zeitpunkt = new Date(text);
   if (!zeitpunkt.getTime()) return '';
+  /* Rundlauf-Prüfung: Stimmen Jahr, Monat und Tag der Eingabe mit der
+     gelesenen Zeit überein? Nur bei Angaben ohne Zeit-Zone — bei …+00
+     oder …Z zählt die Anzeige die Ortszeit, und der Datum-Vorspann darf
+     davon abweichen (so war es bisher, daran ändert sich nichts). */
+  if (teile && !/[zZ]$|[+\-]\d{2}:?\d{2}$/.test(teile[4] || '')){
+    if (Number(teile[1]) !== zeitpunkt.getFullYear() ||
+        Number(teile[2]) !== zeitpunkt.getMonth() + 1 ||
+        Number(teile[3]) !== zeitpunkt.getDate()) return '';
+  }
   return zeitpunkt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
          ', ' + zeitpunkt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 }

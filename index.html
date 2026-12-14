@@ -1503,7 +1503,7 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
      bevor das DOMContentLoaded-Ereignis kommt (Modul-Regel) — die Stellen
      im Skript, die es schon beim Öffnen brauchen, warten deshalb auf
      DOMContentLoaded. -->
-<script type="module" src="logik.js?v=1"></script>
+<script type="module" src="logik.js?v=2"></script>
 <script>
 /* ---------- Verbindung zur Datenbank ----------
    db ist der Client: Er spricht mit Supabase über die Adresse und den
@@ -2905,6 +2905,12 @@ function notizMerken(thema){
     notizHinweisZeigen(thema, '✓ Notiz gemerkt', false);
     notizLaden(thema);
     lernZaehlerLaden();   /* die Notiz-Zahl im Lern-Zähler oben frischt sich auf */
+  })
+  .catch(function(){
+    /* Plan B: die Anfrage kam gar nicht erst durch (zum Beispiel das
+       Internet war weg) — ohne Meldung würde die Notiz still verloren
+       gehen und es sähe aus, als wäre alles gut. */
+    notizHinweisZeigen(thema, '⚠️ Notiz nicht gemerkt — bitte noch einmal drücken', true);
   });
 }
 

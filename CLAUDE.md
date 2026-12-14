@@ -50,6 +50,18 @@ Die App ist ein Prüfungstrainer für die IHK-Weiterbildung (Technische Betriebs
 - Du schickst selbst keine Anfragen an Supabase oder Ollama Cloud und legst keine Konten an. Getestet wird im Browser auf der Live-Adresse.
 - Keine Pakete, keine `package.json`.
 
+## Testen
+
+- Teile, die nur rechnen oder prüfen, stehen in `logik.js`, ohne `fetch` und ohne Bildschirm. Die Tests stehen in `tests/logik.test.js` und laufen mit `node --test`, ohne Pakete und ohne `npm install`. Leg keine `package.json` an. Liegt schon eine im Ordner, ändere sie nicht, sondern sag es mir und warte.
+- Nach jeder Änderung führst du `node --test` aus. Hochgeladen wird nur, wenn alles grün ist.
+- Ein Fehler bekommt zuerst einen Test, der rot ist. Erst dann reparierst du.
+- Einen bestehenden Test änderst du nie, nur damit er grün wird. Ist ein Test falsch, sagst du es mir und wartest.
+- Tests schicken keine Anfragen ins Netz, auch nicht an eine KI. Antworten von außen stellst du mit erfundenen Daten nach. Tests hängen nie vom heutigen Datum oder der Uhrzeit ab. Braucht eine Funktion „heute", bekommt sie es als Parameter.
+- `pruefen/hausregeln.mjs` führst du nie selbst aus. Es spricht mit meiner echten Datenbank, das starte ich. Es fasst nur Zeilen an, deren Text mit „Test von außen" beginnt. Prüfprogramme heißen nie `*.test.*` und liegen nie in einem Ordner `test/`.
+- Änderungen an der App lasse ich vor dem Speichern mit einem Review prüfen. Beim Review änderst du nur `REVIEW.md`. Schlüssel, Passwörter und E-Mail-Adressen kommen nie hinein. Ich entscheide, was übernommen wird.
+- `TESTS.md` ist mein Testplan für alles, was man sehen muss. Neue Funktionen bekommen dort neue Fälle.
+- Testdaten sind erfunden, E-Mail-Adressen nur mit `@example.com`.
+
 ## Regeln für den Umgang
 
 - Antworte auf Deutsch und in einfacher Sprache — die Nutzerin ist Anfängerin.

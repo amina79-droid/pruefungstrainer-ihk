@@ -148,3 +148,74 @@ unumkehrbarer **Prüfwert** übrig, mit dem beim Anmelden verglichen wird.
 **Konten:** Es gibt nur **Testkonten** der Betreiberin mit deren eigenen
 Adressen. Das Anlegen neuer Konten ist **ausgeschaltet** — die obigen
 Schritte beschreiben den Ablauf, falls sie wieder eingeschaltet wird.
+
+## So testest du die App
+
+### 1. Automatische Tests (`node --test`)
+
+Im Projektordner ausführen:
+
+```
+node --test
+```
+
+Die Tests stehen in `tests/logik.test.js` und prüfen den reinen Rechen-
+und Prüfteil (`logik.js`) — ohne Netz, ohne Datenbank, ohne heutiges
+Datum. **Grün** heißt: Alle Erwartungen trafen zu. **Rot** heißt: Eine
+Erwartung traf nicht zu — die Ausgabe zeigt, welcher Test fiel und was
+gekommen ist gegen was erwartet war. Nach jeder Änderung laufen die
+Tests; hochgeladen wird nur, wenn alle grün sind. Bestehende Tests werden
+nie nur zum Grünwerden geändert.
+
+### 2. Sichttests von Hand (`TESTS.md`)
+
+`TESTS.md` ist der Testplan für alles, was man **sehen** muss: Ampel und
+Punkte nach dem Auswerten, Notizen am Handy, Anmeldung und Abmeldung,
+„Nur meine"-Liste. Die Fälle trägst du als Tabelle mit ✓/✗ am Laptop und
+am Handy ab — neue Funktionen bekommen dort neue Fälle. Diesen Plan gehst
+du von Hand durch, **nach jedem Hochladen** und vor jedem neuen Stand,
+der sichtbar etwas ändert.
+
+### 3. Prüfprogramm gegen die echte Datenbank (`pruefen/hausregeln.mjs`)
+
+Das Programm prüft die Hausregeln (Lesen erlaubt, Eintragen verboten,
+Ändern/Löschen verboten) von außen — als **Gast ohne Konto**, direkt an
+der REST-Schnittstelle von Supabase:
+
+```
+node pruefen/hausregeln.mjs
+```
+
+**Wichtig:** Es spricht mit der **echten** Datenbank — deshalb startest
+du es selbst, wann du prüfen willst. Damit es etwas zum Anfassen hat,
+braucht es **eine Zeile „Test von außen"** von Konto A: Vor dem Lauf in
+der App (angemeldet) eine Notiz mit genau diesem Text merken. Das
+Programm fasst **nur solche Testzeilen** an — echte Einträge bleiben
+unberührt (Ändern/Löschen gehen nur an die Zeile mit diesem Text, ausgewählt
+über ihre Nummer). Es liest `config.js` (dort steht nur der Publishable
+Key), niemals die `.env`.
+
+Exit-Codes: `0` = Alles richtig, `1` = FALSCH gefunden, `2` = Prüfung
+nicht möglich.
+
+### 4. Code Review vor dem Hochladen (`REVIEW.md`)
+
+Vor jedem Hochladen wird die Änderung mit einem Review geprüft. Der
+Ablauf: Die Reviewerin schreibt die Funde als Tabelle in `REVIEW.md`
+(Datei, Zeile, Schwere, Vorschlag) — **ohne** Schlüssel, Passwörter und
+E-Mail-Adressen. Du entscheidest in der Spalte „Entscheidung", was
+übernommen wird; erst danach committen und hochladen.
+
+### 5. Rauchtest nach jedem Hochladen
+
+Nach jedem neuen Stand auf der Live-Adresse den schnellen Grund-Check in
+**drei Schritten** (genauer: `rauchtest.md`):
+
+1. **Seite öffnen** — Kopfbanner, Titel, drei Reiter da?
+2. **Bearbeiten öffnen** — Aufgabe lädt, ein Antwortfeld tippen,
+   „Auswerten" zeigt Ampel und Punkte?
+3. **Notiz merken** — Testnotiz erscheint in der Liste mit heutigem Datum?
+
+Läuft alles: Grundbetrieb sauber. Fällt etwas: Nummer aufschreiben und
+mitteilen — nach dem nächsten Hochladen kann derselbe Schritt wieder
+laufen.

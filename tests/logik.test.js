@@ -549,3 +549,114 @@ test('trLoescheEnde löscht bei leerem Rechenweg nichts', async () => {
   const { trLoescheEnde } = await logikLaden;
   assert.equal(trLoescheEnde(''), '');
 });
+
+/* ================================================================
+   fehlerText — aus Fehlern von Supabase und vom Netz einen kurzen
+   freundlichen Satz machen. Alle Fehlerobjekte sind erfunden; die
+   Tests schicken keine Anfragen ins Netz und nirgendwohin.
+   ================================================================ */
+
+test('fehlerText erkennt einen fehlenden Internet-Anschluss ("Failed to fetch")', async () => {
+  const { fehlerText } = await logikLaden;
+  assert.equal(
+    fehlerText(new TypeError('Failed to fetch')),
+    'Keine Verbindung. Prüfe dein Internet und versuch es gleich nochmal.');
+});
+
+test('fehlerText erkennt einen Netz-Fehler als Supabase-Fehlerobjekt', async () => {
+  const { fehlerText } = await logikLaden;
+  assert.equal(
+    fehlerText({ message: 'NetworkError when attempting to fetch resource.' }),
+    'Keine Verbindung. Prüfe dein Internet und versuch es gleich nochmal.');
+});
+
+test('fehlerText erkennt "fetch failed" (Node-Schreibweise) als keine Verbindung', async () => {
+  const { fehlerText } = await logikLaden;
+  assert.equal(
+    fehlerText(new TypeError('fetch failed')),
+    'Keine Verbindung. Prüfe dein Internet und versuch es gleich nochmal.');
+});
+
+test('fehlerText erkennt einen abgebrochenen Antrag (Timeout) als zu lange gedauert', async () => {
+  const { fehlerText } = await logikLaden;
+  assert.equal(
+    fehlerText(new DOMException('The operation was aborted.', 'AbortError')),
+    'Das hat zu lange gedauert. Versuch es gleich nochmal.');
+  assert.equal(
+    fehlerText({ message: 'Request timed out' }),
+    'Das hat zu lange gedauert. Versuch es gleich nochmal.');
+});
+
+test('fehlerText erkennt eine pausierte Datenbank als "antwortet gerade nicht"', async () => {
+  const { fehlerText } = await logikLaden;
+  assert.equal(
+    fehlerText({ message: 'Connection refused: database is paused' }),
+    'Die Datenbank antwortet gerade nicht. Versuch es gleich nochmal.');
+  assert.equal(
+    fehlerText({ message: 'too many connections' }),
+    'Die Datenbank antwortet gerade nicht. Versuch es gleich nochmal.');
+});
+
+test('fehlerText erkennt die Hausregel (42501, Zeile gehört nicht dir)', async () => {
+  const { fehlerText } = await logikLaden;
+  assert.equal(
+    fehlerText({ code: '42501', message: 'new row violates row-level security policy' }),
+    'Das darfst du nicht. Die Hausregeln erlauben das nicht.');
+});
+
+test('fehlerText erkennt eine ungültige Eingabe (22p02, falsches Zahlenformat)', async () => {
+  const { fehlerText } = await logikLaden;
+  assert.equal(
+    fehlerText({ code: '22P02', message: 'invalid input syntax for type integer: "abc"' }),
+    'Eingabe ungültig. Prüfe, was du eingetragen hast, und versuch es gleich nochmal.');
+});
+
+test('fehlerText erkennt eine verletzte Längen-Regel (23514, zu lange Notiz)', async () => {
+  const { fehlerText } = await logikLaden;
+  assert.equal(
+    fehlerText({ code: '23514', message: 'value too long for character varying' }),
+    'Eingabe ungültig. Prüfe, was du eingetragen hast, und versuch es gleich nochmal.');
+});
+
+test('fehlerText gibt den allgemeinen Satz für unbekannte Fehler', async () => {
+  const { fehlerText } = await logikLaden;
+  assert.equal(
+    fehlerText({ code: 'P0001', message: 'irgend etwas ganz anderes' }),
+    'Das hat nicht geklappt. Versuch es gleich nochmal.');
+  assert.equal(
+    fehlerText('irgendein unbekannter Klartext'),
+    'Das hat nicht geklappt. Versuch es gleich nochmal.');
+});
+
+test('fehlerText bleibt stumm bei technischen Details und Schlüsseln', async () => {
+  const { fehlerText } = await logikLaden;
+  var geheim = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.irgendwas.geheim';
+  assert.equal(
+    fehlerText({ message: 'pg error at ' + geheim }),
+    'Das hat nicht geklappt. Versuch es gleich nochmal.');
+  assert.equal(
+    fehlerText({ message: 'connect failed with sb_secret_ABCDEFGHIJKLMNOP' }),
+    'Das hat nicht geklappt. Versuch es gleich nochmal.');
+  assert.equal(
+    fehlerText({ message: 'password authentication failed for user service_role' }),
+    'Das hat nicht geklappt. Versuch es gleich nochmal.');
+  /* Auch ein Datenbank-Fehler mit ganz fremdem Code bleibt beim Satz. */
+  assert.equal(
+    fehlerText({ code: '42P01', message: 'relation "notizx" does not exist' }),
+    'Das hat nicht geklappt. Versuch es gleich nochmal.');
+});
+
+test('fehlerText gibt den allgemeinen Satz für fehlende und leere Eingaben', async () => {
+  const { fehlerText } = await logikLaden;
+  assert.equal(fehlerText(null), 'Das hat nicht geklappt. Versuch es gleich nochmal.');
+  assert.equal(fehlerText(undefined), 'Das hat nicht geklappt. Versuch es gleich nochmal.');
+  assert.equal(fehlerText(''), 'Das hat nicht geklappt. Versuch es gleich nochmal.');
+  assert.equal(fehlerText({}), 'Das hat nicht geklappt. Versuch es gleich nochmal.');
+});
+
+test('fehlerText erkennt die Hausregel auch, wenn nur der Code kommt', async () => {
+  const { fehlerText } = await logikLaden;
+  assert.equal(
+    fehlerText({ code: '42501' }),
+    'Das darfst du nicht. Die Hausregeln erlauben das nicht.');
+});

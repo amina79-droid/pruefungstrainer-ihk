@@ -51,6 +51,7 @@ Stand 14.12.2026: alle 81 Tests grün.
 | 15 | Leerzeichen vorne und hinten: „  50  ", „ 1.234,50 € ", Notiz mit Zeilenumbruch und Tab an den Rändern, „  Kosten senken  " | Die Zahlen werden richtig gelesen (50 und 1234,5); die Notiz wird an den Rändern gesäubert; das Schlüsselwort wird trotzdem gefunden |
 | 16 | Datum am Monatsende und unmögliches Datum: 29.02.2028 (Schaltjahr) und 31.04.2026 (gibt es nicht) | Der 29.02.2028 wird angezeigt; vom 31.04.2026 kommt leerer Text — bis zum 13.12.2026 drehte die App ihn still zum 01.05. (echter Fehler in logik.js, jetzt repariert) |
 | 17 | Leere Schlüsselwort-Liste bei der Textbewertung | Ergebnis „nein", keine Treffer, kein Absturz |
+| 18 | Freundliche Fehler-Sätze (seit 14.12.2026, Funktion `fehlerText` in logik.js): erfundene Fehler — kein Netz („Failed to fetch"), Timeout (AbortError), pausierte Datenbank, Hausregel-Code 42501, ungültige Eingabe (22P02/23514), unbekannter Fehler, Fehler mit Schlüssel im Text | Je Fall ein kurzer Satz in einfacher Sprache („Keine Verbindung…", „Das darfst du nicht…", …); Schlüssel und technische Details stehen nie im Satz; App zeigt den Satz am Hinweis-Ort und das Eingetippte bleibt im Feld |
 
 ---
 

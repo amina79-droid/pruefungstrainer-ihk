@@ -4,6 +4,25 @@ Neue Reviews kommen oben in die Datei. Die Spalte Entscheidung bleibt leer und w
 
 ---
 
+## Review vom 14.12.2026 — Freundliche Fehler-Sätze (fehlerText in logik.js + 7 Fehlerstellen)
+
+Neu: `fehlerText` in logik.js (macht aus Netz-/Datenbank-Fehlern kurze Sätze in einfacher Sprache, nie technische Details, nie Schlüssel), 12 Tests dazu (zusammen 93, alle grün), 7 Fehlerstellen in index.html nutzen die Funktion, TESTS.md Fall 18, script-Tag auf `?v=4`. Geprüft mit `git diff`; Syntax-Check: alle 4 Skript-Blöcke und logik.js fehlerfrei.
+
+### Findings
+
+| Nr | Fund | Datei und Zeile | Schwere | Vorschlag | Entscheidung |
+|----|------|-----------------|---------|-----------|--------------|
+| 1 | Die Stelle „kein Datenbank-Client" in `notizMerken` baut ein erfundenes Fehlerobjekt (`{ message: 'connection refused' }`), damit `fehlerText` den Satz „Die Datenbank antwortet gerade nicht" liefert — umständlich, aber im Verhalten richtig. | index.html, Zeile 2890 | Hinweis | So lassen, oder später `fehlerText` einen direkten Zweig für „kein db-Client" geben. | (offen) |
+
+### Was gut war
+
+- Keine Schlüssel, Passwörter oder E-Mail-Adressen im Commit; die Schlüssel-artigen Prüfstrings im Test sind erfunden (ABCDE…, „irgendwas.geheim").
+- Alle neuen Tests mit erfundenen Fehlerobjekten, netzfrei, datumsfrei.
+- Felder werden auf keinem Fehlerpfad geleert — geleert wird nur nach Erfolg oder bewusst (Zurücksetzen/Abmelden).
+- script-Tag auf `?v=4` nach der logik.js-Änderung (Frisch-Link-Praxis).
+
+---
+
 ## Review vom 14.12.2026 — Grenzfälle in tests/logik.test.js (+ Reparatur logik.js)
 
 13 neue Tests in 5 Grenfall-Gruppen (Umlaute/Emojis, 1 Zeichen/300 Zeichen, Rand-Leerzeichen, Schaltjahr/unmögliches Datum, leere Schlüsselwort-Liste). Der 31.04.-Test war zuerst rot und deckte einen echten Fehler in `notizDatum` auf: JavaScript dreht unmögliche Angaben still weiter (31.04. → 01.05.) — die Reparatur steht in logik.js (Rundlauf-Prüfung), der Test blieb unverändert. Alle 81 Tests grün. Das script-Tag trägt jetzt `?v=3` (Frisch-Link-Hauspraxis).

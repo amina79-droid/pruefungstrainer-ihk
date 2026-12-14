@@ -300,6 +300,78 @@ export function trLoescheEnde(s){
 }
 
 /* ================================================================
+   fehlerText — aus einem Fehler ein kurzer freundlicher Satz
+   ================================================================
+   Fehler von Supabase und vom Netz (Objekt oder Zeichenkette)
+   werden durchgereicht; raus kommt immer ein kurzer Satz in
+   einfacher Sprache für die Anzeige. Technische Details (Codes,
+   Klartexte) und Schlüssel werden nie durchgereicht — die Anzeige
+   zeigt nur diese festen Sätze. */
+
+/* Kennzeichen (kleingeschrieben verglichen), nach Fall sortiert. */
+var FEHLER_VERBINDUNG = ['fetch failed', 'failed to fetch', 'networkerror',
+  'network request failed', 'load failed'];
+var FEHLER_ZEIT = ['abort', 'timeout', 'timed out'];
+var FEHLER_HAUSREGEL = ['42501', 'insufficient_privilege', 'row-level security',
+  'row-level_security', 'permission denied'];
+var FEHLER_EINGABE = ['22p02', '23514', '23502', '23503', '23505', '22001',
+  '22003', 'invalid input syntax', 'check violation', 'not-null violation',
+  'violates', 'invalid_text_representation', 'value too long',
+  'division by zero', 'value out of range', 'out of range'];
+var FEHLER_DB_NICHT_ERREICHBAR = ['connection refused', 'closed',
+  'max_connections', 'too many connections', 'paused', 'pausiert'];
+
+/* Passt eines der Kennzeichen (kleingeschrieben verglichen)? */
+function fehlerKennzeichen(text, liste){
+  var t = String(text || '').toLowerCase();
+  for (var i = 0; i < liste.length; i++){
+    if (t.indexOf(liste[i]) !== -1) return true;
+  }
+  return false;
+}
+
+export function fehlerText(fehler){
+  /* Schlüssel niemals anzeigen: Enthält der Klartext etwas Schlüssel-
+     artiges, kommt sofort der allgemeine Satz. */
+  var klartext = '';
+  if (typeof fehler === 'string') klartext = fehler;
+  else if (fehler instanceof Error) klartext = fehler.message || '';
+  else if (fehler && typeof fehler === 'object'){
+    klartext = String(fehler.message || fehler.error_description || fehler.hint || '');
+  }
+  if (/\b(sb_secret_|service_role|eyJ[A-Za-z0-9_-]{10,})/.test(klartext)){
+    return 'Das hat nicht geklappt. Versuch es gleich nochmal.';
+  }
+
+  var name = (fehler && fehler.name) ? String(fehler.name).toLowerCase() : '';
+  var code = (fehler && typeof fehler === 'object')
+    ? String(fehler.code || fehler.error_code || '').toLowerCase() : '';
+
+  /* 1) Keine Verbindung — Netz weg oder Anfrage kam nicht durch. */
+  if (fehlerKennzeichen(klartext, FEHLER_VERBINDUNG)){
+    return 'Keine Verbindung. Prüfe dein Internet und versuch es gleich nochmal.';
+  }
+  /* 2) Zu lange gedauert — Timeout, abgebrochene Anfrage (AbortError). */
+  if (fehlerKennzeichen(klartext, FEHLER_ZEIT) || name === 'aborterror'){
+    return 'Das hat zu lange gedauert. Versuch es gleich nochmal.';
+  }
+  /* 3) Datenbank antwortet nicht — zu viele Verbindungen, pausiert, … */
+  if (fehlerKennzeichen(klartext, FEHLER_DB_NICHT_ERREICHBAR)){
+    return 'Die Datenbank antwortet gerade nicht. Versuch es gleich nochmal.';
+  }
+  /* 4) Hausregel — die Datenbank verbietet das (Zeile gehört nicht dir). */
+  if (fehlerKennzeichen(code + ' ' + klartext, FEHLER_HAUSREGEL)){
+    return 'Das darfst du nicht. Die Hausregeln erlauben das nicht.';
+  }
+  /* 5) Eingabe ungültig — falsches Format, zu lang, Regel verletzt. */
+  if (fehlerKennzeichen(code + ' ' + klartext, FEHLER_EINGABE)){
+    return 'Eingabe ungültig. Prüfe, was du eingetragen hast, und versuch es gleich nochmal.';
+  }
+  /* 6) Alles andere — auch nichts da oder etwas ganz Unbekanntes. */
+  return 'Das hat nicht geklappt. Versuch es gleich nochmal.';
+}
+
+/* ================================================================
    Der Übergang für die App im Browser
    ================================================================
    Die eingebetteten Skripte in index.html und die onclick-Aufrufe
@@ -324,4 +396,5 @@ if (typeof globalThis !== 'undefined'){
   globalThis.trTokens = trTokens;
   globalThis.trEval = trEval;
   globalThis.trLoescheEnde = trLoescheEnde;
+  globalThis.fehlerText = fehlerText;
 }

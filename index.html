@@ -1503,7 +1503,7 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
      bevor das DOMContentLoaded-Ereignis kommt (Modul-Regel) — die Stellen
      im Skript, die es schon beim Öffnen brauchen, warten deshalb auf
      DOMContentLoaded. -->
-<script type="module" src="logik.js?v=5"></script>
+<script type="module" src="logik.js?v=6"></script>
 <script>
 /* ---------- Verbindung zur Datenbank ----------
    db ist der Client: Er spricht mit Supabase über die Adresse und den
@@ -2347,6 +2347,9 @@ function kiTeilPruefen(thema, teil){
     if (restZ) restZ.textContent =
       (!fehler && rest !== null) ? 'Noch ' + rest + ' von 50 Anfragen frei' : '';
     if (!fehler) kiKopierKnopfZeigen(box);
+    /* Eine fertige, gelungene Antwort gehört in den Übungsstand —
+       Fehler und „Die KI denkt …" werden nie gemerkt. */
+    kiStandMerken(thema);
   });
 }
 
@@ -2694,6 +2697,28 @@ document.addEventListener('visibilitychange', function(){
 
 /* ---------- Automatisches Speichern (jede Änderung geht in die Datenbank) ---------- */
 
+/* Die KI-Rückmeldungen eines Themas frisch aus der Seite sammeln und
+   dem Stand merken — nur fertige, gelungene Antworten (siehe logik.js:
+   „Die KI denkt …" und Fehler-Meldungen werden nie gemerkt). Danach
+   speichern: Nach einer KI-Antwort tippt man oft nichts mehr — ohne
+   diesen Anstoß würde die Antwort die Datenbank nie erreichen. */
+var kiStandFrisch = {};
+function kiStandMerken(thema){
+  var kaesten = {};
+  TEIL_LISTE.forEach(function(teil){
+    var box = document.getElementById(thema + '-ki-' + teil + '-antwort');
+    if (box) kaesten[teil] = {
+      text: box.textContent,
+      farbe: box.style.borderColor,
+      sichtbar: box.classList.contains('sichtbar'),
+      ok: !!(box.classList.contains('sichtbar') && box.textContent.trim() !== ''
+             && box.style.borderColor !== 'var(--farbe-fehler)')
+    };
+  });
+  kiStandFrisch[thema] = kiKaestenSammeln(kaesten);
+  speichern(thema);
+}
+
 /* Alle Antworten, Ergebnisse und die Zeit EINES Themas sammeln —
    und sie als neue Zeile in die Datenbank schicken. */
 function speichern(thema){
@@ -2701,7 +2726,8 @@ function speichern(thema){
   var stand = { felder: {}, bewertungen: {}, uhr: uhren[thema].sek,
                 uhrLaeuft: !!uhren[thema].timer,
                 gesamt: (document.getElementById(thema + '-gesamterg') || {}).textContent || '',
-                teilStand: {} };
+                teilStand: {},
+                ki: kiStandFrisch[thema] || {} };
   TEIL_LISTE.forEach(function(teil){
     var karte = document.getElementById(thema + '-teil-' + teil);
     if (karte && karte.dataset.geprueft === '1') stand.teilStand[teil] = karte.dataset.punkte;
@@ -2783,6 +2809,18 @@ function standAnwenden(thema, stand){
     var karte = document.getElementById(thema + '-teil-' + teil);
     if (karte){ karte.dataset.punkte = stand.teilStand[teil]; karte.dataset.geprueft = '1'; }
   });
+  /* Die gespeicherten KI-Rückmeldungen wieder in die Kästen setzen —
+     und in den Kasten-Merker übernehmen, damit das nächste Speichern
+     sie weiterträgt (fehlerhafte Einträge überspringt kiKaestenAnwenden). */
+  var kiGefuellt = kiKaestenAnwenden(stand.ki, function(teil, werte){
+    var box = document.getElementById(thema + '-ki-' + teil + '-antwort');
+    if (!box) return;
+    box.textContent = werte.text;
+    box.style.borderColor = werte.farbe;
+    if (werte.sichtbar){ box.classList.add('sichtbar'); kiKopierKnopfZeigen(box); }
+  });
+  if (kiGefuellt > 0){ kiStandFrisch[thema] = stand.ki; }
+  else { delete kiStandFrisch[thema]; }
   fortschrittZeigen(thema);
 }
 
@@ -3383,6 +3421,7 @@ function ansichtLeeren(thema){
       kibox.style.borderColor = '';
     }
   });
+  delete kiStandFrisch[thema];   /* die gemerkten KI-Antworten gehören mit weg */
   /* Das Eingabefeld für eine neue Notiz leeren — die gemerkten Notizen in
      der Liste bleiben und laden im nächsten Schritt wie gehabt neu. */
   var notizFeld = document.getElementById('notiz-' + thema);

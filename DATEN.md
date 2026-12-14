@@ -60,9 +60,11 @@ Felder:
 Das ist Lern-Privatdiplom-Arbeit — kein anderer Lernender sieht sie. Die App
 selbst ändert es nur durch Eingaben, „Auswerten" und „Alles zurücksetzen".
 
-*Hinweis: Die KI-Bewertungen aus den „🤖 KI prüft"-Knöpfen werden heute **nicht**
-gespeichert — nach einem Neuladen sind sie weg. Solle das Ding „Versuch" auf
-den Server wandern, gehören sie mit dazu (Feld: Text der KI-Bewertung je Teil).*
+*Hinweis (seit 14. Dezember 2026 erledigt): Die KI-Bewertungen aus den
+„🤖 KI fragen"-Knöpfen gehören jetzt **mit** zum Übungsstand — im Teil „ki"
+des JSON in der Spalte `stand`. Gespeichert werden nur fertige, gelungene
+Antworten; „Die KI denkt …"-Hinweise und Fehler-Meldungen werden nie
+gemerkt. Nach „Alles zurücksetzen" sind sie mit weg.*
 
 *Seit die App mit Supabase verbunden ist (7. Dezember 2026): Weil die Hausregeln
 das **Ändern** verbieten, wird jeder Stand als **neue Zeile** in `versuch`
@@ -219,7 +221,7 @@ Person begrenzt. Um das zu zählen, trägt die App bei **jeder** KI-Anfrage
 eine Zeile in der Tabelle `ki_nutzung` (`datenbank.sql` Block 16) ein —
 auf den Knopfdruck selbst, ohne dass dafür etwas ausgefüllt werden muss.
 Daraus zählt die App die Zeilen des eigenen Kontos der letzten 24 Stunden;
-sind es schon 20, bleibt der Knopf ausgeschaltet, bis die ältesten Zeilen
+sind es schon 50, bleibt der Knopf ausgeschaltet, bis die ältesten Zeilen
 aus dem Zeitfenster fallen. Die Zeilen selbst werden **nicht** zurück-
 gesetzt — gezählt wird nur innerhalb des Zeitfensters.
 

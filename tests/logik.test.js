@@ -739,3 +739,82 @@ test('nurMeineZeilen ohne Kennungen lässt alles durch (kein Filter)', async () 
   assert.deepEqual(nurMeineZeilen([], 'konto-a', null), []);
   assert.deepEqual(nurMeineZeilen(null, 'konto-a', null), []);
 });
+
+/* ================================================================
+   kiKaestenSammeln und kiKaestenAnwenden — KI-Rückmeldungen wandern
+   mit in den Übungsstand (Teil „ki" im JSON der Spalte stand).
+   Alle Kästen sind erfundene Objekte; kein Netz, kein heutiges
+   Datum, kein Bildschirm.
+   ================================================================ */
+
+/* Erfundene Kästen, wie die App sie aus der Seite sammeln würde. */
+var KI_KAESTEN_ERFUNDEN = {
+  a: { text: '  Die Rechnung stimmt — 50 % sind richtig.  ', farbe: '', sichtbar: true, ok: true },
+  b: { text: 'Die KI denkt …', farbe: '', sichtbar: true, ok: false },
+  c: { text: 'Keine Verbindung. Versuch es gleich noch einmal.', farbe: 'var(--farbe-fehler)', sichtbar: true, ok: false },
+  d: { text: '   ', farbe: '', sichtbar: true, ok: true }
+};
+
+test('kiKaestenSammeln behält nur fertige, gelungene Antworten', async () => {
+  const { kiKaestenSammeln } = await logikLaden;
+  const erg = kiKaestenSammeln(KI_KAESTEN_ERFUNDEN);
+  assert.deepEqual(Object.keys(erg), ['a']);
+});
+
+test('kiKaestenSammeln schneidet Rand-Leerzeichen ab und räumt Farbe ein', async () => {
+  const { kiKaestenSammeln } = await logikLaden;
+  const erg = kiKaestenSammeln(KI_KAESTEN_ERFUNDEN);
+  assert.equal(erg.a.text, 'Die Rechnung stimmt — 50 % sind richtig.');
+  assert.equal(erg.a.farbe, '');
+  assert.equal(erg.a.sichtbar, true);
+});
+
+test('kiKaestenSammeln verändert die Eingabe nicht', async () => {
+  const { kiKaestenSammeln } = await logikLaden;
+  kiKaestenSammeln(KI_KAESTEN_ERFUNDEN);
+  assert.equal(KI_KAESTEN_ERFUNDEN.a.text, '  Die Rechnung stimmt — 50 % sind richtig.  ');
+  assert.ok('b' in KI_KAESTEN_ERFUNDEN);
+});
+
+test('kiKaestenSammeln verträgt leere, fehlende und kaputte Kästen', async () => {
+  const { kiKaestenSammeln } = await logikLaden;
+  assert.deepEqual(kiKaestenSammeln({}), {});
+  assert.deepEqual(kiKaestenSammeln(null), {});
+  assert.deepEqual(kiKaestenSammeln(undefined), {});
+  assert.deepEqual(kiKaestenSammeln({ a: null, b: 'kein Objekt', c: { ok: true } }), {});
+});
+
+test('kiKaestenAnwenden ruft setzen nur für gültige Kästen auf', async () => {
+  const { kiKaestenAnwenden } = await logikLaden;
+  const gespeichert = {
+    a: { text: 'Rückmeldung von gestern', farbe: '', sichtbar: true },
+    b: { text: '   ', farbe: '', sichtbar: true },
+    c: { text: 'Noch eine Rückmeldung', farbe: 'var(--farbe-warnung)', sichtbar: false },
+    d: { farbe: '', sichtbar: true }
+  };
+  const aufgerufen = [];
+  const zahl = kiKaestenAnwenden(gespeichert, function(teil, werte){
+    aufgerufen.push({ teil: teil, werte: werte });
+  });
+  assert.equal(zahl, 2);
+  assert.equal(aufgerufen[0].teil, 'a');
+  assert.equal(aufgerufen[0].werte.text, 'Rückmeldung von gestern');
+  assert.equal(aufgerufen[1].teil, 'c');
+  assert.equal(aufgerufen[1].werte.farbe, 'var(--farbe-warnung)');
+  assert.equal(aufgerufen[1].werte.sichtbar, false);
+});
+
+test('kiKaestenAnwenden gilt fehlende sichtbar-Angabe als sichtbar', async () => {
+  const { kiKaestenAnwenden } = await logikLaden;
+  let bekommen = null;
+  kiKaestenAnwenden({ a: { text: 'Nur Text' } }, function(teil, werte){ bekommen = werte; });
+  assert.equal(bekommen.sichtbar, true);
+});
+
+test('kiKaestenAnwenden zählt 0 bei leerem Stand und fehlender setzen-Funktion', async () => {
+  const { kiKaestenAnwenden } = await logikLaden;
+  assert.equal(kiKaestenAnwenden({}, function(){ }), 0);
+  assert.equal(kiKaestenAnwenden(null, function(){ }), 0);
+  assert.equal(kiKaestenAnwenden(undefined, function(){ }), 0);
+  assert.equal(kiKaestenAnwenden({ a: { text: 'Text' } }, null), 0);
+});

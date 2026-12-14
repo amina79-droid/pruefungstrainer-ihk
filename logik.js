@@ -405,6 +405,49 @@ export function nurMeineZeilen(zeilen, eigenerId, eigeneKennung){
 }
 
 /* ================================================================
+   KI-Rückmeldungen im Übungsstand (seit 14. Dezember 2026)
+   ================================================================
+   Die Rückmeldungen der „🤖 KI fragen"-Knöpfe wandern mit in den
+   Übungsstand (Teil „ki" im JSON der Spalte stand). Gespeichert
+   werden nur fertige, gelungene Antworten — „Die KI denkt …" und
+   Fehler-Meldungen werden nie gemerkt. Beide Funktionen arbeiten
+   nur mit übergebenen Kästen; sie lesen nichts von selbst, fragen
+   nichts nach und berühren keinen Bildschirm. */
+
+/* Kästen aus der Seite auswerten: Nur Kästen mit dem Zeichen „ok" und
+   nicht-leerem Text bleiben; Rand-Leerzeichen fallen weg, Farbe und
+   Sichtbarkeit werden aufgeräumt. Es kommt ein neues Objekt zurück —
+   die Eingabe bleibt unverändert. */
+export function kiKaestenSammeln(kaesten){
+  var erg = {};
+  Object.keys(kaesten || {}).forEach(function(teil){
+    var kasten = kaesten[teil] || {};
+    if (!kasten.ok) return;                        /* denkt, Fehler oder nie gefragt */
+    var text = (typeof kasten.text === 'string') ? kasten.text.trim() : '';
+    if (text === '') return;                       /* nichts zu zeigen — nichts merken */
+    erg[teil] = { text: text, farbe: kasten.farbe || '', sichtbar: !!kasten.sichtbar };
+  });
+  return erg;
+}
+
+/* Gespeicherte Kästen zurück auf die Seite bringen: Für jeden gültigen
+   Eintrag ruft diese Funktion setzen(teil, werte) auf — die Seite selbst
+   bleibt hier außen vor (kein Bildschirm in logik.js). Rückgabe: wie
+   viele Kästen angewendet wurden. Fehlt sichtbar, gilt „sichtbar“. */
+export function kiKaestenAnwenden(gespeichert, setzen){
+  if (typeof setzen !== 'function') return 0;
+  var zahl = 0;
+  Object.keys(gespeichert || {}).forEach(function(teil){
+    var kasten = gespeichert[teil] || {};
+    var text = (typeof kasten.text === 'string') ? kasten.text.trim() : '';
+    if (text === '') return;
+    setzen(teil, { text: text, farbe: kasten.farbe || '', sichtbar: kasten.sichtbar !== false });
+    zahl += 1;
+  });
+  return zahl;
+}
+
+/* ================================================================
    Der Übergang für die App im Browser
    ================================================================
    Die eingebetteten Skripte in index.html und die onclick-Aufrufe
@@ -432,4 +475,6 @@ if (typeof globalThis !== 'undefined'){
   globalThis.fehlerText = fehlerText;
   globalThis.listeSortieren = listeSortieren;
   globalThis.nurMeineZeilen = nurMeineZeilen;
+  globalThis.kiKaestenSammeln = kiKaestenSammeln;
+  globalThis.kiKaestenAnwenden = kiKaestenAnwenden;
 }

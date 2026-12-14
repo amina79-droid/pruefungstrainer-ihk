@@ -4,6 +4,28 @@ Neue Reviews kommen oben in die Datei. Die Spalte Entscheidung bleibt leer und w
 
 ---
 
+## Review vom 14.12.2026 — KI-Rückmeldungen im Übungsstand speichern (logik.js + index.html)
+
+Neu: `kiKaestenSammeln` und `kiKaestenAnwenden` in logik.js (reine Funktionen), in index.html an vier Stellen angeschlossen (Sammeln nach jeder fertigen KI-Antwort in `kiTeilPruefen`, mit Speicher-Anstoß; Teil `ki` im Stand-JSON in `speichern`; Wiederherstellen in `standAnwenden`; Leeren in `ansichtLeeren` mit `delete kiStandFrisch[thema]`). Nur fertige, gelungene Antworten werden gemerkt — „Die KI denkt …" und Fehler-Meldungen (rote Randfarbe) nie. 7 neue Tests (zusammen 109, alle grün), TESTS.md Fall 21, script-Tag auf `?v=6`. Keine Datenbank-Änderung: Der Teil `ki` liegt im bestehenden JSON der Spalte `stand` (Tabelle `versuch`, Hausregeln unverändert). DATEN.md Ding 2 aktualisiert (alter Hinweis „KI-Bewertungen werden nicht gespeichert" ist damit erledigt). Geprüft mit `git diff`; Syntax-Check: logik.js und alle 4 Skript-Blöcke fehlerfrei.
+
+### Findings
+
+| Nr | Fund | Datei und Zeile | Schwere | Vorschlag | Entscheidung |
+|----|------|-----------------|---------|-----------|--------------|
+| 1 | `kiStandMerken` liest `box.style.borderColor` als entscheidendes Merkmal für „Fehler" — steht dort aus irgendeinem Grund ein anderer Text als `var(--farbe-fehler)`, gilt ein Kasten als ok. Die App setzt die rote Farbe aber nur an den zwei bekannten Stellen (Fehler-Anzeige), sonst `''`. | index.html, Funktion `kiStandMerken` | Hinweis | So lassen — die zwei setter-Stellen sind vollständig bekannt und beide liefern nur `var(--farbe-fehler)` oder `''`. | (offen) |
+| 2 | In `standAnwenden` wird der Kopier-Knopf über `kiKopierKnopfZeigen` neu erzeugt, wenn der Kasten sichtbar gesetzt wird — die Funktion hängt den Knopf hinter die Box. Beim Wiederherstellen mehrerer Themen (Dropdown-Wechsel) bleibt das Verhalten identisch zum frischen „KI fragen". | index.html, in `standAnwenden` | Hinweis | Kein Handlungsbedarf — nur dokumentiert, dass die Wiederherstellung denselben Weg nimmt wie eine frische Antwort. | (offen) |
+
+### Was gut war
+
+- Keine Schlüssel, Passwörter oder E-Mail-Adressen im Commit.
+- Keine Datenbank-Änderung nötig — der Stand-JSON trägt die KI-Rückmeldungen mit; Hausregeln bleiben unberührt.
+- Neue Tests mit erfundenen Kästen, netzfrei, datumsfrei, ohne Bildschirm; die Eingabe bleibt in `kiKaestenSammeln` unverändert (separater Test).
+- Fehler und Denk-Hinweise werden bewusst nie gespeichert (durch Test abgesichert).
+- „Alles zurücksetzen" und Abmelden leeren auch den gemerkten KI-Teil — kein Restbestand im Speicher-JSON.
+- script-Tag auf `?v=6` nach der logik.js-Änderung (Frisch-Link-Praxis).
+
+---
+
 ## Review vom 14.12.2026 — Zweite Sicherung für Notiz- und Übungsstände-Liste (logik.js + index.html)
 
 Neu: `listeSortieren` und `nurMeineZeilen` in logik.js (reine Funktionen, zweite Sicherung hinter der Datenbank-Antwort), in index.html an zwei Stellen nachgehängt (Notiz-Liste, Übungsstände-Liste), 9 Tests dazu (zusammen 102, alle grün), TESTS.md Fall 19 und 20 (sichtbar), script-Tag noch nicht erhöht — **aber logik.js hat sich geändert, deshalb auf `?v=5` vor dem Push erhöhen.** Geprüft mit `git diff`.

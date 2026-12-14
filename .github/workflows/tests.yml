@@ -1,0 +1,21 @@
+# GitHub-Workflow: führt bei jedem Push automatisch die Tests aus.
+# Es läuft nur „node --test" (tests/logik.test.js) — keine Installation,
+# keine Geheimnisse und niemals pruefen/hausregeln.mjs.
+name: Tests
+
+on: [push]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v7.0.1
+
+      - name: Node 24 einstellen
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+
+      - name: Tests ausführen
+        run: node --test

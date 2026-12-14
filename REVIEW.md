@@ -12,7 +12,7 @@ Neue Reviews kommen oben in die Datei. Die Spalte Entscheidung bleibt leer und w
 
 | Nr | Fund | Datei und Zeile | Schwere | Vorschlag | Entscheidung |
 |----|------|-----------------|---------|-----------|--------------|
-| 1 | Die neue Rundlauf-Prüfung in `notizDatum` zerschneidet echte Datumsangaben nicht, prüft aber nur Datums-Vorspann gegen Ortszeit — bei Zeitstempeln mit Zeit-Zone (Supabase: `…+00:00`) ist sie bewusst ausgeschaltet. Wer in ferner Zukunft Datumsangaben **ohne** Zone aber mit absichtlicher Zeit-Drehung prüfen will, müsste das dort nachrüsten. | logik.js, Zeilen 112–128 | Hinweis | So lassen — für die App (Notiz-Zeitstempel von Supabase, immer mit Zone) ist das Verhalten genau richtig. | (offen) |
+| 1 | Die neue Rundlauf-Prüfung in `notizDatum` zerschneidet echte Datumsangaben nicht, prüft aber nur Datums-Vorspann gegen Ortszeit — bei Zeitstempeln mit Zeit-Zone (Supabase: `…+00:00`) ist sie bewusst ausgeschaltet. Wer in ferner Zukunft Datumsangaben **ohne** Zone aber mit absichtlicher Zeit-Drehung prüfen will, müsste das dort nachrüsten. | logik.js, Zeilen 112–128 | Hinweis | So lassen — für die App (Notiz-Zeitstempel von Supabase, immer mit Zone) ist das Verhalten genau richtig. | erledigt (Commit a01922a) |
 
 ### Was gut war
 

@@ -1503,7 +1503,7 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
      bevor das DOMContentLoaded-Ereignis kommt (Modul-Regel) — die Stellen
      im Skript, die es schon beim Öffnen brauchen, warten deshalb auf
      DOMContentLoaded. -->
-<script type="module" src="logik.js?v=4"></script>
+<script type="module" src="logik.js?v=5"></script>
 <script>
 /* ---------- Verbindung zur Datenbank ----------
    db ist der Client: Er spricht mit Supabase über die Adresse und den
@@ -2976,7 +2976,10 @@ function hauptNotizHolen(thema, frage, haken, liste, leer, anzahl, text){
     }
     var fertig = {};
     ((ergebnisse[1].data) || []).forEach(function(zeile){ fertig[zeile.notiz_id] = true; });
-    var notizen = antwort.data || [];
+    /* Zweite Sicherung (logik.js): ordnen und — bei „Nur meine" —
+       auf die eigenen Zeilen prüfen, bevor die Liste gebaut wird. */
+    var notizen = listeSortieren(antwort.data || []);
+    if (nurMeine) notizen = nurMeineZeilen(notizen, eigeneId, null);
     var treffer = (typeof antwort.count === 'number') ? antwort.count : notizen.length;
     var mehrHinweis = (!text && treffer > NOTIZ_LISTE_ANZAHL)
       ? ' — die Liste zeigt die neuesten ' + NOTIZ_LISTE_ANZAHL : '';
@@ -3173,7 +3176,10 @@ function staendeLaden(thema){
         console.error('Datenbank meldet beim Lesen der Übungsstände (thema ' + thema + '):', antwort.error.message);
         return;
       }
-      var staende = antwort.data || [];
+      /* Zweite Sicherung (logik.js): ordnen (neueste zuerst), dann —
+         der Liste ist immer „nur eigene" — auf die eigenen Zeilen prüfen. */
+      var staende = nurMeineZeilen(listeSortieren(antwort.data || []),
+        (angemeldet && eigeneId) ? eigeneId : null, kennungHolen());
       var insg = (typeof antwort.count === 'number') ? antwort.count : staende.length;
       var mehrHinweis = insg > STANDE_LISTE_ANZAHL
         ? ' — die Liste zeigt die neuesten ' + STANDE_LISTE_ANZAHL : '';

@@ -4,6 +4,25 @@ Neue Reviews kommen oben in die Datei. Die Spalte Entscheidung bleibt leer und w
 
 ---
 
+## Review vom 14.12.2026 — Zweite Sicherung für Notiz- und Übungsstände-Liste (logik.js + index.html)
+
+Neu: `listeSortieren` und `nurMeineZeilen` in logik.js (reine Funktionen, zweite Sicherung hinter der Datenbank-Antwort), in index.html an zwei Stellen nachgehängt (Notiz-Liste, Übungsstände-Liste), 9 Tests dazu (zusammen 102, alle grün), TESTS.md Fall 19 und 20 (sichtbar), script-Tag noch nicht erhöht — **aber logik.js hat sich geändert, deshalb auf `?v=5` vor dem Push erhöhen.** Geprüft mit `git diff`.
+
+### Findings
+
+| Nr | Fund | Datei und Zeile | Schwere | Vorschlag | Entscheidung |
+|----|------|-----------------|---------|-----------|--------------|
+| 1 | script-Tag zeigt noch `?v=4`, logik.js hat sich aber geändert (zwei neue Funktionen) — Browser könnten die alte Kopie weiterverwenden, dann fehlt `listeSortieren` und die Listen brechen mit einem Fehler ab. | index.html, Zeile 1506 | muss | Vor dem Push `?v=4` auf `?v=5` erhöhen. | (offen) |
+
+### Was gut war
+
+- Keine Schlüssel, Passwörter oder E-Mail-Adressen im Commit.
+- Neue Tests mit erfundenen Zeilen und festen Zeitstempeln aus der Vergangenheit — netzfrei, datumsfrei.
+- Die Datenbank macht Sortieren/Filtern weiter; die App prüft nur nach (keine doppelte Logik-Rose).
+- `listeSortieren` verändert die Ausgangsliste nicht (separater Test dafür).
+
+---
+
 ## Review vom 14.12.2026 — Freundliche Fehler-Sätze (fehlerText in logik.js + 7 Fehlerstellen)
 
 Neu: `fehlerText` in logik.js (macht aus Netz-/Datenbank-Fehlern kurze Sätze in einfacher Sprache, nie technische Details, nie Schlüssel), 12 Tests dazu (zusammen 93, alle grün), 7 Fehlerstellen in index.html nutzen die Funktion, TESTS.md Fall 18, script-Tag auf `?v=4`. Geprüft mit `git diff`; Syntax-Check: alle 4 Skript-Blöcke und logik.js fehlerfrei.

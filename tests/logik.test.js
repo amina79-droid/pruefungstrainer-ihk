@@ -660,3 +660,82 @@ test('fehlerText erkennt die Hausregel auch, wenn nur der Code kommt', async () 
     fehlerText({ code: '42501' }),
     'Das darfst du nicht. Die Hausregeln erlauben das nicht.');
 });
+
+/* ================================================================
+   listeSortieren und nurMeineZeilen — die zweite Sicherung hinter
+   der Datenbank. Alle Zeilen und Datumswerte sind erfunden und
+   fest; keine Anfrage geht ins Netz, nichts hängt am heutigen Datum.
+   ================================================================ */
+
+/* Erfundene Notiz-Zeilen, fest: Die Zeitstempel sind feste Werte
+   aus der Vergangenheit, die Kennungen sind frei ausgedacht. */
+var NOTIZ_ZEILEN_ERFUNDEN = [
+  { id: 1, created_at: '2026-12-01T10:00:00', user_id: 'konto-a', person_kennung: 'person-1111', notiz: 'älteste' },
+  { id: 3, created_at: '2026-12-03T10:00:00', user_id: 'konto-b', person_kennung: 'person-2222', notiz: 'von Konto B' },
+  { id: 2, created_at: '2026-12-02T10:00:00', user_id: 'konto-a', person_kennung: 'person-1111', notiz: 'mittlere von A' },
+  { id: 4, created_at: '2026-12-03T10:00:00', user_id: 'konto-a', person_kennung: 'person-1111', notiz: 'gleiche Sekunde wie id 3' }
+];
+
+test('listeSortieren ordnet erfundene Zeilen neueste zuerst', async () => {
+  const { listeSortieren } = await logikLaden;
+  const geordnet = listeSortieren(NOTIZ_ZEILEN_ERFUNDEN);
+  assert.deepEqual(geordnet.map(function(z){ return z.id; }), [4, 3, 2, 1]);
+});
+
+test('listeSortieren ordnet bei gleicher Sekunde die größere id zuerst', async () => {
+  const { listeSortieren } = await logikLaden;
+  const geordnet = listeSortieren(NOTIZ_ZEILEN_ERFUNDEN);
+  assert.equal(geordnet[0].id, 4);   /* id 4 und 3 teilen eine Sekunde — 4 gewinnt */
+  assert.equal(geordnet[1].id, 3);
+});
+
+test('listeSortieren verändert die ursprüngliche Liste nicht', async () => {
+  const { listeSortieren } = await logikLaden;
+  const vorher = NOTIZ_ZEILEN_ERFUNDEN.map(function(z){ return z.id; });
+  listeSortieren(NOTIZ_ZEILEN_ERFUNDEN);
+  assert.deepEqual(NOTIZ_ZEILEN_ERFUNDEN.map(function(z){ return z.id; }), vorher);
+});
+
+test('listeSortieren verträgt leere und fehlende Listen', async () => {
+  const { listeSortieren } = await logikLaden;
+  assert.deepEqual(listeSortieren([]), []);
+  assert.deepEqual(listeSortieren(null), []);
+  assert.deepEqual(listeSortieren(undefined), []);
+});
+
+test('nurMeineZeilen angemeldet: nur Zeilen mit der eigenen Kontokennung bleiben', async () => {
+  const { nurMeineZeilen } = await logikLaden;
+  const meine = nurMeineZeilen(NOTIZ_ZEILEN_ERFUNDEN, 'konto-a', null);
+  assert.deepEqual(meine.map(function(z){ return z.id; }), [1, 2, 4]);
+  assert.ok(meine.every(function(z){ return z.user_id === 'konto-a'; }));
+});
+
+test('nurMeineZeilen angemeldet: fremde Zeilen (Konto B) bleiben draußen', async () => {
+  const { nurMeineZeilen } = await logikLaden;
+  const meine = nurMeineZeilen(NOTIZ_ZEILEN_ERFUNDEN, 'konto-b', null);
+  assert.deepEqual(meine.map(function(z){ return z.id; }), [3]);
+});
+
+test('nurMeineZeilen als Gast: nur Zeilen mit der eigenen Geräte-Kennung bleiben', async () => {
+  const { nurMeineZeilen } = await logikLaden;
+  const meine = nurMeineZeilen(NOTIZ_ZEILEN_ERFUNDEN, null, 'person-1111');
+  assert.deepEqual(meine.map(function(z){ return z.id; }), [1, 2, 4]);
+});
+
+test('nurMeineZeilen angemeldet lässt die Geräte-Kennung außer Acht (Konto geht vor)', async () => {
+  const { nurMeineZeilen } = await logikLaden;
+  /* Zeile 5 gehört Konto B, trägt aber versehentlich meine Geräte-Kennung —
+     angemeldet zählt allein die Kontokennung, die Zeile bleibt draußen. */
+  const zeilen = NOTIZ_ZEILEN_ERFUNDEN.concat([
+    { id: 5, created_at: '2026-12-04T10:00:00', user_id: 'konto-b', person_kennung: 'person-1111', notiz: 'fremd, meine Geräte-Kennung' }
+  ]);
+  const meine = nurMeineZeilen(zeilen, 'konto-a', null);
+  assert.deepEqual(meine.map(function(z){ return z.id; }), [1, 2, 4]);
+});
+
+test('nurMeineZeilen ohne Kennungen lässt alles durch (kein Filter)', async () => {
+  const { nurMeineZeilen } = await logikLaden;
+  assert.equal(nurMeineZeilen(NOTIZ_ZEILEN_ERFUNDEN, null, null).length, 4);
+  assert.deepEqual(nurMeineZeilen([], 'konto-a', null), []);
+  assert.deepEqual(nurMeineZeilen(null, 'konto-a', null), []);
+});

@@ -372,6 +372,39 @@ export function fehlerText(fehler){
 }
 
 /* ================================================================
+   Nachprüfen, was die Datenbank verspricht (zweite Sicherung)
+   ================================================================
+   Sortierung und Besitz-Filter wohn in der Datenbank — die App
+   prüft die Antwort nach, bevor sie die Liste zeigt. Beide
+   Funktionen arbeiten nur mit übergebenen Zeilen und Kennungen;
+   sie lesen nichts von selbst und fragen nichts nach. */
+
+/* Zeilen für die Liste ordnen: neueste zuerst (created_at), bei
+   gleicher Zeit die größere id zuerst (so ordnet auch die Daten-
+   bank). Die Zeilen selbst bleiben unverändert; es kommt eine
+   neue geordnete Liste zurück. */
+export function listeSortieren(zeilen){
+  return (zeilen || []).slice().sort(function(a, b){
+    var ta = new Date(a.created_at).getTime() || 0;
+    var tb = new Date(b.created_at).getTime() || 0;
+    if (ta !== tb) return tb - ta;                     /* neueste zuerst */
+    return (Number(b.id) || 0) - (Number(a.id) || 0);  /* gleiche Zeit: größere id zuerst */
+  });
+}
+
+/* Zeilen für „Nur meine": nur die mit passender Kontokennung
+   (user_id) bzw. Geräte-Kennung (person_kennung) bleiben.
+   Angemeldet zählt user_id, sonst person_kennung — wie bei den
+   Hausregeln. Ist keine Kennung da, bleibt alles ungefiltert. */
+export function nurMeineZeilen(zeilen, eigenerId, eigeneKennung){
+  return (zeilen || []).filter(function(zeile){
+    if (eigenerId) return zeile.user_id === eigenerId;
+    if (eigeneKennung) return zeile.person_kennung === eigeneKennung;
+    return true;
+  });
+}
+
+/* ================================================================
    Der Übergang für die App im Browser
    ================================================================
    Die eingebetteten Skripte in index.html und die onclick-Aufrufe
@@ -397,4 +430,6 @@ if (typeof globalThis !== 'undefined'){
   globalThis.trEval = trEval;
   globalThis.trLoescheEnde = trLoescheEnde;
   globalThis.fehlerText = fehlerText;
+  globalThis.listeSortieren = listeSortieren;
+  globalThis.nurMeineZeilen = nurMeineZeilen;
 }

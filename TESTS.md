@@ -3,8 +3,7 @@
 So benutzt du diese Tabelle: Arbeite die Fälle der Reihe nach ab und trage in
 den Spalten **Laptop** und **Handy** ein ✓ (läuft) oder ✗ (fällt) ein. Bei
 einem ✗ schreibst du mir die Nummer und deine Beobachtung — dann schaue ich
-mir den Fall an. Die Spalten bleiben anfangs leer — nur Fall 21 ist neu und
-deshalb noch leer.
+mir den Fall an.
 
 **Live-Adresse:** https://pruefungstrainer-ihk.vercel.app/
 Falls der Browser eine alte Kopie zeigt, hänge `?frisch=20261214` an.
@@ -35,7 +34,7 @@ wieder auf **No throttling** zurückstellen.
 | 10 | Fremder | Wenn ich die App **ohne Anmeldung** (Gast ohne Konto) öffne und eine Notiz schreiben will | dann sehe ich statt „✓ Notiz merken" nur einen Anmelde-Hinweis, es gibt keinen Schreib-Knopf, und nichts wird gespeichert | ✓ | ✓ |
 | 11 | Fremder | Wenn ich mich mit Konto B anmelde und mir die Ergebnisse und Listen anschaue | dann sehe ich in „Deine Übungsstände" nur die Stände von Konto B — die Stände von Konto A erscheinen nicht; in der Notizlisten stehen fremde Einträge nur mit dem Namen der Besitzerin, nie mit einer E-Mail-Adresse | ✓ | ✓ |
 | 12 | Handy | Wenn ich die App auf dem Handy öffne und am Thema **Deckungsbeitrag** alles durchklicke (Dropdown, die drei Reiter, Stoppuhr Start/Stopp, Taschenrechner einblenden, ein Antwortfeld tippen, „✅ Teil a) prüfen") | dann lassen sich alle Knöpfe und Felder gut mit dem Finger bedienen, und nichts ragt über den Bildschirmrand hinaus | ✓ | ✓ |
-| 21 | Sichtbar (seit 14.12.2026): Wenn ich mit Konto A angemeldet bei einem Teil „🤖 KI fragen" klicke, die Rückmeldung lese, die App schließe und wieder öffne (oder das Thema weg und zurück wechsle) | dann steht die KI-Rückmeldung noch im Kasten, mit „📋 Antwort kopieren"; Fehler-Meldungen (Fall 9) und „Die KI denkt …" werden dagegen nicht gemerkt; nach „Alles zurücksetzen" ist auch die KI-Rückmeldung weg | | | |
+| 21 | Sichtbar (seit 14.12.2026): Wenn ich mit Konto A angemeldet bei einem Teil „🤖 KI fragen" klicke, die Rückmeldung lese, die App schließe und wieder öffne (oder das Thema weg und zurück wechsle) | dann steht die KI-Rückmeldung noch im Kasten, mit „📋 Antwort kopieren"; Fehler-Meldungen (Fall 9) und „Die KI denkt …" werden dagegen nicht gemerkt; nach „Alles zurücksetzen" ist auch die KI-Rückmeldung weg | ✓ | | |
 
 ---
 

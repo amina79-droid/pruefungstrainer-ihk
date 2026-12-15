@@ -494,6 +494,35 @@ In den gemerkten Notizen suchen      ← Suchfeld (Suchtext eingeben)
   „Noch keine Notiz gemerkt.", bei Suche ohne Treffer „Keine Notiz passt
   zu dieser Suche."
 
+### Alles zurücksetzen in der Stoppuhr-Zeile (seit 15. Dezember 2026)
+
+Der Neben-Knopf **„↺ Alles zurücksetzen"** steht in der Aufgaben-Karte jedes
+Themas **in der Stoppuhr-Zeile, rechts neben dem Uhr-Knopf („▶ Start" /
+„⏸ Stopp")** — an der Stelle, die man beim Üben immer zuerst sieht, ganz ohne
+Scrollen. Er leert Antworten, Bewertungen, Punkte, die KI-Rückmeldungen und
+die Stoppuhr für einen neuen Übungsversuch (wie gehabt, erst nach einer
+Nachfrage). Der frühere eigene Uhr-Knopf „↺ Zurücksetzen" ist damit entfallen:
+Die eine Knopf-Reihe oben macht beide Arbeiten (Uhr auf null und alles leeren)
+in einem Knopf.
+
+```
+Bearbeitungszeit: 25 Minuten · 20 Punkte
+00:00 [▶ Start] [↺ Alles zurücksetzen]        ← Neben-Knopf (.btn zweit)
+Ziel: in unter 25 Minuten fertig sein.
+✓ gespeichert
+```
+
+- Nur vorhandene Bausteine: Neben-Knopf (`.btn zweit`) in der vorhandenen
+  Stoppuhr-Zeile (`.stoppuhr`, flex-wrap erlaubt das Umbrechen auf schmalen
+  Bildschirmen). Kein neuer Token, keine neue Farbe. Der bisherige standalone
+  „↺ Zurücksetzen"-Knopf der Uhr und der Knopf in der Auswerten-Karte sind
+  entfallen — es gibt genau einen Reset je Thema.
+- Verhalten unverändert: `allesZuruecksetzen(thema)` fragt nach („Wirklich
+  alles zurücksetzen? …"), leert die Ansicht (`ansichtLeeren`) inklusive
+  Stoppuhr (`uhrZurueck`-Arbeit bleibt in `ansichtLeeren`) und sichert den
+  leeren Stand. Der Reset ist und bleibt ein Neben-Knopf — der Haupt-Knopf
+  der Sicht („✅ Antworten bewerten") bleibt in der Auswerten-Karte.
+
 ### Übungsstände-Liste (Bearbeiten-Reiter)
 
 Eine eigene Karte unter der Notiz-Karte jedes Themas, die die Geschichte

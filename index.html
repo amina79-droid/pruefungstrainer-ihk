@@ -240,7 +240,8 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     <div class="stoppuhr">
       <span class="zeit" id="zuschlag-uhrzeit">00:00</span>
       <button class="btn zweit" id="zuschlag-uhr-knopf" onclick="uhrUmschalten('zuschlag')">▶ Start</button>
-      <button class="btn zweit" onclick="uhrZurueck('zuschlag')">↺ Zurücksetzen</button>
+      <button class="btn zweit" type="button" onclick="allesZuruecksetzen('zuschlag')" id="zuschlag-reset-knopf">
+        ↺ Alles zurücksetzen</button>
       <span class="hinweis">Ziel: in unter 25 Minuten fertig sein.</span>
       <span class="speicher-hinweis" id="zuschlag-speicher-hinweis" aria-live="polite">✓ gespeichert</span>
       <span class="db-status" id="zuschlag-db-status" aria-live="polite"></span>
@@ -458,11 +459,9 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     <div class="punkte" id="zuschlag-gesamterg"></div>
     <button class="btn aufklapp" id="zuschlag-muster-knopf" onclick="musterUmschalten(this,'zuschlag')">▸ Musterlösung anzeigen</button>
     <div class="hinweis" style="margin-top:calc(.5 * var(--abstand));">
-      Für einen neuen Übungsversuch: „Alles zurücksetzen" löscht Antworten, Bewertungen,
-      Punkte und die Stoppuhr.
+      Für einen neuen Übungsversuch: „Alles zurücksetzen" oben neben der Stoppuhr löscht
+      Antworten, Bewertungen, Punkte und die Stoppuhr.
     </div>
-    <button class="btn zweit" type="button" onclick="allesZuruecksetzen('zuschlag')" id="zuschlag-reset-knopf">
-      ↺ Alles zurücksetzen</button>
 
     <div class="muster karte" id="zuschlag-musterbox">
       <h3>Musterlösung (Kalkulationsschema)</h3>
@@ -700,7 +699,8 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     <div class="stoppuhr">
       <span class="zeit" id="deckung-uhrzeit">00:00</span>
       <button class="btn zweit" id="deckung-uhr-knopf" onclick="uhrUmschalten('deckung')">▶ Start</button>
-      <button class="btn zweit" onclick="uhrZurueck('deckung')">↺ Zurücksetzen</button>
+      <button class="btn zweit" type="button" onclick="allesZuruecksetzen('deckung')" id="deckung-reset-knopf">
+        ↺ Alles zurücksetzen</button>
       <span class="hinweis">Ziel: in unter 20 Minuten fertig sein.</span>
       <span class="speicher-hinweis" id="deckung-speicher-hinweis" aria-live="polite">✓ gespeichert</span>
       <span class="db-status" id="deckung-db-status" aria-live="polite"></span>
@@ -934,12 +934,12 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     <button class="btn" onclick="bewerten('deckung')">✅ Antworten bewerten</button>
     <div class="punkte" id="deckung-gesamterg"></div>
     <button class="btn aufklapp" id="deckung-muster-knopf" onclick="musterUmschalten(this,'deckung')">▸ Musterlösung anzeigen</button>
+    <button class="btn zweit" type="button" onclick="allesZuruecksetzen('deckung')" id="deckung-reset-knopf">
+      ↺ Alles zurücksetzen</button>
     <div class="hinweis" style="margin-top:calc(.5 * var(--abstand));">
       Für einen neuen Übungsversuch: „Alles zurücksetzen" löscht Antworten, Bewertungen,
       Punkte und die Stoppuhr.
     </div>
-    <button class="btn zweit" type="button" onclick="allesZuruecksetzen('deckung')" id="deckung-reset-knopf">
-      ↺ Alles zurücksetzen</button>
 
     <div class="muster karte" id="deckung-musterbox">
       <h3>Musterlösung (Rechnungsschema)</h3>
@@ -1165,7 +1165,8 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     <div class="stoppuhr">
       <span class="zeit" id="breakeven-uhrzeit">00:00</span>
       <button class="btn zweit" id="breakeven-uhr-knopf" onclick="uhrUmschalten('breakeven')">▶ Start</button>
-      <button class="btn zweit" onclick="uhrZurueck('breakeven')">↺ Zurücksetzen</button>
+      <button class="btn zweit" type="button" onclick="allesZuruecksetzen('breakeven')" id="breakeven-reset-knopf">
+        ↺ Alles zurücksetzen</button>
       <span class="hinweis">Ziel: in unter 20 Minuten fertig sein.</span>
       <span class="speicher-hinweis" id="breakeven-speicher-hinweis" aria-live="polite">✓ gespeichert</span>
       <span class="db-status" id="breakeven-db-status" aria-live="polite"></span>
@@ -1374,12 +1375,12 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     <button class="btn" onclick="bewerten('breakeven')">✅ Antworten bewerten</button>
     <div class="punkte" id="breakeven-gesamterg"></div>
     <button class="btn aufklapp" id="breakeven-muster-knopf" onclick="musterUmschalten(this,'breakeven')">▸ Musterlösung anzeigen</button>
+    <button class="btn zweit" type="button" onclick="allesZuruecksetzen('breakeven')" id="breakeven-reset-knopf">
+      ↺ Alles zurücksetzen</button>
     <div class="hinweis" style="margin-top:calc(.5 * var(--abstand));">
       Für einen neuen Übungsversuch: „Alles zurücksetzen" löscht Antworten, Bewertungen,
       Punkte und die Stoppuhr.
     </div>
-    <button class="btn zweit" type="button" onclick="allesZuruecksetzen('breakeven')" id="breakeven-reset-knopf">
-      ↺ Alles zurücksetzen</button>
 
     <div class="muster karte" id="breakeven-musterbox">
       <h3>Musterlösung (Rechnungsschema)</h3>

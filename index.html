@@ -26,6 +26,7 @@
       <option value="zuschlag" selected>Zuschlagskalkulation (Rechnungswesen)</option>
       <option value="deckung">Deckungsbeitrag (Rechnungswesen)</option>
       <option value="breakeven">Break-even / Gewinnschwelle (Rechnungswesen)</option>
+      <option value="invest">Finanzierung und Investition</option>
     </select>
   </div>
 </header>
@@ -1486,10 +1487,440 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
 
 </div>
 
+<!-- ==================== THEMA: FINANZIERUNG UND INVESTITION ==================== -->
+<div class="thema-bereich" data-thema="invest" hidden>
+
+<section role="tabpanel" data-tab="nachlesen">
+  <h2>Finanzierung und Investition</h2>
+
+  <div class="startbereich">
+    <p class="startbereich-frage">Bereit zum Üben?</p>
+    <button type="button" class="btn start-knopf">✍️ Zur Aufgabe üben</button>
+  </div>
+
+  <div class="karte">
+    <p><strong>Worum geht es?</strong><br>
+    Investition heißt: Geld steckt heute in einer Maschine (oder einem anderen
+    Gegenstand), und dafür kommen später Zahlungen zurück. Das Problem: 1.000 €
+    heute und 1.000 € in einem Jahr sind <strong>nicht dasselbe Geld</strong> —
+    könnte ich das Geld heute anderweitig zu 25 % anlegen, wären aus 1.000 €
+    heute in einem Jahr 1.250 € geworden. Umgekehrt: 1.250 € in einem Jahr sind
+    heute nur 1.000 € <strong>wert</strong>. Genau diesen Vergleich macht das
+    <strong>Abzinsen</strong>: Zahlungen aus der Zukunft werden auf „heute"
+    zurückgerechnet (auf ihren <strong>Barwert</strong>).</p>
+
+    <p><strong>Warum überhaupt rechnen?</strong><br>
+    Eine Maschine „lohnt sich" nicht, weil sie insgesamt mehr zurückbringt, als
+    sie gekostet hat — sondern nur, wenn das auch nach dem Abzinsen noch stimmt.
+    Der <strong>Kapitalwert</strong> ist die Antwort: alle Rückflüsse auf heute
+    abzinsen, die Anfangs-Auszahlung abziehen. Ist der Kapitalwert <strong>positiv</strong>,
+    lohnt sich die Investition bei diesem Zins. Ist er negativ, wäre die Geldanlage
+    zum selben Zins die bessere Wahl.</p>
+  </div>
+
+  <div class="karte">
+    <h3>Die wichtigsten Begriffe (Abkürzungen ausgeschrieben)</h3>
+    <dl>
+      <dt><strong>Investition (Anfangs-Auszahlung)</strong></dt>
+      <dd>Das Geld, das zu Beginn (heute, Zeitpunkt 0) ausgezahlt wird — zum
+      Beispiel der Kaufpreis einer Maschine.</dd>
+
+      <dt><strong>Rückfluss</strong></dt>
+      <dd>Das Geld, das die Investition in jedem Jahr zurückbringt — Überschuss
+      aus Umsatz minus Kosten je Jahr.</dd>
+
+      <dt><strong>Kalkulationszins (Zinssatz p)</strong></dt>
+      <dd>Der Zins, mit dem Zukunft auf heute gerechnet wird — zum Beispiel der
+      Zins, den die Firma auf dem Geldmarkt bekommen könnte.</dd>
+
+      <dt><strong>Barwert</strong></dt>
+      <dd>Der heutige Wert einer zukünftigen Zahlung: Zahlung ÷ (1 + p/100)<sup>Jahre</sup>.
+      Je weiter die Zahlung in der Zukunft liegt, desto kleiner ist ihr Barwert.</dd>
+
+      <dt><strong>Kapitalwert</strong></dt>
+      <dd>Summe aller Barwerte der Rückflüsse − Anfangs-Auszahlung. Positiv: Die
+      Investition bringt nach dem Zins mehr als die Geldanlage — sie lohnt sich.
+      Null: genau gedeckt. Negativ: Geldanlage wäre besser.</dd>
+    </dl>
+  </div>
+
+  <div class="karte">
+    <h3>So läuft die Rechnung ab (Grobbild)</h3>
+    <pre class="schema">Zahlung in Jahr n  ÷  (1 + p/100)^n  =  Barwert der Zahlung
+Summe der Barwerte aller Rückflüsse  −  Anfangs-Auszahlung  =  Kapitalwert</pre>
+    <p><strong>Der 3-Schritte-Trick:</strong> 1. Jeden Rückfluss einzeln auf heute
+    abzinsen (Jahr 1 einmal teilen, Jahr 2 zweimal — jeweils mit dem Faktor
+    1 + p/100). 2. Die Barwerte zusammenzählen. 3. Die Anfangs-Auszahlung abziehen —
+    was übrig bleibt, ist der Kapitalwert.</p>
+    <blockquote>Hinweis: Je höher der Zins, desto kleiner die Barwerte — hohe Zinsen
+    machen weite Zukunft „billiger". Deshalb kann dieselbe Investition bei 10 % gut
+    sein und bei 25 % schlecht.</blockquote>
+  </div>
+</section>
+
+<section role="tabpanel" data-tab="formeln">
+  <h2>Formeln — Finanzierung und Investition</h2>
+  <p class="hinweis">Alle Formeln des Themas in einer Übersicht — mit der
+  Fundstelle in der Formelsammlung: Kapitel 3 (Investition und Finanzierung).</p>
+
+  <div class="karte">
+    <p class="formel">Barwert = Rückfluss je Jahr / (1 + p/100)^Jahre
+      <span class="hinweis">Zukunft auf heute zurückrechnen: jedes Jahr einmal durch (1 + p/100) teilen.</span></p>
+    <p class="formel">Kapitalwert = (Barwert Jahr 1 + Barwert Jahr 2 + …) − Anfangs-Auszahlung
+      <span class="hinweis">Positiv = lohnt sich (mehr als die Geldanlage zum Kalkulationszins); negativ = Finger weg.</span></p>
+    <p class="formel">Vorteilhaftigkeit: Kapitalwert &gt; 0 → investieren · Kapitalwert = 0 → gleich gut wie die Geldanlage · Kapitalwert &lt; 0 → nicht investieren
+      <span class="hinweis">Die Entscheidungsregel hinter der Zahl.</span></p>
+  </div>
+</section>
+
+<section role="tabpanel" data-tab="bearbeiten">
+
+  <!-- Übungs-Sperre (DESIGN.md „Übungs-Sperre: Bearbeiten nur angemeldet“):
+       Hausregel — ohne Anmeldung sieht man hier nur diese Karte. -->
+  <div class="karte uebung-sperre">
+    <h3>🔒 Zum Üben bitte anmelden</h3>
+    <p class="hinweis">Zum Üben brauchst du ein Konto. Aufgabendaten,
+    Eingabefelder, Prüfung und Musterlösung erscheinen, sobald du
+    angemeldet bist — deine Felder und Übungsstände folgen dann auch auf
+    dein anderes Gerät.</p>
+    <button class="btn zweit nur-ohne-anmeldung" type="button" onclick="zurAnmeldung()">Anmelden</button>
+  </div>
+
+  <div class="karte">
+    <h3>Aufgabe 1 — Investition in die Abpackmaschine „Paketa 5“</h3>
+    <p><strong>Bearbeitungszeit: 25 Minuten</strong> &nbsp;·&nbsp; <strong>20 Punkte</strong></p>
+    <div class="stoppuhr">
+      <span class="zeit" id="invest-uhrzeit">00:00</span>
+      <button class="btn zweit" id="invest-uhr-knopf" onclick="uhrUmschalten('invest')">▶ Start</button>
+      <button class="btn zweit" type="button" onclick="allesZuruecksetzen('invest')" id="invest-reset-knopf">
+        ↺ Alles zurücksetzen</button>
+      <span class="hinweis">Ziel: in unter 25 Minuten fertig sein.</span>
+      <span class="speicher-hinweis" id="invest-speicher-hinweis" aria-live="polite">✓ gespeichert</span>
+      <span class="db-status" id="invest-db-status" aria-live="polite"></span>
+    </div>
+    <p class="fortschritt" id="invest-fortschritt" aria-live="polite"></p>
+  </div>
+
+  <div class="karte">
+    <h3>Ausgangssituation</h3>
+    <p>Die <strong>Südpack Verpackungswerke GmbH</strong> denkt über die Anschaffung
+    einer neuen Abpackmaschine „Paketa 5" nach. Sie kostet heute
+    <strong>10.000,00 €</strong> und bringt laut Planung Rückflüsse von
+    <strong>9.000,00 € im Jahr 1</strong> und <strong>6.250,00 € im Jahr 2</strong>.
+    Das Geld könnte die Firma alternativ zu <strong>25 %</strong> anlegen.</p>
+    <p>Sie arbeiten in der Finanzbuchhaltung und sollen der Geschäftsführung
+    sagen, ob sich die Maschine bei diesem Zins lohnt.</p>
+
+    <h3>Anlage 1 — Zahlen zur Maschine „Paketa 5“</h3>
+    <div class="tabellenbox">
+    <table>
+      <tr><th>Position</th><th class="zahl">Betrag</th></tr>
+      <tr><td>Anfangs-Auszahlung (Kaufpreis, heute)</td><td class="zahl">10.000,00 €</td></tr>
+      <tr><td>Rückfluss im Jahr 1</td><td class="zahl">9.000,00 €</td></tr>>
+      <tr><td>Rückfluss im Jahr 2</td><td class="zahl">6.250,00 €</td></tr>
+      <tr><td>Kalkulationszins p</td><td class="zahl">25 %</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="karte">
+    <h3>Mit KI ausfüllen</h3>
+    <p class="hinweis">Schreibe deine Zahlen und Antwortteile in einem Satz auf —
+    die KI verteilt sie auf die Felder der Teilaufgaben a) bis d). Du prüfst die
+    Felder danach selbst; gespeichert wird erst, wenn du selbst prüfst oder
+    speicherst.</p>
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="invest-fuell-feld">Deine Antwort als Satz (mehrzeilig möglich)</label>
+      <textarea id="invest-fuell-feld" maxlength="2000"></textarea>
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="invest-fuell-knopf"
+      onclick="kiAusfuellen('invest','antworten')">🤖 Mit KI ausfüllen</button>
+    <span class="speicher-hinweis" id="invest-fuell-status" aria-live="polite"></span>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt nur diesen Satz
+    und die Feld-Beschriften. Schreib keine Namen oder Mail-Adressen hinein.
+    Antworten können falsch sein — prüfe jedes Feld.</p>
+  </div>
+
+  <div class="karte" id="invest-teil-a">
+    <h3>Aufgabentext — Teilaufgaben a) bis d)</h3>
+
+    <p><strong>a)</strong> <span class="zaehler">(4 Punkte)</span> Berechnen Sie den
+    Barwert der Zahlung in Jahr 1 (10.000,00 €) bei einem Kalkulationszins von 25 %.</p>
+    <div class="antwort-zeile">
+      <label for="ia1">Zahlung in € (aus der Anlage, z. B. 10.000 oder 10.000,00)</label>
+      <input type="text" id="ia1" inputmode="decimal" data-pruefer="invest|a">
+      <div class="bewertung" id="b-ia1"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="ia2">Zins in Prozent als Zahl (25 heißt 25 %)</label>
+      <input type="text" id="ia2" inputmode="decimal" data-pruefer="invest|a">
+      <div class="bewertung" id="b-ia2"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="ia3">Laufzeit in Jahren (die Zahlung liegt in Jahr …)</label>
+      <input type="text" id="ia3" inputmode="decimal" data-pruefer="invest|a">
+      <div class="bewertung" id="b-ia3"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="ia4">Barwert in € (z. B. 8.000 oder 8.000,00)</label>
+      <input type="text" id="ia4" inputmode="decimal" data-pruefer="invest|a">
+      <div class="bewertung" id="b-ia4"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('invest','a')">✅ Teil a) prüfen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="invest-ki-a-knopf" onclick="kiTeilPruefen('invest','a')">🤖 KI fragen</button>
+    <div class="bewertung nur-angemeldet" id="invest-ki-a-antwort"></div>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil a) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Was ist gesucht?</h4>
+        <p>Der heutige Wert einer Zahlung, die erst in einem Jahr kommt.</p>
+        <h4>Schritt 2 — Formel</h4>
+        <p>Barwert = Zahlung / (1 + p/100)^Jahre<br>
+        <span class="hinweis">Fundstelle in der Formelsammlung: Kapitel 3 (Investition und Finanzierung).</span></p>
+        <h4>Schritt 3 — Warum teilen?</h4>
+        <p>Würde man den Barwert heute zu 25 % anlegen, hätte man in einem Jahr
+        genau die Zahlung: 8.000 × 1,25 = 10.000. Teilen dreht das Zinsen
+        umgekehrt — deshalb „abzinsen".</p>
+        <h4>Schritt 4 — Rechnung</h4>
+        <p>10.000,00 / (1 + 25/100)¹ = 10.000,00 / 1,25 = <strong>8.000,00 €</strong></p>
+        <h4>Schritt 5 — Wie man das Ergebnis liest</h4>
+        <p>Die 10.000 € von nächsten Jahr sind heute genau 8.000 € wert — mehr
+        würde niemand heute dafür zahlen, wenn er stattdessen 25 % bekommen kann.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte" id="invest-teil-b">
+    <p><strong>b)</strong> <span class="zaehler">(8 Punkte)</span> Berechnen Sie den
+    Kapitalwert der Maschine „Paketa 5" (Anfangs-Auszahlung 10.000,00 €, Rückflüsse
+    9.000,00 € in Jahr 1 und 6.250,00 € in Jahr 2, Kalkulationszins 25 %) und sagen
+    Sie, ob sich die Investition lohnt.</p>
+    <div class="antwort-zeile">
+      <label for="ib1">Anfangs-Auszahlung in € (heute, z. B. 10.000)</label>
+      <input type="text" id="ib1" inputmode="decimal" data-pruefer="invest|b">
+      <div class="bewertung" id="b-ib1"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="ib2">Rückfluss Jahr 1 in €</label>
+      <input type="text" id="ib2" inputmode="decimal" data-pruefer="invest|b">
+      <div class="bewertung" id="b-ib2"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="ib3">Rückfluss Jahr 2 in €</label>
+      <input type="text" id="ib3" inputmode="decimal" data-pruefer="invest|b">
+      <div class="bewertung" id="b-ib3"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="ib4">Zins in Prozent als Zahl (25 heißt 25 %)</label>
+      <input type="text" id="ib4" inputmode="decimal" data-pruefer="invest|b">
+      <div class="bewertung" id="b-ib4"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="ib5">Kapitalwert in € (z. B. 1.200 oder −2.800; Minus davor)</label>
+      <input type="text" id="ib5" inputmode="decimal" data-pruefer="invest|b">
+      <div class="bewertung" id="b-ib5"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('invest','b')">✅ Teil b) prüfen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="invest-ki-b-knopf" onclick="kiTeilPruefen('invest','b')">🤖 KI fragen</button>
+    <div class="bewertung nur-angemeldet" id="invest-ki-b-antwort"></div>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil b) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Barwerte der Rückflüsse</h4>
+        <p>Jahr 1: 9.000,00 / 1,25 = <strong>7.200,00 €</strong><br>
+        Jahr 2: 6.250,00 / 1,25² = 6.250,00 / 1,5625 = <strong>4.000,00 €</strong></p>
+        <h4>Schritt 2 — Barwerte zusammenzählen</h4>
+        <p>7.200,00 + 4.000,00 = <strong>11.200,00 €</strong></p>
+        <h4>Schritt 3 — Anfangs-Auszahlung abziehen</h4>
+        <p>11.200,00 − 10.000,00 = <strong>+1.200,00 € Kapitalwert</strong></p>
+        <h4>Schritt 4 — Wie man das Ergebnis liest</h4>
+        <p>Der Kapitalwert ist positiv: Die Maschine bringt nach dem Abzinsen
+        1.200 € mehr, als sie gekostet hat — sie lohnt sich. Wäre der Kapitalwert
+        negativ, wäre die Geldanlage zu 25 % die bessere Wahl.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte" id="invest-teil-c">
+    <p><strong>c)</strong> <span class="zaehler">(4 Punkte)</span> Wie hoch wäre der
+    Kapitalwert bei einem Kalkulationszins von <strong>0 %</strong>? Rechnen Sie —
+    und erklären Sie in einem Satz, warum das Ergebnis anders ausfällt als in Teil b).</p>
+    <div class="antwort-zeile">
+      <label for="ic1">Kapitalwert bei 0 % in € (z. B. 5.250)</label>
+      <input type="text" id="ic1" inputmode="decimal" data-pruefer="invest|c">
+      <div class="bewertung" id="b-ic1"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('invest','c')">✅ Teil c) prüfen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="invest-ki-c-knopf" onclick="kiTeilPruefen('invest','c')">🤖 KI fragen</button>
+    <div class="bewertung nur-angemeldet" id="invest-ki-c-antwort"></div>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil c) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Was ändert sich?</h4>
+        <p>Nur der Zins: Bei 0 % bleibt jede Zahlung, wie sie ist — es wird
+        nichts abgezinst (teilen durch 1,0 ändert nichts).</p>
+        <h4>Schritt 2 — Rechnung</h4>
+        <p>9.000,00 + 6.250,00 = 15.250,00<br>
+        15.250,00 − 10.000,00 = <strong>+5.250,00 € Kapitalwert</strong></p>
+        <h4>Schritt 3 — Warum ist das mehr als in Teil b)?</h4>
+        <p>Ohne Zins verlieren die Rückflüsse nichts an Wert — die Zukunft ist
+        „genauso viel wert" wie heute. Mit 25 % Zins mussten die Barwerte dafür
+        bluten. Deshalb: je höher der Zins, desto kleiner der Kapitalwert.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte" id="invest-teil-d">
+    <p><strong>d)</strong> <span class="zaehler">(4 Punkte)</span> <strong>Interpretationsfrage:</strong><br>
+    Die Geschäftsführung fragt: „Was passiert mit dem Kapitalwert, wenn der
+    Kalkulationszins steigt?" Erklären Sie kurz, warum das so ist, und nennen
+    Sie, welche Investition dadurch weniger attraktiv wird: eine mit Rückflüssen
+    <strong>früh</strong> oder eine mit Rückflüssen <strong>spät</strong>.</p>
+    <div class="antwort-zeile">
+      <label for="id1">Ihre Antwort in eigenen Worten (2–3 Sätze genügen)</label>
+      <textarea id="id1"></textarea>
+      <div class="bewertung" id="b-id1"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('invest','d')">✅ Teil d) prüfen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="invest-ki-d-knopf" onclick="kiTeilPruefen('invest','d')">🤖 KI fragen</button>
+    <div class="bewertung nur-angemeldet" id="invest-ki-d-antwort"></div>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil d) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Der Kern</h4>
+        <p>Steigt der Zins, wird stärker abgezinst: Jede zukünftige Zahlung ist
+        dann weniger wert — der Kapitalwert <strong>sinkt</strong>.</p>
+        <h4>Schritt 2 — Wen trifft es am meisten?</h4>
+        <p>Zahlungen, die <strong>weit hinten</strong> liegen, werden am
+        stärksten abgezinst (mehrfach durch 1 + p/100 teilen!). Eine Investition
+        mit <strong>späten</strong> Rückflüssen verliert deshalb am meisten —
+        eine mit frühen Rückflüssen bleibt länger stabil.</p>
+        <blockquote>Merksatz: Hoher Zins straft die Zukunft ab. Wer sein Geld
+        früh zurückbekommt, wird weniger getroffen.</blockquote>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte">
+    <button class="btn" onclick="bewerten('invest')">✅ Antworten bewerten</button>
+    <div class="punkte" id="invest-gesamterg"></div>
+    <button class="btn aufklapp" id="invest-muster-knopf" onclick="musterUmschalten(this,'invest')">▸ Musterlösung anzeigen</button>
+    <button class="btn zweit" type="button" onclick="allesZuruecksetzen('invest')" id="invest-reset-knopf">
+      ↺ Alles zurücksetzen</button>
+    <div class="hinweis" style="margin-top:calc(.5 * var(--abstand));">
+      Für einen neuen Übungsversuch: „Alles zurücksetzen" löscht Antworten, Bewertungen,
+      Punkte und die Stoppuhr.
+    </div>
+
+    <div class="muster karte" id="invest-musterbox">
+      <h3>Musterlösung (Rechnungsschema)</h3>
+      <div class="tabellenbox">
+      <table>
+        <tr><th>Position</th><th>Rechnung</th><th class="zahl">Ergebnis</th></tr>
+        <tr><td>Anfangs-Auszahlung (heute)</td><td>—</td><td class="zahl">10.000,00 €</td></tr>
+        <tr><td>Barwert Rückfluss Jahr 1</td><td>9.000,00 / 1,25¹</td><td class="zahl">7.200,00 €</td></tr>
+        <tr><td>Barwert Rückfluss Jahr 2</td><td>6.250,00 / 1,25²</td><td class="zahl">4.000,00 €</td></tr>
+        <tr><td>= Summe der Barwerte</td><td>7.200,00 + 4.000,00</td><td class="zahl">11.200,00 €</td></tr>
+        <tr><td>= Kapitalwert</td><td>11.200,00 − 10.000,00</td><td class="zahl">+1.200,00 €</td></tr>
+        <tr><td>Kapitalwert bei 0 % (Teil c)</td><td>15.250,00 − 10.000,00</td><td class="zahl">+5.250,00 €</td></tr>
+      </table>
+      </div>
+      <p><strong>Zu Teil d):</strong> Steigt der Zins, sinkt der Kapitalwert —
+      weil jede zukünftige Zahlung stärker abgezinst wird. Am stärksten trifft
+      es Investitionen mit <strong>späten</strong> Rückflüssen: Sie werden
+      mehrfach geteilt, während frühe Rückflüsse fast unberührt bleiben.</p>
+    </div>
+  </div>
+
+  <div class="karte">
+    <h3>Meine Notiz zu dieser Aufgabe</h3>
+    <p class="hinweis">Deine eigenen Gedanken zu dieser Aufgabe — zum Beispiel, was
+    du nochmal üben willst. Die Notiz bleibt bei deinen Übungsständen gespeichert.</p>
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="notiz-invest">Deine Notiz (mehrzeilig möglich)</label>
+      <textarea id="notiz-invest"></textarea>
+    </div>
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="invest-notiz-fuell-feld">Satz für die KI — sie schreibt daraus eine kurze Notiz in das Feld oben</label>
+      <input type="text" id="invest-notiz-fuell-feld" maxlength="300">
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="invest-notiz-fuell-knopf"
+      onclick="kiAusfuellen('invest','notiz')">🤖 Mit KI ausfüllen</button>
+    <span class="speicher-hinweis" id="invest-notiz-fuell-hinweis" aria-live="polite"></span>
+    <button class="btn zweit nur-angemeldet" type="button" id="invest-notiz-knopf" onclick="notizMerken('invest')">✓ Notiz merken</button>
+    <span class="speicher-hinweis" id="invest-notiz-hinweis" aria-live="polite"></span>
+    <p class="hinweis nur-ohne-anmeldung">Notizen merken und abhaken kannst du,
+    wenn du angemeldet bist — deine Notizen folgen dann auch auf dein anderes
+    Gerät. Lesen kannst du die gemerkten Notizen trotzdem.</p>
+    <button class="btn zweit nur-ohne-anmeldung" type="button" onclick="zurAnmeldung()">Anmelden</button>
+    <div class="notiz-zeile">
+      <label for="notiz-suche-invest">In den gemerkten Notizen suchen</label>
+      <input type="text" id="notiz-suche-invest">
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="invest-notiz-umschalter"
+      onclick="notizUmschalten('invest')">Nur meine</button>
+    <p class="hinweis" id="invest-notiz-anzahl" aria-live="polite"></p>
+    <ul class="notiz-liste" id="invest-notiz-liste" hidden></ul>
+    <p class="hinweis" id="invest-notiz-leer">Noch keine Notiz gemerkt.</p>
+    <button class="btn zweit nur-angemeldet" type="button" id="invest-zusammen-knopf"
+      onclick="kiZusammenfassen('invest')">🤖 Meine Einträge zusammenfassen</button>
+    <span class="speicher-hinweis" id="invest-zusammen-hinweis" aria-live="polite"></span>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine gemerkten
+    Notizen zu diesem Thema und deinen letzten Übungsstand. Schreib keine Namen oder
+    Mail-Adressen in deine Notizen. Die Zusammenfassung ist ein Überblick — sie kann
+    etwas vergessen.</p>
+    <div class="bewertung nur-angemeldet" id="invest-zusammen-antwort"></div>
+    <p class="hinweis nur-angemeldet" id="invest-zusammen-rest" aria-live="polite"></p>
+  </div>
+
+  <div class="karte">
+    <h3>Mit KI prüfen</h3>
+    <p class="hinweis">Schreibe deine Antwort auf die Prüfungsaufgabe hier in das
+    große Feld — die KI liest sie und sagt kurz, was gut ist und was fehlt.</p>
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="invest-ki-mit-feld">Deine Antwort auf die Prüfungsaufgabe (mehrzeilig möglich)</label>
+      <textarea id="invest-ki-mit-feld" maxlength="2000"></textarea>
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="invest-ki-mit-knopf"
+      onclick="kiMitPruefen('invest')">🤖 Mit KI prüfen</button>
+    <span class="speicher-hinweis" id="invest-ki-mit-hinweis" aria-live="polite"></span>
+    <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
+    Ollama Cloud, eine Firma aus den USA. Schreib keine Namen, Mail-Adressen oder
+    anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
+    <div class="bewertung nur-angemeldet" id="invest-ki-mit-antwort"></div>
+    <p class="hinweis nur-angemeldet" id="invest-ki-mit-rest" aria-live="polite"></p>
+  </div>
+
+  <div class="karte">
+    <h3>Deine letzten Übungsstände</h3>
+    <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
+    Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
+    macht die Datenbank).</p>
+    <p class="hinweis" id="invest-staende-anzahl" aria-live="polite"></p>
+    <ul class="notiz-liste" id="invest-staende-liste" hidden></ul>
+    <p class="hinweis" id="invest-staende-leer">Noch kein Üben gespeichert.</p>
+  </div>
+</section>
+
+</div>
+
 </main>
 
 <footer>
   Version 1 · Zuschlagskalkulation · Deckungsbeitrag · Break-even (Rechnungswesen) ·
+  Finanzierung und Investition ·
   Bewertung in V1: Zahlen mit Toleranz, Text über Schlüsselwörter · Antworten und Zeit werden
   für angemeldete Personen pro Thema automatisch in der Datenbank gespeichert
   (Supabase, Tabellen person und versuch) ·
@@ -1504,7 +1935,7 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
      bevor das DOMContentLoaded-Ereignis kommt (Modul-Regel) — die Stellen
      im Skript, die es schon beim Öffnen brauchen, warten deshalb auf
      DOMContentLoaded. -->
-<script type="module" src="logik.js?v=6"></script>
+<script type="module" src="logik.js?v=7"></script>
 <script>
 /* ---------- Verbindung zur Datenbank ----------
    db ist der Client: Er spricht mit Supabase über die Adresse und den
@@ -1607,6 +2038,13 @@ var AUFGABEN = {
     gesamtpunkte: 20,
     zielMinuten: 20,
     speicherKey: 'pruefungstrainer-v1-stand-breakeven'
+  },
+  invest: {
+    felder: ['ia1','ia2','ia3','ia4','ib1','ib2','ib3','ib4','ib5','ic1','id1'],
+    maxPunkte: { a:4, b:8, c:4, d:4 },
+    gesamtpunkte: 20,
+    zielMinuten: 25,
+    speicherKey: 'pruefungstrainer-v1-stand-invest'
   }
 };
 var TEIL_LISTE = ['a','b','c','d'];
@@ -1668,7 +2106,7 @@ document.getElementById('thema').addEventListener('change', function(){
 });
 
 /* ---------- Stoppuhr — eine pro Aufgabe ---------- */
-var uhren = { zuschlag: {sek:0, timer:null}, deckung: {sek:0, timer:null}, breakeven: {sek:0, timer:null} };
+var uhren = { zuschlag: {sek:0, timer:null}, deckung: {sek:0, timer:null}, breakeven: {sek:0, timer:null}, invest: {sek:0, timer:null} };
 
 function uhrAnzeige(t){
   var u = uhren[t];
@@ -1949,11 +2387,115 @@ function checkBreakevenD(){
   return ampel('b-bd1', dErgebnis, 4, dHinweis);
 }
 
+/* ---------- Finanzierung und Investition — Prüfung ----------
+   Zahlen (Etappe 2, erfunden):
+   Barwert Teil a): 10.000 / 1,25 = 8.000 €
+   Kapitalwert Teil b): 9.000/1,25 + 6.250/1,25² − 10.000 = 7.200 + 4.000 − 10.000 = +1.200 €
+   Kapitalwert Teil c) bei 0 %: 9.000 + 6.250 − 10.000 = +5.250 €
+   Das Rechnen machen barwert und kapitalwert aus logik.js — die Seite
+   holt sich die Funktionen von dort (globalThis-Übergang). */
+
+function checkInvestA(){
+  var p = 0;
+  /* Erst die drei Angabe-Felder prüfen (leer/unverständlich → Meldung am Feld). */
+  if (zahlFeldPruefen('ia1','b-ia1','10.000 oder 10.000,00')){
+    p += ampel('b-ia1', pruefen(10000, zuZahl(document.getElementById('ia1').value), 10), 1,
+        'Richtig: Aus der Anlage 1 — die Zahlung in Jahr 1 ist 10.000,00 €.');
+  }
+  if (zahlFeldPruefen('ia2','b-ia2','25')){
+    p += ampel('b-ia2', pruefen(25, zuZahl(document.getElementById('ia2').value), 0), 1,
+        'Richtig: Aus der Anlage 1 — der Kalkulationszins ist 25 %.');
+  }
+  if (zahlFeldPruefen('ia3','b-ia3','1')){
+    p += ampel('b-ia3', pruefen(1, zuZahl(document.getElementById('ia3').value), 0), 1,
+        'Richtig: Die Zahlung liegt in Jahr 1 — die Laufzeit ist also 1.');
+  }
+  /* Die eigentliche Rechnung macht barwert aus logik.js — der Zins kommt
+     hier nur weiter, wenn er als Zahl gelesen werden konnte (Review-Hinweis 1). */
+  if (zahlFeldPruefen('ia4','b-ia4','8.000 oder 8.000,00')){
+    var zahl = zuZahl(document.getElementById('ia1').value);
+    var zins = zuZahl(document.getElementById('ia2').value);
+    var jahre = zuZahl(document.getElementById('ia3').value);
+    var ziel = barwert(zahl, zins, jahre);
+    p += ampel('b-ia4', pruefen(ziel, zuZahl(document.getElementById('ia4').value), 5), 1,
+        'Richtig: 10.000,00 / 1,25 = 8.000,00 € Barwert');
+  }
+  return p;
+}
+
+function checkInvestB(){
+  var p = 0;
+  /* Erst die vier Angabe-Felder prüfen. */
+  if (zahlFeldPruefen('ib1','b-ib1','10.000 oder 10.000,00')){
+    p += ampel('b-ib1', pruefen(10000, zuZahl(document.getElementById('ib1').value), 10), 1,
+        'Richtig: Aus der Anlage 1 — die Maschine kostet heute 10.000,00 €.');
+  }
+  if (zahlFeldPruefen('ib2','b-ib2','9.000 oder 9.000,00')){
+    p += ampel('b-ib2', pruefen(9000, zuZahl(document.getElementById('ib2').value), 10), 1,
+        'Richtig: Aus der Anlage 1 — der Rückfluss im Jahr 1 ist 9.000,00 €.');
+  }
+  if (zahlFeldPruefen('ib3','b-ib3','6.250 oder 6.250,00')){
+    p += ampel('b-ib3', pruefen(6250, zuZahl(document.getElementById('ib3').value), 10), 1,
+        'Richtig: Aus der Anlage 1 — der Rückfluss im Jahr 2 ist 6.250,00 €.');
+  }
+  if (zahlFeldPruefen('ib4','b-ib4','25')){
+    p += ampel('b-ib4', pruefen(25, zuZahl(document.getElementById('ib4').value), 0), 1,
+        'Richtig: Aus der Anlage 1 — der Kalkulationszins ist 25 %.');
+  }
+  /* Die eigentliche Rechnung macht kapitalwert aus logik.js. */
+  if (zahlFeldPruefen('ib5','b-ib5','1.200 oder −2.800')){
+    var auszahlung = zuZahl(document.getElementById('ib1').value);
+    var r1 = zuZahl(document.getElementById('ib2').value);
+    var r2 = zuZahl(document.getElementById('ib3').value);
+    var zinsB = zuZahl(document.getElementById('ib4').value);
+    var zielKw = kapitalwert(auszahlung, [r1, r2], zinsB);
+    p += ampel('b-ib5', pruefen(zielKw, zuZahl(document.getElementById('ib5').value), 5), 4,
+        'Richtig: 9.000/1,25 + 6.250/1,25² − 10.000 = 7.200 + 4.000 − 10.000 = +1.200 € — positiv, die Investition lohnt sich');
+  }
+  return p;
+}
+
+function checkInvestC(){
+  if (zahlFeldPruefen('ic1','b-ic1','5.250 oder 5.250,00')){
+    /* kapitalwert mit Zins 0: Die Barwerte sind die Zahlungen selbst. */
+    var ziel0 = kapitalwert('10.000 €', ['9.000 €', '6.250 €'], 0);
+    return ampel('b-ic1', pruefen(ziel0, zuZahl(document.getElementById('ic1').value), 5), 4,
+        'Richtig: 9.000 + 6.250 − 10.000 = +5.250 € — bei 0 % wird nichts abgezinst');
+  }
+  return 0;
+}
+
+function checkInvestD(){
+  var rohAntwort = document.getElementById('id1').value || '';
+  if (rohAntwort.trim() === ''){
+    fehlerAmFeld('b-id1', 'Das Feld ist leer — schreibe deine Antwort in eigenen Sätzen: '
+        + 'was passiert mit dem Kapitalwert bei steigendem Zins UND welche Investition '
+        + 'wird weniger attraktiv (frühe oder späte Rückflüsse).');
+    return 0;
+  }
+  var schluessel = [
+    'sinkt','kleiner','weniger','fällt','niedriger','abgezins','stärker','höher',
+    'spät','früh','zukunft','barwert','kapi'
+  ];
+  /* Das Suchen der Stichworte und das Urteil macht textBewerten in logik.js. */
+  var bew = textBewerten(rohAntwort, schluessel);
+  var dErgebnis = bew.ergebnis, dHinweis;
+  if (dErgebnis === 'ok'){
+    dHinweis = 'Deine Erklärung ist erkennbar (z. B.: ' + bew.treffer.slice(0,4).join(', ') + ').';
+  } else if (dErgebnis === 'nah'){
+    dHinweis = 'Ein Baustein fehlt: Kapitalwert SINKT bei steigendem Zins — und späte Rückflüsse werden stärker getroffen als frühe.';
+  } else {
+    dHinweis = 'Nichts erkannt — denke an: steigender Zins → stärker abzinsen → Kapitalwert sinkt; späte Rückflüsse leiden am meisten.';
+  }
+  return ampel('b-id1', dErgebnis, 4, dHinweis);
+}
+
 /* ---------- Wer prüft was? (Thema → Teilaufgabe) ---------- */
 var PRUEFER = {
   zuschlag: { a: checkZuschlagA, b: checkZuschlagB, c: checkZuschlagC, d: checkZuschlagD },
   deckung:  { a: checkDeckungA,  b: checkDeckungB,  c: checkDeckungC,  d: checkDeckungD },
-  breakeven:{ a: checkBreakevenA, b: checkBreakevenB, c: checkBreakevenC, d: checkBreakevenD }
+  breakeven:{ a: checkBreakevenA, b: checkBreakevenB, c: checkBreakevenC, d: checkBreakevenD },
+  invest:   { a: checkInvestA, b: checkInvestB, c: checkInvestC, d: checkInvestD }
 };
 
 /* ---------- Fortschritts-Zeile (über der Aufgabe) ----------
@@ -2261,6 +2803,15 @@ var KI_AUFGABE = {
       c: 'Die Fixkosten steigen um 18.000,00 € im Monat (automatische Montagestraße), Preis und variable Kosten ändern sich nicht. Berechnen Sie die neue Break-even-Menge pro Monat.',
       d: 'Wie kann die Break-even-Menge ohne Qualitätsverlust gesenkt werden? Nennen Sie zwei Möglichkeiten und erklären Sie kurz, warum jeweils die Schwelle sinkt.'
     }
+  },
+  invest: {
+    grundlagen: 'Abpackmaschine Paketa 5 der Südpack Verpackungswerke GmbH. Anlage 1: Anfangs-Auszahlung heute 10.000,00 €, Rückfluss Jahr 1: 9.000,00 €, Rückfluss Jahr 2: 6.250,00 €, Kalkulationszins 25 %.',
+    fragen: {
+      a: 'Berechnen Sie den Barwert der Zahlung in Jahr 1 (10.000,00 €) bei einem Kalkulationszins von 25 %.',
+      b: 'Berechnen Sie den Kapitalwert der Maschine und sagen Sie, ob sich die Investition lohnt.',
+      c: 'Wie hoch wäre der Kapitalwert bei einem Kalkulationszins von 0 %? Erklären Sie, warum das Ergebnis anders ausfällt als in Teil b).',
+      d: 'Was passiert mit dem Kapitalwert, wenn der Kalkulationszins steigt? Welche Investition wird dadurch weniger attraktiv: eine mit frühen oder eine mit späten Rückflüssen?'
+    }
   }
 };
 
@@ -2270,7 +2821,8 @@ var KI_AUFGABE = {
 var TEIL_FELDER = {
   zuschlag:  { a: ['a1','a2'],       b: ['b1','b2'],       c: ['c1'],     d: ['d1'] },
   deckung:   { a: ['da1','da2'],     b: ['db1','db2','db3'], c: ['dc1'],  d: ['dd1'] },
-  breakeven: { a: ['ba1','ba2'],     b: ['bb1','bb2'],     c: ['bc1'],    d: ['bd1'] }
+  breakeven: { a: ['ba1','ba2'],     b: ['bb1','bb2'],     c: ['bc1'],    d: ['bd1'] },
+  invest:    { a: ['ia1','ia2','ia3','ia4'], b: ['ib1','ib2','ib3','ib4','ib5'], c: ['ic1'], d: ['id1'] }
 };
 
 /* ---------- KI-Knopf an der Teilaufgabe ----------
@@ -2834,7 +3386,7 @@ function standAnwenden(thema, stand){
    Vorgabe im Feld. */
 
 var NOTIZ_LISTE_ANZAHL = 10;   /* so viele gemerkte Notizen zeigt die Liste */
-var NOTIZ_THEMEN = ['zuschlag', 'deckung', 'breakeven'];
+var NOTIZ_THEMEN = ['zuschlag', 'deckung', 'breakeven', 'invest'];
 
 /* ---------- Umschalter über der Liste (Alle ↔ Nur meine) ----------
    „Alle" zeigt jede gemerkte Notiz des Themas (Lesen darf laut Hausregeln
@@ -3195,7 +3747,8 @@ var STANDE_LISTE_ANZAHL = 5;   /* so viele Übungsstände zeigt die Liste */
 var THEMA_NAMEN = {
   zuschlag: 'Zuschlagskalkulation',
   deckung: 'Deckungsbeitrag',
-  breakeven: 'Break-even'
+  breakeven: 'Break-even',
+  invest: 'Finanzierung und Investition'
 };
 
 function staendeLaden(thema){
@@ -3301,7 +3854,7 @@ document.querySelectorAll('.antwort-zeile input, .antwort-zeile textarea').forEa
    bleiben, der längst im Feld liegt. */
 [['-fuell-feld','-fuell-status'],['-notiz-fuell-feld','-notiz-fuell-hinweis']]
   .forEach(function(paare){
-    ['zuschlag','deckung','breakeven'].forEach(function(thema){
+    ['zuschlag','deckung','breakeven','invest'].forEach(function(thema){
       var feld = document.getElementById(thema + paare[0]);
       var meldung = document.getElementById(thema + paare[1]);
       if (feld && meldung){

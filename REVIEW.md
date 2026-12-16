@@ -4,6 +4,46 @@ Neue Reviews kommen oben in die Datei. Die Spalte Entscheidung bleibt leer und w
 
 ---
 
+## Review vom 16.12.2026 — Tag 10, Seite „Finanzierung und Investition" in index.html (Station ③)
+
+Neu: Der vierte Themen-Bereich `invest` in index.html — Dropdown-Eintrag, drei Reiter (Nachlesen/Formeln/Bearbeiten), Aufgabe „Abpackmaschine Paketa 5" (erfundene Daten: 10.000 € Auszahlung, Rückflüsse 9.000/6.250 €, Zins 25 %) mit Teilen a–d, Stoppuhr, „Mit KI ausfüllen", KI-Fragen-Knöpfe, Musterlösung, Notiz-Bereich, „Mit KI prüfen", Übungsstände-Liste. Verdrahtet in AUFGABEN (11 Felder, 20 Punkte, zielMinuten 25, eigener speicherKey), uhren, PRÜFER (vier check-Funktionen — sie nutzen die fertigen Rechner `barwert`/`kapitalwert` aus logik.js, wie im Review-Hinweis 1 von eben versprochen), TEIL_FELDER, KI_AUFGABE, NOTIZ_THEMEN, THEMA_NAMEN und der Ausfüll-Hinweis-Liste. Alle 118 Tests grün; alle 4 Skript-Blöcke und logik.js syntaxgeprüft. **Datenbank:** SQL-Block 17 in datenbank.sql (thema „invest" in den Prüfungen von versuch und notiz + notiz-Eintrag-Policy; mehrfach ausführbar) — muss von dir im SQL-Editor ausgeführt werden, sonst kann die neue Seite nicht speichern. TESTS.md bleibt unverändert (Fall 22 und 23 werden mit dieser Seite sichtbar).
+
+### Findings
+
+| Nr | Fund | Datei und Zeile | Schwere | Vorschlag | Entscheidung |
+|----|------|-----------------|---------|-----------|--------------|
+| 1 | Ohne ausgeführten SQL-Block 17 lehnt die Datenbank Übungsstände und Notizen zum Thema `invest` ab — die Seite sieht man zwar, aber „✓ gespeichert" scheitert mit Datenbank-Fehler. | datenbank.sql, Block 17 | muss | Block 17 im SQL-Editor ausführen (steht nur bereit, ich führe ihn nie selbst aus). | (offen) |
+| 2 | Die Prüfer von Teil a) und b) rechnen den Zielwert aus **denselben Feldern**, die die Person ausfüllt — tippt sie überall plausible Zahlen ein, sind die vier Angabe-Felder automatisch „richtig" und nur das Ergebnis-Feld entscheidet. Das ist Absicht (die Angabefelder zählen je 1 Punkt, das Ergebnis trägt die restlichen), macht aber die Punkte-Summe weich, wenn jemand Angabewerte bewusst falsch einträgt. | index.html, checkInvestA/checkInvestB | Hinweis | So lassen — wie bei allen Themen sind Angabe-Felder Teil der Prüfung; die Musterlösung zeigt die richtigen Zahlen. | (offen) |
+
+### Was gut war
+
+- Keine Schlüssel, Passwörter oder E-Mail-Adressen im Code; Beispieldaten erfunden (Südpack, Paketa 5).
+- Nur vorhandene Bausteine und Tokens — keine neuen Komponenten, keine festen Farbwerte; Sperr-Karte, Stoppuhr, KI-Blöcke und Listen wie in den drei alten Themen.
+- Die Rechen-Logik bleibt in logik.js (barwert/kapitalwert) — die Seite ruft sie nur auf (Review-Follow-up).
+- Kein bestehender Test geändert; 118/118 grün; script-Tag bleibt ?v=7 (logik.js selbst wurde nicht verändert).
+- SQL-Block 17 mehrfach ausführbar und nur in datenbank.sql (Ausführung bleibt bei dir).
+
+---
+
+## Review vom 16.12.2026 — Tag 10, erste Rechnungen für das neue Thema Finanzierung und Investition (barwert und kapitalwert in logik.js)
+
+Neu: `barwert` und `kapitalwert` in logik.js (reine Funktionen zur dynamischen Investitionsrechnung; `barwert` zinst eine Zahlung auf heute ab, `kapitalwert` zählt die Barwerte der Rückflüsse zusammen und zieht die Anfangs-Auszahlung ab — beide lesen deutsche Zahlenformate mit der vorhandenen `zuZahl`), am globalThis-Übergang angemeldet. 9 neue Tests (4 zu `barwert`, 5 zu `kapitalwert`) in tests/logik.test.js (zusammen 118, alle grün; der Test war zuerst rot mit „barwert is not a function"). TESTS.md Fall 22 und 23 (je sichtbar, Laptop/Handy offen), script-Tag auf `?v=7`. Fall 22 und 23 beschreiben Seiten, die es in index.html **noch nicht gibt** — sie kommen im nächsten Schritt des Kreislaufs. Geprüft mit `git diff`.
+
+### Findings
+
+| Nr | Fund | Datei und Zeile | Schwere | Vorschlag | Entscheidung |
+|----|------|-----------------|---------|-----------|--------------|
+| 1 | `barwert` prüft nur die Zahlung, nicht den Zins: Bei einem unverständlichen Zins-Text (z. B. `NaN` statt einer Zahl) rechnet sie mit `(zinsProzent \|\| 0)` still mit 0 % weiter — die Antwort wirkt richtig, ist aber ohne Zins gerechnet. Die App übergibt den Zins bisher noch gar nicht (die Seite fehlt); beim Anschließen muss der Zins vorher geprüft werden. | logik.js, Funktion `barwert` | Hinweis | So lassen — die Prüfung der Eingabefelder macht die Seite (wie überall: `zahlFeldPruefen`), nicht die reine Rechnung. | (offen) |
+
+### Was gut war
+
+- Keine Schlüssel, Passwörter oder E-Mail-Adressen im Commit.
+- Test zuerst: Der Fall stand in tests/logik.test.js und war rot, bevor logik.js angefasst wurde; der Test wurde danach nicht verändert.
+- Reine Funktion ohne Bildschirm und Netz, netzfrei, datumsfrei; `zuZahl` wird wiederverwendet statt neu gebaut.
+- script-Tag auf `?v=7` nach der logik.js-Änderung (Frisch-Link-Praxis).
+
+---
+
 ## Review vom 14.12.2026 — KI-Rückmeldungen im Übungsstand speichern (logik.js + index.html)
 
 Neu: `kiKaestenSammeln` und `kiKaestenAnwenden` in logik.js (reine Funktionen), in index.html an vier Stellen angeschlossen (Sammeln nach jeder fertigen KI-Antwort in `kiTeilPruefen`, mit Speicher-Anstoß; Teil `ki` im Stand-JSON in `speichern`; Wiederherstellen in `standAnwenden`; Leeren in `ansichtLeeren` mit `delete kiStandFrisch[thema]`). Nur fertige, gelungene Antworten werden gemerkt — „Die KI denkt …" und Fehler-Meldungen (rote Randfarbe) nie. 7 neue Tests (zusammen 109, alle grün), TESTS.md Fall 21, script-Tag auf `?v=6`. Keine Datenbank-Änderung: Der Teil `ki` liegt im bestehenden JSON der Spalte `stand` (Tabelle `versuch`, Hausregeln unverändert). DATEN.md Ding 2 aktualisiert (alter Hinweis „KI-Bewertungen werden nicht gespeichert" ist damit erledigt). Geprüft mit `git diff`; Syntax-Check: logik.js und alle 4 Skript-Blöcke fehlerfrei.

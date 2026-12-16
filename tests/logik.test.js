@@ -818,3 +818,71 @@ test('kiKaestenAnwenden zählt 0 bei leerem Stand und fehlender setzen-Funktion'
   assert.equal(kiKaestenAnwenden(undefined, function(){ }), 0);
   assert.equal(kiKaestenAnwenden({ a: { text: 'Text' } }, null), 0);
 });
+
+/* ================================================================
+   barwert — eine Zahlung aus der Zukunft auf heute abzinsen
+   (die erste reine Rechnung des neuen Themas „Finanzierung und
+   Investition", dynamische Investitionsrechnung).
+   Alle Zahlen sind erfunden und so gewählt, dass sie exakt aufgehen;
+   kein Netz, kein heutiges Datum, kein Bildschirm.
+   ================================================================ */
+
+test('barwert liest den Text über zuZahl und zinst "10.000 €" in 1 Jahr bei 25 % auf heute ab: 8.000', async () => {
+  const { barwert } = await logikLaden;
+  assert.equal(barwert('10.000 €', 25, 1), 8000);
+});
+
+test('barwert zinst über zwei Jahre: "10.000 €" in 2 Jahren bei 25 % werden 6.400', async () => {
+  const { barwert } = await logikLaden;
+  assert.equal(barwert('10.000 €', 25, 2), 6400);
+});
+
+test('barwert lässt die Zahlung bei Zins 0 unverändert', async () => {
+  const { barwert } = await logikLaden;
+  assert.equal(barwert('10.000 €', 0, 3), 10000);
+});
+
+test('barwert gibt NaN für unverständliche und fehlende Eingaben', async () => {
+  const { barwert } = await logikLaden;
+  assert.ok(Number.isNaN(barwert('viel', 5, 1)));
+  assert.ok(Number.isNaN(barwert(null, 5, 1)));
+  assert.ok(Number.isNaN(barwert(undefined, 5, 1)));
+});
+
+/* ================================================================
+   kapitalwert — Kapitalwertmethode: die Barwerte der Rückflüsse
+   zusammenzählen und die Anfangs-Auszahlung abziehen (zweite
+   Rechnung des neuen Themas „Finanzierung und Investition“).
+   Die Rückflüsse kommen als Liste von Texten, einer je Jahr —
+   die erste Zahl gehört zu Jahr 1. Alle Zahlen sind erfunden und
+   so gewählt, dass sie exakt aufgehen; kein Netz, kein heutiges
+   Datum, kein Bildschirm.
+   ================================================================ */
+
+test('kapitalwert rechnet Barwerte der Rückflüsse minus Auszahlung: 10.000, Rückflüsse 9.000 und 6.250, Zins 25 % ergibt +1.200', async () => {
+  const { kapitalwert } = await logikLaden;
+  assert.equal(kapitalwert('10.000 €', ['9.000 €', '6.250 €'], 25), 1200);
+});
+
+test('kapitalwert ist genau 0, wenn die abgezinsten Rückflüsse die Auszahlung genau decken (12.500 bei 25 %)', async () => {
+  const { kapitalwert } = await logikLaden;
+  assert.equal(kapitalwert('10.000 €', ['12.500 €'], 25), 0);
+});
+
+test('kapitalwert wird negativ, wenn die Auszahlung überwiegt — die Investition lohnt sich nicht (−2.800)', async () => {
+  const { kapitalwert } = await logikLaden;
+  assert.equal(kapitalwert('10.000 €', ['9.000 €'], 25), -2800);
+});
+
+test('kapitalwert zinst bei Zins 0 nicht ab: Rückflüsse zusammen minus Auszahlung', async () => {
+  const { kapitalwert } = await logikLaden;
+  assert.equal(kapitalwert('10.000 €', ['4.000 €', '4.000 €', '4.000 €'], 0), 2000);
+});
+
+test('kapitalwert gibt NaN für unverständliche und fehlende Eingaben', async () => {
+  const { kapitalwert } = await logikLaden;
+  assert.ok(Number.isNaN(kapitalwert('viel', ['5.000 €'], 5)));
+  assert.ok(Number.isNaN(kapitalwert('10.000 €', ['9.000 €', 'viel'], 5)));
+  assert.ok(Number.isNaN(kapitalwert('10.000 €', null, 5)));
+  assert.ok(Number.isNaN(kapitalwert('10.000 €', [], 5)));
+});

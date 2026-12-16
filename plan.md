@@ -1,21 +1,58 @@
-# plan.md — Punkt: Stand aller drei Themen bleibt erhalten
+# plan.md — Landkarte für Tag 10: Bauen mit Netz (16.12.2026)
 
-**Punkt von heute:** Antworten, Ampel, Punkte und die laufende Stoppuhr bleiben
-bei allen drei Themen erhalten — beim Wechsel im Browser und beim Neuladen.
+Der alte Punkt in dieser Datei („Stand aller drei Themen bleibt erhalten",
+6.12.2026) ist längst fertig — er liegt im Git-Verlauf. Hier liegt jetzt
+die Landkarte für heute.
 
-**Lage (6.12.2026):** Der letzte Commit (1b9b85b) hat das Herzstück schon
-gebaut: `themaWechseln()` ruft für jedes Thema `laden()` auf, das Antworten,
-Ampeln, Punkte, Gesamtergebnis und Stoppuhr-Zustand zurückholt. Die Schritte
-heute prüfen das durch („Fertig ist er, wenn: Test") und schließen Lücken, die
-sich beim Testen zeigen.
+**Die Karte von heute:** Etappe 2 und 3 ausbauen — die zwei Themen, die
+nach dem Rechnungswesen kommen. Jeder Schritt durchläuft denselben
+Kreislauf:
 
-## Die Schritte
+    1. Test zuerst    — der Fall steht in TESTS.md, der Test ist rot
+    2. Bauen          — ich baue nur diesen Schritt
+    3. Grün und live — alle Tests grün, Commit, hochladen, Rauchtest
+    ↺ und dann der nächste Schritt
 
-1. **Test „Themenwechsel ohne Neuladen":** Im Reiter Bearbeiten von Thema 1 (Zuschlagskalkulation) eine Zahl tippen und „Auswerten" drücken, dann über das Dropdown zu Thema 2 und zurück wechseln — Antwort, Ampel und Punkte müssen unverändert da sein.
-2. **Test „laufende Stoppuhr beim Wechsel":** Die Stoppuhr von Thema 1 laufen lassen, zu Thema 2 wechseln und wieder zurück — die Uhr darf nicht auf 0 fallen und nicht doppelt so schnell laufen; ein Wechsel darf sie aber auch nicht stoppen.
-3. **Test „Neuladen bei allen drei Themen":** Die Seite neu laden und alle drei Themen der Reihe nach besuchen — bei jedem Thema müssen Antworten, Ampel, Punkte und der Uhrstand (auch „läuft gerade") zurückkommen.
-4. **Lücken schließen:** Alles, was in den Tests 1–3 abweicht, in kleinen Änderungen an `index.html` reparieren — jeder Fix direkt danach in der App an derselben Stelle nachprüfen.
+**Hochladen geht nur mit deinem Ja.** An den Knackpunkten ④ und ⑦ frage
+ich dich vorher.
 
-**Fertig ist der Punkt, wenn:** Alle drei Tests fehlerfrei durchlaufen — dann steht der Punkt aus der Aufgabe ganz.
+## Die Landkarte
 
-Jeder Schritt dauert höchstens 45 Minuten.
+START — Tag 9 ist fertig (14.12.2026): 109 Tests grün, alles live.
+   │
+   ①  Die Barwert-Rechnung in logik.js (Etappe 2)         ✅ fertig
+   │    Test zuerst: 4 Fälle waren rot, dann gebaut.
+   │    Noch offen: dein Entscheid im Review, Commit mit ④ zusammen.
+   │
+   ②  Die Kapitalwert-Rechnung in logik.js                ✅ fertig
+   │    Fall 23 und 5 Tests waren zuerst rot, dann gebaut.
+   │    Alle 118 Tests grün. Review und Commit mit ④ zusammen.
+   ▼
+   ③  Die Seite „Finanzierung und Investition“            ✅ fertig
+   │    Eintrag im Dropdown, drei Reiter, Aufgabe a–d mit Feldern
+   │    und Prüfern — die Fälle 22 und 23 werden damit sichtbar.
+   │    SQL-Block 17 (thema „invest“) liegt in datenbank.sql bereit —
+   │    Ausführung nur durch dich im SQL-Editor, sonst kein Speichern.
+   ▼  ← DU BIST HIER
+   ④  Grün und live — Etappe 2                            ❗ ich frage dich
+   │    Commit, hochladen, Rauchtest, Fall 22 und 23 am Laptop abhaken.
+   ▼
+   ⑤  Die Rechnung zur Bestellmenge in logik.js (Etappe 3) ⬜ offen
+   │    Mein Vorschlag: die optimale Bestellmenge. Test zuerst rot.
+   ▼
+   ⑥  Die Seite „Material, Produktion und Absatz“          ⬜ offen
+   │    Wie ③ — ein neuer Fall in TESTS.md.
+   ▼
+   ⑦  Grün und live — Etappe 3                             ❗ ich frage dich
+   │    Commit, hochladen, Rauchtest, neuer Fall am Laptop abgehakt.
+   ▼
+ZIEL — Beide neuen Themen stehen im Dropdown. Alle Tests laufen grün,
+       die neuen Fälle in TESTS.md sind abgehakt, das Bautagebuch
+       für Tag 10 ist fertig geschrieben.
+
+**Wenn die Zeit nicht reicht** (die Karte sagt: ca. 2 Stunden):
+dann werden ① bis ④ zu Ende geführt — Etappe 2 zuerst. Die Stationen
+⑤ bis ⑦ rutschen auf den nächsten Tag.
+
+**Nebenbei offen von Tag 9:** Fall 21 auch auf dem Handy abhaken, wenn
+die App gerade ohnehin geprüft wird.

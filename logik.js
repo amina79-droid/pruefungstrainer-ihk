@@ -447,6 +447,45 @@ export function kiKaestenAnwenden(gespeichert, setzen){
   return zahl;
 }
 
+/* ---------- Barwert: eine Zahlung aus der Zukunft auf heute abzinsen ---------- */
+
+/* Die erste Rechnung des neuen Themas „Finanzierung und Investition“
+   (dynamische Investitionsrechnung): Was ist eine Zahlung, die in
+   n Jahren kommt, **heute** wert — wenn der Zins p % im Jahr beträgt?
+   Der Zahlungs-Text wird mit zuZahl gelesen (deutsches Zahlenformat:
+   „10.000 €“ → 10000). Der Zins kommt als Zahl in Prozent (25 heißt
+   25 %), die Laufzeit als Zahl der Jahre. Bei Zins 0 bleibt die
+   Zahlung, wie sie ist; eine unverständliche Zahlung gibt NaN. */
+export function barwert(zahlungsText, zinsProzent, jahre){
+  var zahlung = zuZahl(zahlungsText);
+  if (Number.isNaN(zahlung)) return NaN;
+  var faktor = 1 + (zinsProzent || 0) / 100;
+  return zahlung / Math.pow(faktor, jahre || 0);
+}
+
+/* ---------- Kapitalwert: lohnt sich die Investition? ---------- */
+
+/* Die zweite Rechnung des neuen Themas „Finanzierung und Investition“:
+   die Barwerte aller künftigen Rückflüsse zusammenzählen und davon die
+   Anfangs-Auszahlung abziehen. Ein positiver Kapitalwert heißt: Die
+   Investition bringt mehr als der Zins verlangt — sie lohnt sich.
+   Null heißt genau die verlangte Verzinsung, negativ lohnt sich nicht.
+   Die Rückflüsse kommen als Liste von Texten, einer je Jahr — die
+   erste Zahl gehört zu Jahr 1. Ist eine Zahl unverständlich oder die
+   Liste leer oder fehlend, kommt NaN zurück. */
+export function kapitalwert(auszahlungText, rueckflussTexte, zinsProzent){
+  var auszahlung = zuZahl(auszahlungText);
+  if (Number.isNaN(auszahlung)) return NaN;
+  if (!Array.isArray(rueckflussTexte) || rueckflussTexte.length === 0) return NaN;
+  var summe = 0;
+  for (var i = 0; i < rueckflussTexte.length; i++){
+    var b = barwert(rueckflussTexte[i], zinsProzent, i + 1);
+    if (Number.isNaN(b)) return NaN;
+    summe += b;
+  }
+  return summe - auszahlung;
+}
+
 /* ================================================================
    Der Übergang für die App im Browser
    ================================================================
@@ -477,4 +516,6 @@ if (typeof globalThis !== 'undefined'){
   globalThis.nurMeineZeilen = nurMeineZeilen;
   globalThis.kiKaestenSammeln = kiKaestenSammeln;
   globalThis.kiKaestenAnwenden = kiKaestenAnwenden;
+  globalThis.barwert = barwert;
+  globalThis.kapitalwert = kapitalwert;
 }

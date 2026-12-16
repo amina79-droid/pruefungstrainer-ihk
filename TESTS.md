@@ -6,7 +6,7 @@ einem ✗ schreibst du mir die Nummer und deine Beobachtung — dann schaue ich
 mir den Fall an.
 
 **Live-Adresse:** https://pruefungstrainer-ihk.vercel.app/
-Falls der Browser eine alte Kopie zeigt, hänge `?frisch=20261214` an.
+Falls der Browser eine alte Kopie zeigt, hänge `?frisch=20261216` an.
 
 **Konten für die Tests:** Konto A und Konto B sind erfundene Testkonten,
 die du selbst vor den Tests anlegst (Knopf „Konto anlegen" oben in der App).
@@ -55,6 +55,8 @@ Stand 14.12.2026: alle 109 Tests grün.
 | 19 | Sichtbar (seit 14.12.2026): Wenn ich mit Konto A mehrere Notizen an verschiedenen Tagen merke und die Liste ansehe (auch nachdem ich zwischendurch eine neue gemerkt habe) | dann steht die neueste Notiz oben und die ältesten darunter — die Liste ist nach Datum sortiert, neueste zuerst; bei gleicher Minute zählt der spätere Eintrag als neuerer |
 | 20 | Sichtbar (seit 14.12.2026): Wenn ich mit Konto A angemeldet bin, den Umschalter „Nur meine" drücke und Konto B vorher eigene Notizen und Übungsstände gemerkt hat | dann zeigt die Notizliste nur noch Einträge von Konto A (mit „von dir") und die Liste „Deine Übungsstände" nur die Stände von Konto A — nichts von Konto B; beim Umschalten auf „Alle" erscheinen fremde Einträge wieder, mit dem Anzeigenamen der Besitzerin, nie mit einer E-Mail-Adresse |
 | 18 | Freundliche Fehler-Sätze (seit 14.12.2026, Funktion `fehlerText` in logik.js): erfundene Fehler — kein Netz („Failed to fetch"), Timeout (AbortError), pausierte Datenbank, Hausregel-Code 42501, ungültige Eingabe (22P02/23514), unbekannter Fehler, Fehler mit Schlüssel im Text | Je Fall ein kurzer Satz in einfacher Sprache („Keine Verbindung…", „Das darfst du nicht…", …); Schlüssel und technische Details stehen nie im Satz; App zeigt den Satz am Hinweis-Ort und das Eingetippte bleibt im Feld |
+| 22 | Sichtbar (seit 16.12.2026, Tag 10): Wenn ich im neuen Thema **Finanzierung und Investition** bei der Barwert-Aufgabe (Teil a) ins Feld **10.000 €** (Zahlung in 1 Jahr), den Zins **25** und die Laufzeit **1** eintippe und „✅ Teil a) prüfen" klicke | dann wird die Antwort als richtig bewertet (Barwert 8.000), die Ampel ist grün, und die Punkte erscheinen | | |
+| 23 | Sichtbar (seit 16.12.2026, Tag 10): Wenn ich im neuen Thema **Finanzierung und Investition** bei der Kapitalwert-Aufgabe (Teil b) die Anfangs-Auszahlung **10.000 €**, die Rückflüsse **9.000 €** (Jahr 1) und **6.250 €** (Jahr 2) sowie den Zins **25** eintippe und „✅ Teil b) prüfen" klicke | dann wird die Antwort als richtig bewertet (Kapitalwert +1.200 — die Investition lohnt sich), die Ampel ist grün, und die Punkte erscheinen | | |
 
 ---
 

@@ -745,3 +745,39 @@ create policy ki_nutzung_eintragen on public.ki_nutzung
 -- löscht die Policies dieses Laufes beim nächsten Lauf wieder und legt
 -- sie neu an — der ganze Block läuft also mehrmals ohne Fehler durch.
 -- ------------------------------------------------------------------
+
+-- ------------------------------------------------------------------
+-- Block 17 (16. Dezember 2026, Tag 10): Neues Thema „invest"
+-- (Finanzierung und Investition) in den Hausregeln erlauben. Bisher
+-- erlaubten die Prüfung (check) nur ('zuschlag', 'deckung',
+-- 'breakeven') — ohne diesen Block weist die Datenbank Zeilen mit
+-- thema = 'invest' ab und die neue Seite kann nicht speichern.
+-- Mehrfach ausführbar: Erst die alte Prüfung wegnehmen, dann die
+-- neue (mit dem vierten Thema) setzen.
+-- ------------------------------------------------------------------
+alter table public.versuch
+  drop constraint if exists versuch_thema_check;
+alter table public.versuch
+  add constraint versuch_thema_check
+  check (thema in ('zuschlag', 'deckung', 'breakeven', 'invest'));
+
+alter table public.notiz
+  drop constraint if exists notiz_thema_check;
+alter table public.notiz
+  add constraint notiz_thema_check
+  check (thema in ('zuschlag', 'deckung', 'breakeven', 'invest'));
+
+-- Die Eintragen-Policies von notiz prüfen das Thema ebenfalls (with
+-- check) — auch sie werden auf die vier Themen erweitert.
+drop policy if exists notiz_eintragen on public.notiz;
+create policy notiz_eintragen on public.notiz
+  for insert
+  to anon, authenticated
+  with check (person_kennung ~ '^person-[0-9]{4}$'
+              and thema in ('zuschlag', 'deckung', 'breakeven', 'invest')
+              and notiz is not null
+              and length(trim(notiz)) > 0);
+-- Hinweis zur Mehrfach-Ausführung: „drop constraint if exists" nimmt
+-- die alte Prüfung weg und „add constraint" setzt sie mit dem vierten
+-- Thema neu — der Block läuft also mehrmals ohne Fehler durch.
+-- ------------------------------------------------------------------

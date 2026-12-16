@@ -22,3 +22,23 @@ Eigene Verbesserung:
 README Anmeldung und Datenschutz: ✓ · Leck-Check: ✓
 
 Hier hänge ich: nirgends
+
+## Tag 9 · Testen · Prüfungstrainer IHK (14.12.2026)
+
+Live-Adresse: https://pruefungstrainer-ihk.vercel.app
+GitHub: https://github.com/amina79-droid/pruefungstrainer-ihk
+Hausregeln: Lesen: alle · Eintragen: nur Angemeldete · Ändern: nur der Besitzer · Löschen: nur der Besitzer
+
+Gebaut: Heute (14.12.2026) habe ich die App gegen Fehler geschützt und das Testen eingerichtet. Fehlermeldungen zeigen jetzt freundliche Sätze ohne technische Details, und die Listen zeigen die neuesten Einträge zuerst sowie wirklich nur meine eigenen. Der Test für ein unmögliches Datum (31.04.) war zuerst rot und deckte damit einen echten Fehler auf, den ich repariert habe. Im README steht der neue Abschnitt „So testest du die App", und auf GitHub läuft bei jedem Hochladen automatisch „node --test". Zuletzt werden gute Antworten der KI im Übungsstand gespeichert: Nach dem Neuladen stehen sie noch da und lassen sich mit einem Kopier-Knopf zurück in die Übung holen.
+
+Fehler mit Test zuerst repariert: 1 (unmögliches Datum 31.04., am 14.12.2026)
+Automatische Tests: 109 grün (node --test)
+Testplan TESTS.md: Fälle 18 bis 21 neu · Fall 21 auf dem Laptop ✓
+Code Review: REVIEW.md, jeder Fund entschieden ✓
+Prüfprogramm Hausregeln: Alles richtig ✓
+Drei Grenzfälle mehr: live ✓
+Fehler freundlich: live ✓
+Eigene Prüfung: Die Liste ist nach Datum sortiert. „Nur meine" zeigt wirklich nur meine. (live ✓)
+README So testest du die App: ✓ · Leck-Check: ✓
+
+Hier hänge ich: nirgends — nur Fall 21 fehlt noch auf dem Handy.

@@ -12,8 +12,8 @@ Neu: Der vierte Themen-Bereich `invest` in index.html — Dropdown-Eintrag, drei
 
 | Nr | Fund | Datei und Zeile | Schwere | Vorschlag | Entscheidung |
 |----|------|-----------------|---------|-----------|--------------|
-| 1 | Ohne ausgeführten SQL-Block 17 lehnt die Datenbank Übungsstände und Notizen zum Thema `invest` ab — die Seite sieht man zwar, aber „✓ gespeichert" scheitert mit Datenbank-Fehler. | datenbank.sql, Block 17 | muss | Block 17 im SQL-Editor ausführen (steht nur bereit, ich führe ihn nie selbst aus). | (offen) |
-| 2 | Die Prüfer von Teil a) und b) rechnen den Zielwert aus **denselben Feldern**, die die Person ausfüllt — tippt sie überall plausible Zahlen ein, sind die vier Angabe-Felder automatisch „richtig" und nur das Ergebnis-Feld entscheidet. Das ist Absicht (die Angabefelder zählen je 1 Punkt, das Ergebnis trägt die restlichen), macht aber die Punkte-Summe weich, wenn jemand Angabewerte bewusst falsch einträgt. | index.html, checkInvestA/checkInvestB | Hinweis | So lassen — wie bei allen Themen sind Angabe-Felder Teil der Prüfung; die Musterlösung zeigt die richtigen Zahlen. | (offen) |
+| 1 | Ohne ausgeführten SQL-Block 17 lehnt die Datenbank Übungsstände und Notizen zum Thema `invest` ab — die Seite sieht man zwar, aber „✓ gespeichert" scheitert mit Datenbank-Fehler. | datenbank.sql, Block 17 | muss | Block 17 im SQL-Editor ausführen (steht nur bereit, ich führe ihn nie selbst aus). | (erledigt) |
+| 2 | Die Prüfer von Teil a) und b) rechnen den Zielwert aus **denselben Feldern**, die die Person ausfüllt — tippt sie überall plausible Zahlen ein, sind die vier Angabe-Felder automatisch „richtig" und nur das Ergebnis-Feld entscheidet. Das ist Absicht (die Angabefelder zählen je 1 Punkt, das Ergebnis trägt die restlichen), macht aber die Punkte-Summe weich, wenn jemand Angabewerte bewusst falsch einträgt. | index.html, checkInvestA/checkInvestB | Hinweis | So lassen — wie bei allen Themen sind Angabe-Felder Teil der Prüfung; die Musterlösung zeigt die richtigen Zahlen. | (so lassen) |
 
 ### Was gut war
 

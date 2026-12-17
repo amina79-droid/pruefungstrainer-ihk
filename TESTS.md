@@ -1,4 +1,4 @@
-# TESTS.md — Testplan Prüfungstrainer IHK (Stand: 14. Dezember 2026)
+# TESTS.md — Testplan Prüfungstrainer IHK (Stand: 17. Dezember 2026)
 
 So benutzt du diese Tabelle: Arbeite die Fälle der Reihe nach ab und trage in
 den Spalten **Laptop** und **Handy** ein ✓ (läuft) oder ✗ (fällt) ein. Bei
@@ -6,7 +6,7 @@ einem ✗ schreibst du mir die Nummer und deine Beobachtung — dann schaue ich
 mir den Fall an.
 
 **Live-Adresse:** https://pruefungstrainer-ihk.vercel.app/
-Falls der Browser eine alte Kopie zeigt, hänge `?frisch=20261216` an.
+Falls der Browser eine alte Kopie zeigt, hänge `?frisch=20261217` an.
 
 **Konten für die Tests:** Konto A und Konto B sind erfundene Testkonten,
 die du selbst vor den Tests anlegst (Knopf „Konto anlegen" oben in der App).
@@ -34,31 +34,36 @@ wieder auf **No throttling** zurückstellen.
 | 10 | Fremder | Wenn ich die App **ohne Anmeldung** (Gast ohne Konto) öffne und eine Notiz schreiben will | dann sehe ich statt „✓ Notiz merken" nur einen Anmelde-Hinweis, es gibt keinen Schreib-Knopf, und nichts wird gespeichert | ✓ | ✓ |
 | 11 | Fremder | Wenn ich mich mit Konto B anmelde und mir die Ergebnisse und Listen anschaue | dann sehe ich in „Deine Übungsstände" nur die Stände von Konto B — die Stände von Konto A erscheinen nicht; in der Notizlisten stehen fremde Einträge nur mit dem Namen der Besitzerin, nie mit einer E-Mail-Adresse | ✓ | ✓ |
 | 12 | Handy | Wenn ich die App auf dem Handy öffne und am Thema **Deckungsbeitrag** alles durchklicke (Dropdown, die drei Reiter, Stoppuhr Start/Stopp, Taschenrechner einblenden, ein Antwortfeld tippen, „✅ Teil a) prüfen") | dann lassen sich alle Knöpfe und Felder gut mit dem Finger bedienen, und nichts ragt über den Bildschirmrand hinaus | ✓ | ✓ |
-| 21 | Sichtbar (seit 14.12.2026): Wenn ich mit Konto A angemeldet bei einem Teil „🤖 KI fragen" klicke, die Rückmeldung lese, die App schließe und wieder öffne (oder das Thema weg und zurück wechsle) | dann steht die KI-Rückmeldung noch im Kasten, mit „📋 Antwort kopieren"; Fehler-Meldungen (Fall 9) und „Die KI denkt …" werden dagegen nicht gemerkt; nach „Alles zurücksetzen" ist auch die KI-Rückmeldung weg | ✓ | | |
+| 21 | Sichtbar (seit 14.12.2026): Wenn ich mit Konto A angemeldet bei einem Teil „🤖 KI fragen" klicke, die Rückmeldung lese, die App schließe und wieder öffne (oder das Thema weg und zurück wechsle) | dann steht die KI-Rückmeldung noch im Kasten, mit „📋 Antwort kopieren"; Fehler-Meldungen (Fall 9) und „Die KI denkt …" werden dagegen nicht gemerkt; nach „Alles zurücksetzen" ist auch die KI-Rückmeldung weg | ✓ | |
 
 ---
 
-## Automatische Grenzfälle (seit 14.12.2026, node --test)
+## Automatische Grenzfälle und spätere Sichtfälle (seit 14.12.2026)
 
-Diese fünf Fälle laufen automatisch mit `node --test` (Datei
-tests/logik.test.js, 109 Tests) — sie brauchen keinen Browser und keine
-Datenbank, deshalb gibt es hier keine Laptop/Handy-Spalten.
-Stand 14.12.2026: alle 109 Tests grün.
+Die Fälle **13 bis 18** laufen automatisch mit `node --test` (Datei
+tests/logik.test.js, 123 Tests) — sie brauchen keinen Browser und keine
+Datenbank, deshalb stehen bei ihnen Striche statt Laptop/Handy-Haken.
+Stand 17.12.2026: alle 123 Tests grün.
 
-| Nr | Grenzfall | Erwartet wird |
-|----|-----------|---------------|
-| 13 | Umlaute und Emojis: Notiz nur „😀", Schlüsselwort „mänge" gegen Text „MÄNGE", Rechenweg „1+2ä" im Taschenrechner | Das Emoji gilt als echte Notiz; das Umlaut-Schlüsselwort wird auch in Großbuchstaben gefunden; „ä" wirft „unbekanntes Zeichen" |
-| 14 | Genau 1 Zeichen und genau höchste Länge: Notiz „a", Notiz mit 300 Zeichen, Zahl „5" | Ein einziges Zeichen reicht als Notiz; 300 Zeichen kommen komplett durch (nichts wird abgeschnitten); „5" wird als 5 gelesen |
-| 15 | Leerzeichen vorne und hinten: „  50  ", „ 1.234,50 € ", Notiz mit Zeilenumbruch und Tab an den Rändern, „  Kosten senken  " | Die Zahlen werden richtig gelesen (50 und 1234,5); die Notiz wird an den Rändern gesäubert; das Schlüsselwort wird trotzdem gefunden |
-| 16 | Datum am Monatsende und unmögliches Datum: 29.02.2028 (Schaltjahr) und 31.04.2026 (gibt es nicht) | Der 29.02.2028 wird angezeigt; vom 31.04.2026 kommt leerer Text — bis zum 13.12.2026 drehte die App ihn still zum 01.05. (echter Fehler in logik.js, jetzt repariert) |
-| 17 | Leere Schlüsselwort-Liste bei der Textbewertung | Ergebnis „nein", keine Treffer, kein Absturz |
-| 19 | Sichtbar (seit 14.12.2026): Wenn ich mit Konto A mehrere Notizen an verschiedenen Tagen merke und die Liste ansehe (auch nachdem ich zwischendurch eine neue gemerkt habe) | dann steht die neueste Notiz oben und die ältesten darunter — die Liste ist nach Datum sortiert, neueste zuerst; bei gleicher Minute zählt der spätere Eintrag als neuerer |
-| 20 | Sichtbar (seit 14.12.2026): Wenn ich mit Konto A angemeldet bin, den Umschalter „Nur meine" drücke und Konto B vorher eigene Notizen und Übungsstände gemerkt hat | dann zeigt die Notizliste nur noch Einträge von Konto A (mit „von dir") und die Liste „Deine Übungsstände" nur die Stände von Konto A — nichts von Konto B; beim Umschalten auf „Alle" erscheinen fremde Einträge wieder, mit dem Anzeigenamen der Besitzerin, nie mit einer E-Mail-Adresse |
-| 18 | Freundliche Fehler-Sätze (seit 14.12.2026, Funktion `fehlerText` in logik.js): erfundene Fehler — kein Netz („Failed to fetch"), Timeout (AbortError), pausierte Datenbank, Hausregel-Code 42501, ungültige Eingabe (22P02/23514), unbekannter Fehler, Fehler mit Schlüssel im Text | Je Fall ein kurzer Satz in einfacher Sprache („Keine Verbindung…", „Das darfst du nicht…", …); Schlüssel und technische Details stehen nie im Satz; App zeigt den Satz am Hinweis-Ort und das Eingetippte bleibt im Feld |
-| 22 | Sichtbar (seit 16.12.2026, Tag 10): Wenn ich im neuen Thema **Finanzierung und Investition** bei der Barwert-Aufgabe (Teil a) ins Feld **10.000 €** (Zahlung in 1 Jahr), den Zins **25** und die Laufzeit **1** eintippe und „✅ Teil a) prüfen" klicke | dann wird die Antwort als richtig bewertet (Barwert 8.000), die Ampel ist grün, und die Punkte erscheinen | ✓|✓ |
-| 23 | Sichtbar (seit 16.12.2026, Tag 10): Wenn ich im neuen Thema **Finanzierung und Investition** bei der Kapitalwert-Aufgabe (Teil b) die Anfangs-Auszahlung **10.000 €**, die Rückflüsse **9.000 €** (Jahr 1) und **6.250 €** (Jahr 2) sowie den Zins **25** eintippe und „✅ Teil b) prüfen" klicke | dann wird die Antwort als richtig bewertet (Kapitalwert +1.200 — die Investition lohnt sich), die Ampel ist grün, und die Punkte erscheinen | ✓|✓ |
-| 24 | Sichtbar (seit 17.12.2026, Tag 10): Wenn ich im neuen Thema **Material, Produktion und Absatz** im Reiter **Bearbeiten** bei Teil a) die vier Anlage-Angaben eintrage (Bestellkosten **50**, Jahresbedarf **1.800**, Stückpreis **20**, Lagerhaltungssatz **10**) und „✅ Teil a) prüfen" klicke | dann werden die vier Angaben als richtig bewertet, die Ampel ist grün, und die Punkte erscheinen |✓ |✓ |
-| 25 | Sichtbar (seit 17.12.2026, Tag 10): Wenn ich im Thema **Material, Produktion und Absatz** bei Teil b) ins Feld Bestellmenge **300** und Bestellungen je Jahr **6** eintippe und „✅ Teil b) prüfen" klicke | dann wird die Antwort als richtig bewertet (Wurzel aus 90.000 = 300 Päckchen, 1.800 / 300 = 6 Bestellungen), die Ampel ist grün, und die Punkte erscheinen — auch Teil c) klappt (268,3 und 6,7 bei 12,5 %) |✓ |✓ |
+Die Fälle **19 bis 26** sind Sichtfälle wie oben — sie stehen hier, weil
+sie zu denselben Tagen dazugekommen sind (auf Laptop geprüft; Handy-Haken
+stehen teils noch offen).
+
+| Nr | Art | Wenn | Dann | Laptop | Handy |
+|----|-----|------|------|--------|-------|
+| 13 | Umlaute und Emojis: Notiz nur „😀", Schlüsselwort „mänge" gegen Text „MÄNGE", Rechenweg „1+2ä" im Taschenrechner | Das Emoji gilt als echte Notiz; das Umlaut-Schlüsselwort wird auch in Großbuchstaben gefunden; „ä" wirft „unbekanntes Zeichen" | — | — |
+| 14 | Genau 1 Zeichen und genau höchste Länge: Notiz „a", Notiz mit 300 Zeichen, Zahl „5" | Ein einziges Zeichen reicht als Notiz; 300 Zeichen kommen komplett durch (nichts wird abgeschnitten); „5" wird als 5 gelesen | — | — |
+| 15 | Leerzeichen vorne und hinten: „  50  ", „ 1.234,50 € ", Notiz mit Zeilenumbruch und Tab an den Rändern, „  Kosten senken  " | Die Zahlen werden richtig gelesen (50 und 1234,5); die Notiz wird an den Rändern gesäubert; das Schlüsselwort wird trotzdem gefunden | — | — |
+| 16 | Datum am Monatsende und unmögliches Datum: 29.02.2028 (Schaltjahr) und 31.04.2026 (gibt es nicht) | Der 29.02.2028 wird angezeigt; vom 31.04.2026 kommt leerer Text — bis zum 13.12.2026 drehte die App ihn still zum 01.05. (echter Fehler in logik.js, jetzt repariert) | — | — |
+| 17 | Leere Schlüsselwort-Liste bei der Textbewertung | Ergebnis „nein", keine Treffer, kein Absturz | — | — |
+| 18 | Freundliche Fehler-Sätze (seit 14.12.2026, Funktion `fehlerText` in logik.js): erfundene Fehler — kein Netz („Failed to fetch"), Timeout (AbortError), pausierte Datenbank, Hausregel-Code 42501, ungültige Eingabe (22P02/23514), unbekannter Fehler, Fehler mit Schlüssel im Text | Je Fall ein kurzer Satz in einfacher Sprache („Keine Verbindung…", „Das darfst du nicht…", …); Schlüssel und technische Details stehen nie im Satz; App zeigt den Satz am Hinweis-Ort und das Eingetippte bleibt im Feld | — | — |
+| 19 | Sichtbar (seit 14.12.2026): Wenn ich mit Konto A mehrere Notizen an verschiedenen Tagen merke und die Liste ansehe (auch nachdem ich zwischendurch eine neue gemerkt habe) | dann steht die neueste Notiz oben und die ältesten darunter — die Liste ist nach Datum sortiert, neueste zuerst; bei gleicher Minute zählt der spätere Eintrag als neuerer | ✓ | |
+| 20 | Sichtbar (seit 14.12.2026): Wenn ich mit Konto A angemeldet bin, den Umschalter „Nur meine" drücke und Konto B vorher eigene Notizen und Übungsstände gemerkt hat | dann zeigt die Notizliste nur noch Einträge von Konto A (mit „von dir") und die Liste „Deine Übungsstände" nur die Stände von Konto A — nichts von Konto B; beim Umschalten auf „Alle" erscheinen fremde Einträge wieder, mit dem Anzeigenamen der Besitzerin, nie mit einer E-Mail-Adresse | ✓ | |
+| 22 | Sichtbar (seit 16.12.2026, Tag 10): Wenn ich im neuen Thema **Finanzierung und Investition** bei der Barwert-Aufgabe (Teil a) ins Feld **10.000 €** (Zahlung in 1 Jahr), den Zins **25** und die Laufzeit **1** eintippe und „✅ Teil a) prüfen" klicke | dann wird die Antwort als richtig bewertet (Barwert 8.000), die Ampel ist grün, und die Punkte erscheinen | ✓ | ✓ |
+| 23 | Sichtbar (seit 16.12.2026, Tag 10): Wenn ich im neuen Thema **Finanzierung und Investition** bei der Kapitalwert-Aufgabe (Teil b) die Anfangs-Auszahlung **10.000 €**, die Rückflüsse **9.000 €** (Jahr 1) und **6.250 €** (Jahr 2) sowie den Zins **25** eintippe und „✅ Teil b) prüfen" klicke | dann wird die Antwort als richtig bewertet (Kapitalwert +1.200 — die Investition lohnt sich), die Ampel ist grün, und die Punkte erscheinen | ✓ | ✓ |
+| 24 | Sichtbar (seit 17.12.2026, Tag 10): Wenn ich im neuen Thema **Material, Produktion und Absatz** im Reiter **Bearbeiten** bei Teil a) die vier Anlage-Angaben eintrage (Bestellkosten **50**, Jahresbedarf **1.800**, Stückpreis **20**, Lagerhaltungssatz **10**) und „✅ Teil a) prüfen" klicke | dann werden die vier Angaben als richtig bewertet, die Ampel ist grün, und die Punkte erscheinen | ✓ | ✓ |
+| 25 | Sichtbar (seit 17.12.2026, Tag 10): Wenn ich im Thema **Material, Produktion und Absatz** bei Teil b) ins Feld Bestellmenge **300** und Bestellungen je Jahr **6** eintippe und „✅ Teil b) prüfen" klicke | dann wird die Antwort als richtig bewertet (Wurzel aus 90.000 = 300 Päckchen, 1.800 / 300 = 6 Bestellungen), die Ampel ist grün, und die Punkte erscheinen — auch Teil c) klappt (268,3 und 6,7 bei 12,5 %) | ✓ | ✓ |
+| 26 | Sichtbar (seit 17.12.2026, Tag 10): Wenn ich im **neuen** Thema (Finanzierung und Investition oder Material, Produktion und Absatz) angemeldet bei einem Teil „🤖 KI fragen" klicke, die Rückmeldung lese, die App schließe und wieder öffne (oder das Thema weg und zurück wechsle) | dann steht die KI-Rückmeldung auch dort noch im Kasten, mit „📋 Antwort kopieren" — dieselbe Regel wie in Fall 21; Fehler-Meldungen und „Die KI denkt …" werden nicht gemerkt, und nach „Alles zurücksetzen" ist sie weg | ✓ | |
 
 ---
 

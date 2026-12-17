@@ -701,8 +701,9 @@ a ✓ · b ◐ · c · d — 12/20 Punkte
 
 Diese Komponente (der große „Mit KI prüfen“-Knopf in der Auswerten-Karte und
 die kleinen „KI prüft Teil a)“- bis „KI prüft Teil d)“-Knöpfe an den
-Teilaufgaben, alle über `/api/pruefen`) ist **aus allen drei Themen
-entfernt**. Gründe: Die Arbeit hat die neue KI-Karte unten übernommen (nur
+Teilaufgaben, alle über den damaligen Server-Teil `/api/pruefen`) ist **aus
+allen Themen entfernt** (die Datei `api/pruefen.js` ist am 17. Dezember 2026
+aus dem Projekt gelöscht — alle KI-Fragen laufen heute über `/api/ki`). Gründe: Die Arbeit hat die neue KI-Karte unten übernommen (nur
 angemeldet, mit Ausweis-Prüfung auf dem Server und dem Limit von 50 in 24
 Stunden), während die alten Knöpfe auch ohne Anmeldung gearbeitet haben — das
 widerprach der Hausregel „KI nur für Angemeldete" — und der hinter ihnen
@@ -732,7 +733,7 @@ Gesamtergebnis: …
   und Begründung, nie eine gefüllte Farbfläche.
 - Die KI-Bewertung landet in denselben Bewertung-Boxen unter den Feldern wie
   die lokale Prüfung und wird mit denselben Regeln gespeichert.
-- Technisch läuft die KI nur auf dem Server (`/api/pruefen`); der
+- Technisch läuft die KI nur auf dem Server (`/api/ki`); der
   Zugangsschlüssel kommt nie in die App im Browser. Ist der Schlüssel auf dem
   Server nicht gesetzt, zeigt der Knopf eine freundliche Fehlermeldung nach dem
   Fehler-Bauplan, der Rest der App bleibt benutzbar.

@@ -8,7 +8,7 @@ Ein Prüfungstrainer für die IHK-Weiterbildung: Er zeigt eine Prüfungsaufgabe 
 
 ## Funktionen in Version 1
 
-- Ein Thema: **Zuschlagskalkulation** (Selbstkosten und Verkaufspreis), eine Aufgabe im Prüfungsstil
+- Fünf Themen: **Zuschlagskalkulation**, **Deckungsbeitrag**, **Break-even**, **Finanzierung und Investition** (Barwert und Kapitalwert) und **Material, Produktion und Absatz** (optimale Bestellmenge) — je eine Aufgabe im Prüfungsstil
 - Drei Reiter: **Nachlesen** (Erklärung in ganzen Sätzen), **Formeln** (mit Fundstelle in der Formelsammlung), **Bearbeiten**
 - Im Reiter „Bearbeiten": Prüfungsaufgabe mit Anlagentabelle, Stoppuhr und eingebautem Taschenrechner
 - Große Antwortfelder für jede Teilaufgabe (Zahl oder eigener Text)
@@ -23,6 +23,10 @@ dasselbe Kontingent:
 
 - **Mit KI prüfen:** Die KI liest die Antwort auf die Aufgabe und sagt kurz,
   was gut ist und was fehlt.
+- **Rückmeldungen bleiben erhalten:** Die Antworten der KI-Knöpfe an den
+  Teilaufgaben gehören mit zum Übungsstand — schließt du die App und öffnest
+  sie wieder, steht die Rückmeldung noch im Kasten. Fehler-Meldungen werden
+  nie gemerkt; nach „Alles zurücksetzen" ist die Rückmeldung mit weg.
 - **Mit KI ausfüllen:** Die KI schlägt für das Antwortfeld einen Inhalt vor.
   Gespeichert wird nichts von allein — die Person prüft den Vorschlag und
   füllt ihn erst mit einem eigenen Klick in die Felder ein.
@@ -84,6 +88,7 @@ Diese Tabellen gibt es:
 | `notiz` | Eigene Notizen zur Aufgabe — eine Zeile je gemerkter Notiz, mit Datum |
 | `notiz_erledigt` | Erledigt-Haken zu Notizen — eine Zeile je Haken |
 | `profile` | Der Anzeigename je Konto — maximal eine Zeile pro Konto |
+| `ki_nutzung` | Zähler für die KI-Anfragen — eine Zeile je Anfrage, für das Limit von 50 in 24 Stunden |
 
 Die Hausregeln gelten für alle Tabellen (seit der Anmeldung mit Supabase
 Auth, 8. Dezember 2026):
@@ -99,7 +104,9 @@ Auth, 8. Dezember 2026):
 Zwei Ausnahmen in `datenbank.sql`: Bei `profile` darf **niemand löschen**
 (Anlegen und Ändern nur der Besitzer), und ein Erledigt-Haken darf nur
 eingetragen werden, wenn die abgehakte Notiz **demselben Konto gehört**
-(Block 15).
+(Block 15). Beim Zähler `ki_nutzung` gilt die schärfste Regel: Lesen und
+Eintragen nur der Besitzer, Ändern und Löschen **niemandem** — sonst könnte
+man sein eigenes KI-Limit zurücksetzen.
 
 Technisch: Row Level Security ist eingeschaltet, zu jeder erlaubten Aktion
 gibt es genau eine Policy, und die Rechte sind per `revoke`/`grant` beschnitten.

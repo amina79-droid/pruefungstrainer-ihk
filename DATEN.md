@@ -64,7 +64,9 @@ selbst ändert es nur durch Eingaben, „Auswerten" und „Alles zurücksetzen".
 „🤖 KI fragen"-Knöpfen gehören jetzt **mit** zum Übungsstand — im Teil „ki"
 des JSON in der Spalte `stand`. Gespeichert werden nur fertige, gelungene
 Antworten; „Die KI denkt …"-Hinweise und Fehler-Meldungen werden nie
-gemerkt. Nach „Alles zurücksetzen" sind sie mit weg.*
+gemerkt. Nach „Alles zurücksetzen" sind sie mit weg. Das gilt seit dem
+17. Dezember 2026 (Tag 10) in **allen fünf Themen**, also auch in
+„Finanzierung und Investition" und „Material, Produktion und Absatz".*
 
 *Seit die App mit Supabase verbunden ist (7. Dezember 2026): Weil die Hausregeln
 das **Ändern** verbieten, wird jeder Stand als **neue Zeile** in `versuch`
@@ -93,10 +95,11 @@ App).
 
 ## Ding 4: Aufgaben mit Musterlösungen (App-Inhalt)
 
-Nicht von Nutzern gemacht, aber der App bekannt: die drei Themen mit
+Nicht von Nutzern gemacht, aber der App bekannt: die fünf Themen mit
 Erklärtext, Formeln und Fundstellen, Aufgabe und Anlage, Musterlösungen und
-Prüf-Schlüsseln (was gilt als „richtig"?). Diese liegen heute teils im HTML,
-teils beim Server-Teil (`api/pruefen.js`).
+Prüf-Schlüsseln (was gilt als „richtig"?). Diese liegen heute im HTML (die
+Prüf-Schlüssel stecken in der App-Logik); die KI-Rückmeldungen laufen über den
+Server-Teil `api/ki.js`, der Musterlösungen nie braucht.
 
 Felder (je Thema): Erklärtext, Formelliste mit Fundstelle, Ausgangssituation,
 Anlagetabelle, Teilaufgaben a–d, Musterlösung je Teil, Schlüsselwörter bzw.
@@ -125,7 +128,7 @@ ignoriert — das haben wir geprüft).
 
 ## Ding 6: Notiz zur Aufgabe (seit 7. Dezember 2026)
 
-Die lernende Person kann zu jeder der drei Aufgaben eine eigene, mehrzeilige
+Die lernende Person kann zu jeder der fünf Aufgaben eine eigene, mehrzeilige
 Notiz festhalten (zum Beispiel „Zuschlagssätze nochmal üben"). Geschrieben
 wird sie im Notizfeld am Ende des Bearbeiten-Reiters, gemerkt wird sie nur
 mit dem Knopf **„Notiz merken"** — beim bloßen Tippen wird nichts mitgespeichert.

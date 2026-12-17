@@ -781,3 +781,41 @@ create policy notiz_eintragen on public.notiz
 -- die alte Prüfung weg und „add constraint" setzt sie mit dem vierten
 -- Thema neu — der Block läuft also mehrmals ohne Fehler durch.
 -- ------------------------------------------------------------------
+
+
+-- ------------------------------------------------------------------
+-- Block 18 (17. Dezember 2026, Tag 10): Neues Thema „material"
+-- (Material, Produktion und Absatz) in den Hausregeln erlauben.
+-- Bisher (nach Block 17) erlaubten die Prüfungen (check) nur
+-- ('zuschlag', 'deckung', 'breakeven', 'invest') — ohne diesen
+-- Block weist die Datenbank Zeilen mit thema = 'material' ab und die
+-- neue Seite kann nicht speichern. Gleicher Weg wie Block 17.
+-- Mehrfach ausführbar: Erst die alte Prüfung wegnehmen, dann die
+-- neue (mit dem fünften Thema) setzen.
+-- ------------------------------------------------------------------
+alter table public.versuch
+  drop constraint if exists versuch_thema_check;
+alter table public.versuch
+  add constraint versuch_thema_check
+  check (thema in ('zuschlag', 'deckung', 'breakeven', 'invest', 'material'));
+
+alter table public.notiz
+  drop constraint if exists notiz_thema_check;
+alter table public.notiz
+  add constraint notiz_thema_check
+  check (thema in ('zuschlag', 'deckung', 'breakeven', 'invest', 'material'));
+
+-- Die Eintragen-Policy von notiz prüft das Thema ebenfalls (with
+-- check) — auch sie wird auf die fünf Themen erweitert.
+drop policy if exists notiz_eintragen on public.notiz;
+create policy notiz_eintragen on public.notiz
+  for insert
+  to anon, authenticated
+  with check (person_kennung ~ '^person-[0-9]{4}$'
+              and thema in ('zuschlag', 'deckung', 'breakeven', 'invest', 'material')
+              and notiz is not null
+              and length(trim(notiz)) > 0);
+-- Hinweis zur Mehrfach-Ausführung: „drop constraint if exists" nimmt
+-- die alte Prüfung weg und „add constraint" setzt sie mit dem fünften
+-- Thema neu — der Block läuft also mehrmals ohne Fehler durch.
+-- ------------------------------------------------------------------

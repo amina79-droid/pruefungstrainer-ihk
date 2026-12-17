@@ -2,18 +2,6 @@
 
 Mein täglicher Stand: Was ist neu, was ist live, wo hänge ich.
 
-## Tag 10 · Bauen mit Netz · Prüfungstrainer IHK (16.12.2026) — in Arbeit
-
-Live-Adresse: https://pruefungstrainer-ihk.vercel.app
-GitHub: https://github.com/amina79-droid/pruefungstrainer-ihk
-Hausregeln: Lesen: alle · Eintragen: nur Angemeldete · Ändern: nur der Besitzer · Löschen: nur der Besitzer
-
-Gebaut (Stationen ①–③, noch nicht hochgeladen): Zuerst die zwei Rechner in logik.js — Test zuerst, 9 Tests waren rot, dann gebaut (`barwert` zinst eine Zahlung auf heute ab, `kapitalwert` zieht die Anfangs-Auszahlung von der Summe der Barwerte ab; 118 Tests grün). Danach die neue Seite „Finanzierung und Investition": Eintrag im Dropdown, drei Reiter, Aufgabe „Abpackmaschine Paketa 5" (erfundene Daten) mit den Teilen a–d, Stoppuhr, „Mit KI ausfüllen", KI-Fragen-Knöpfe, Musterlösung, Notiz-Bereich, „Mit KI prüfen" und Übungsstände-Liste. Die Prüfer rechnen die Zielwerte mit `barwert`/`kapitalwert` aus logik.js aus — Review-Hinweis 1 von Station ① ist damit auf der Seite umgesetzt (Zins wird vorher per Feldprüfung gesichert).
-
-Wichtig für das Live-Gehen (Station ④): SQL-Block 17 in datenbank.sql ist vorbereitet (das Thema „invest" in den Prüfungen der Tabellen versuch und notiz, mehrfach ausführbar) — du führst ihn selbst im SQL-Editor aus, sonst kann die neue Seite nicht speichern.
-
-Offen: dein Entscheid im Review (REVIEW.md, zwei Funde), Station ④ (Commit + Hochladen nur mit deinem Ja), dann Etappe 3 (⑤–⑦). Nebenbei: Fall 21 auf dem Handy.
-
 ## Tag 7 · Anmeldung · Prüfungstrainer IHK (8.12.2026)
 
 Live-Adresse: https://pruefungstrainer-ihk.vercel.app
@@ -55,15 +43,19 @@ README So testest du die App: ✓ · Leck-Check: ✓
 
 Hier hänge ich: nirgends — nur Fall 21 fehlt noch auf dem Handy.
 
-## Tag 10 · Bauen mit Netz · Prüfungstrainer IHK (16.12.2026)
+## Tag 10 · Bauen mit Netz · Prüfungstrainer IHK (16.12. und 17.12.2026)
 
 Live-Adresse: https://pruefungstrainer-ihk.vercel.app
 GitHub: https://github.com/amina79-droid/pruefungstrainer-ihk
 Hausregeln: Lesen: alle · Eintragen: nur Angemeldete · Ändern: nur der Besitzer · Löschen: nur der Besitzer
 
-Gebaut: Heute (16.12.2026) habe ich den Kreislauf „Test zuerst · grün · live“ für das neue Thema Finanzierung und Investition (Etappe 2) angefangen: Der erste Test für die Barwert-Rechnung war zuerst rot (die Funktion fehlte), dann habe ich `barwert` in logik.js gebaut — sie zinst eine Zahlung aus der Zukunft auf heute ab, mit deutschem Zahlenformat wie überall. Zusammen 113 Tests, alle grün. Die Seite dazu in der App kommt im nächsten Schritt des Kreislaufs.
+Gebaut: Heute (16.12.2026 und 17.12.2026) habe ich den Kreislauf „Test zuerst · grün · live“ zwei Mal komplett durchlaufen — erst für das neue Thema **Finanzierung und Investition**, dann für **Material, Produktion und Absatz**. Der jeweils erste Test war zuerst rot (die Rechner fehlten), dann habe ich `barwert` und `kapitalwert` sowie `optimaleBestellmenge` in logik.js gebaut — alle mit deutschem Zahlenformat wie überall. Danach kamen die beiden neuen Seiten in der App: Eintrag im Dropdown, drei Reiter, je eine Aufgabe mit erfundenen Daten („Abpackmaschine Paketa 5“, „Schrauben-Päckchen QB 300“ der Schnellbaustein GmbH) mit den Teilen a–d, Stoppuhr, „Mit KI ausfüllen“, KI-Fragen-Knöpfe, Musterlösung, Notiz-Bereich, „Mit KI prüfen“ und Übungsstände-Liste. Die Prüfer rechnen die Zielwerte mit den Rechnern aus logik.js aus. Für beide Themen habe ich je einen SQL-Block vorbereitet (17 für „invest“, 18 für „material“ — mehrfach ausführbar), und du hast beide im SQL-Editor ausgeführt. Zuletzt der Sichttest über die Live-Adresse: Die Finanzierungs-Seite passt, die Material-Seite passt.
 
-Automatische Tests: 113 grün (node --test)
-Testplan TESTS.md: Fall 22 neu (Laptop und Handy noch offen)
+Fehler mit Test zuerst repariert: 0 (diesmal war jeder rote Test ein fehlender Rechner, kein Fehler in alter Logik)
+Automatische Tests: 123 grün (node --test)
+Testplan TESTS.md: Fälle 22 bis 25 neu · Fälle 22, 23, 24 und 25 auf dem Laptop ✓ und auf dem Handy ✓ · Fall 21 weiter nur auf dem Laptop
+Code Review: REVIEW.md, jeder Fund entschieden ✓ (ein „sollte“-Hinweis bleibt offen: die kleine Division „Bestellungen je Jahr“ könnte später als eigene Funktion in logik.js mit Test nachkommen — kein Fehler)
+SQL-Blöcke ausgeführt: 17 (invest) ✓ · 18 (material) ✓
+Sichttest Live-Adresse: bestanden ✓ (beide neuen Seiten)
 
-Hier hänge ich: Fall 22 — die Barwert-Seite ist noch nicht gebaut.
+Hier hänge ich: nirgends — nur Fall 21 fehlt noch auf dem Handy.

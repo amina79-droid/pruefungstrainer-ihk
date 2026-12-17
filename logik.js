@@ -486,6 +486,39 @@ export function kapitalwert(auszahlungText, rueckflussTexte, zinsProzent){
   return summe - auszahlung;
 }
 
+/* ---------- Optimale Bestellmenge: wie viel gleichzeitig bestellen? ---------- */
+
+/* Die erste Rechnung des Themas „Material, Produktion und Absatz“
+   (Etappe 3): Mit der Bestellmengen-Formel stellt man die Kosten gegeneinander
+   — viele kleine Bestellungen (viele Bestellkosten) oder wenige große
+   (hohes Lager)? Die günstigste Menge liegt in der Mitte:
+
+       optimale Bestellmenge =
+         Wurzel aus ( 2 × Bestellkosten × Jahresbedarf
+                      ÷ (Stückpreis × Lagerhaltungssatz) )
+
+   Alle vier Eingaben kommen als Texte aus der App und werden mit zuZahl
+   gelesen (deutsches Zahlenformat, „1.800“ → 1800). Der Lagerhaltungssatz
+   kommt als Prozent-Zahl („10“ heißt 10 %, „12,5“ heißt 12,5 %).
+   Das Ergebnis wird auf eine Nachkomma-Stelle kaufmännisch gerundet —
+   mehr Stellen verspricht die Formel nicht.
+   Unverständliche Eingaben geben NaN. Auch unmögliche Werte geben NaN:
+   Lagerhaltungssatz 0 % oder weniger (die Formel würde durch null teilen)
+   sowie negativer Jahresbedarf oder negativer Stückpreis (eine negative
+   Menge zu bestellen ergibt keinen Sinn). Bestellkosten 0 € ist erlaubt
+   und ergibt ehrlich 0. */
+export function optimaleBestellmenge(bestellkostenText, bedarfText, preisText, lagerProzentText){
+  var kosten = zuZahl(bestellkostenText);
+  var bedarf = zuZahl(bedarfText);
+  var preis = zuZahl(preisText);
+  var satz = zuZahl(lagerProzentText);
+  if (Number.isNaN(kosten) || Number.isNaN(bedarf) || Number.isNaN(preis) || Number.isNaN(satz)) return NaN;
+  if (satz <= 0 || bedarf < 0 || preis < 0) return NaN;
+  var mengenQuadrat = (2 * kosten * bedarf) / (preis * (satz / 100));
+  var menge = Math.sqrt(mengenQuadrat);
+  return Math.round(menge * 10) / 10;
+}
+
 /* ================================================================
    Der Übergang für die App im Browser
    ================================================================
@@ -518,4 +551,5 @@ if (typeof globalThis !== 'undefined'){
   globalThis.kiKaestenAnwenden = kiKaestenAnwenden;
   globalThis.barwert = barwert;
   globalThis.kapitalwert = kapitalwert;
+  globalThis.optimaleBestellmenge = optimaleBestellmenge;
 }

@@ -886,3 +886,41 @@ test('kapitalwert gibt NaN für unverständliche und fehlende Eingaben', async (
   assert.ok(Number.isNaN(kapitalwert('10.000 €', null, 5)));
   assert.ok(Number.isNaN(kapitalwert('10.000 €', [], 5)));
 });
+
+/* ================================================================
+   optimaleBestellmenge — wie viel gleichzeitig bestellen?
+   (Thema „Material, Produktion und Absatz", Etappe 3)
+   ================================================================ */
+
+test('optimaleBestellmenge rechnet das erfundene Beispiel: 50 € Bestellkosten, 1.800 Stück Bedarf, 20 € Preis, 10 % Zinssatz ergibt 300 Stück', async () => {
+  const { optimaleBestellmenge } = await logikLaden;
+  assert.equal(optimaleBestellmenge('50 €', '1.800', '20 €', '10'), 300);
+});
+
+test('optimaleBestellmenge liest Prozent mit Nachkomma-Stelle: 12,5 % und 20 € ergibt 240', async () => {
+  const { optimaleBestellmenge } = await logikLaden;
+  /* 40 € Bestellkosten statt 50 — so kommt genau 240 heraus. */
+  assert.equal(optimaleBestellmenge('40 €', '1.800', '20 €', '12,5'), 240);
+});
+
+test('optimaleBestellmenge rundet auf eine Nachkomma-Stelle kaufmännisch: ergibt 293,9', async () => {
+  const { optimaleBestellmenge } = await logikLaden;
+  /* erfundene Zahlen, absichtlich „unrund": Wurzel ≈ 293,93… */
+  assert.equal(optimaleBestellmenge('48 €', '1.800', '20 €', '10'), 293.9);
+});
+
+test('optimaleBestellmenge gibt NaN, wenn eine Eingabe unverständlich ist', async () => {
+  const { optimaleBestellmenge } = await logikLaden;
+  assert.ok(Number.isNaN(optimaleBestellmenge('viel', '1.800', '20 €', '10')));
+  assert.ok(Number.isNaN(optimaleBestellmenge('50 €', 'viel', '20 €', '10')));
+  assert.ok(Number.isNaN(optimaleBestellmenge('50 €', '1.800', 'viel', '10')));
+  assert.ok(Number.isNaN(optimaleBestellmenge('50 €', '1.800', '20 €', 'viel')));
+  assert.ok(Number.isNaN(optimaleBestellmenge(null, '1.800', '20 €', '10')));
+});
+
+test('optimaleBestellmenge gibt NaN bei unmöglichen Werten: Lagerhaltungssatz 0 %, negative Bedarfsmenge, negativer Stückpreis', async () => {
+  const { optimaleBestellmenge } = await logikLaden;
+  assert.ok(Number.isNaN(optimaleBestellmenge('50 €', '1.800', '20 €', '0')));
+  assert.ok(Number.isNaN(optimaleBestellmenge('50 €', '-1.800', '20 €', '10')));
+  assert.ok(Number.isNaN(optimaleBestellmenge('50 €', '1.800', '-20 €', '10')));
+});

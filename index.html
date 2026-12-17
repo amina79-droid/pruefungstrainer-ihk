@@ -27,6 +27,7 @@
       <option value="deckung">Deckungsbeitrag (Rechnungswesen)</option>
       <option value="breakeven">Break-even / Gewinnschwelle (Rechnungswesen)</option>
       <option value="invest">Finanzierung und Investition</option>
+      <option value="material">Material, Produktion und Absatz</option>
     </select>
   </div>
 </header>
@@ -1916,11 +1917,436 @@ Summe der Barwerte aller Rückflüsse  −  Anfangs-Auszahlung  =  Kapitalwert</
 
 </div>
 
+<div class="thema-bereich" data-thema="material" hidden>
+
+<section role="tabpanel" data-tab="nachlesen">
+  <h2>Material, Produktion und Absatz</h2>
+
+  <div class="startbereich">
+    <p class="startbereich-frage">Bereit zum Üben?</p>
+    <button type="button" class="btn start-knopf">✍️ Zur Aufgabe üben</button>
+  </div>
+
+  <div class="karte">
+    <p><strong>Worum geht es?</strong><br>
+    Material kaufen heißt immer: etwas auf Lager legen und etwas bestellen. Beides
+    kostet Geld — aber in entgegengesetzter Richtung. Bestellt die Firma <strong>oft
+    kleine Mengen</strong>, fallen viele Bestellkosten an (Papierkram, Versand,
+    Rechnungsprüfung — jede Bestellung kostet dasselbe, egal wie groß sie ist).
+    Bestellt sie <strong>selten große Mengen</strong>, liegt viel auf Lager: Lager-
+    kosten (Raum, Kapitalbindung, Verderb) wachsen mit der Menge, die durchschnittlich
+    im Regal steht. Die <strong>optimale Bestellmenge</strong> ist die Menge, bei der
+    diese zwei Kostenarten zusammen am kleinsten sind.</p>
+
+    <p><strong>Warum überhaupt rechnen?</strong><br>
+    Die zwei Kostenarten ziehen gegeneinander: Weniger Lager kostet mehr Bestellungen,
+    weniger Bestellungen kosten mehr Lager. Die Bestellmengen-Formel findet die Mitte
+    — die Menge, bei der die Summe aus beidem am niedrigsten ist. Sie heißt in der
+    Praxis auch „optimal bestellte Menge" oder nach ihrem Erfinder „Harris-Formel".</p>
+  </div>
+
+  <div class="karte">
+    <h3>Die wichtigsten Begriffe (Abkürzungen ausgeschrieben)</h3>
+    <dl>
+      <dt><strong>Bestellkosten (B)</strong></dt>
+      <dd>Die Kosten einer <em>einzigen</em> Bestellung — unabhängig von der Menge:
+      Schreiben, Versenden, Warenannahme, Rechnung prüfen. Wird je Bestellung gezählt.</dd>
+
+      <dt><strong>Jahresbedarf (M)</strong></dt>
+      <dd>Die Menge, die die Firma im ganzen Jahr verbraucht — zum Beispiel 1.800
+      Schrauben-Päckchen.</dd>
+
+      <dt><strong>Stückpreis (p)</strong></dt>
+      <dd>Was ein Stück (oder Päckchen) im Einkauf kostet — die Basis für die Lager-
+      kosten, denn Kapital, das im Lager liegt, kann nicht woanders Zinsen bringen.</dd>
+
+      <dt><strong>Lagerhaltungssatz (i)</strong></dt>
+      <dd>Wie viel Prozent vom Lagerwert die Lagerung im Jahr kostet — Zins für das
+      gebundene Geld plus Miete, Strom, Versicherung, Verderb. Oft 10 bis 20 %.</dd>
+
+      <dt><strong>Optimale Bestellmenge</strong></dt>
+      <dd>Die Menge, die je Bestellung den kleinsten Gesamtaufwand bringt:
+      Wurzel aus (2 × Bestellkosten × Jahresbedarf ÷ (Stückpreis × Lagerhaltungssatz)).
+      Merkregel: teure Bestellungen oder großer Bedarf → größere Mengen je Bestellung;
+      teures Lager → kleinere Mengen.</dd>
+    </dl>
+  </div>
+
+  <div class="karte">
+    <h3>So läuft die Rechnung ab (Grobbild)</h3>
+    <pre class="schema">Bestellkosten je Gang × Jahresbedarf  =  Bestellkosten im Jahr
+Ø-Lager × Stückpreis × Lagerhaltungssatz  =  Lagerkosten im Jahr
+Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
+    <p><strong>Der 3-Schritte-Trick:</strong> 1. Die vier Angaben aus der Anlage
+    heraussuchen (Bestellkosten, Jahresbedarf, Stückpreis, Lagerhaltungssatz — der
+    Satz kommt als Prozentzahl, 10 heißt 10 %). 2. Alles in die Formel einsetzen und
+    die Wurzel ziehen. 3. Das Ergebnis als Menge lesen — und für die „Was wäre wenn"-
+    Frage eine geänderte Angabe neu einsetzen.</p>
+    <blockquote>Hinweis: Die Formel rechnet mit einer glatten Welt — der Bedarf ist
+    gleichmäßig über das Jahr, die Lagerkosten wachsen genau mit der Menge. In der
+    Prüfung genügt das; in der echten Firma kommen Rabatte und Lieferengpässe dazu.</blockquote>
+  </div>
+</section>
+
+<section role="tabpanel" data-tab="formeln">
+  <h2>Formeln — Material, Produktion und Absatz</h2>
+  <p class="hinweis">Alle Formeln des Themas in einer Übersicht — mit der
+  Fundstelle in der Formelsammlung: Kapitel 2 (Materialwirtschaft und Beschaffung).</p>
+
+  <div class="karte">
+    <p class="formel">Optimale Bestellmenge = Wurzel aus ( 2 × B × M / (p × i) )
+      <span class="hinweis">B = Bestellkosten je Bestellung, M = Jahresbedarf (Menge),
+      p = Stückpreis, i = Lagerhaltungssatz (als Dezimalzahl: 10 % = 0,10).</span></p>
+    <p class="formel">Bestellungen je Jahr = Jahresbedarf / Bestellmenge
+      <span class="hinweis">Nebenrechnung: So oft muss die Firma im Jahr bestellen.</span></p>
+    <p class="formel">Ø-Lager = Bestellmenge / 2
+      <span class="hinweis">Im Schnitt liegt die halbe Bestellmenge im Regal — deshalb
+      wachsen die Lagerkosten mit der Menge.</span></p>
+  </div>
+</section>
+
+<section role="tabpanel" data-tab="bearbeiten">
+
+  <!-- Übungs-Sperre (DESIGN.md „Übungs-Sperre: Bearbeiten nur angemeldet“):
+       Hausregel — ohne Anmeldung sieht man hier nur diese Karte. -->
+  <div class="karte uebung-sperre">
+    <h3>🔒 Zum Üben bitte anmelden</h3>
+    <p class="hinweis">Zum Üben brauchst du ein Konto. Aufgabendaten,
+    Eingabefelder, Prüfung und Musterlösung erscheinen, sobald du
+    angemeldet bist — deine Felder und Übungsstände folgen dann auch auf
+    dein anderes Gerät.</p>
+    <button class="btn zweit nur-ohne-anmeldung" type="button" onclick="zurAnmeldung()">Anmelden</button>
+  </div>
+
+  <div class="karte">
+    <h3>Aufgabe 1 — Beschaffung der Schrauben-Päckchen „QB 300“</h3>
+    <p><strong>Bearbeitungszeit: 25 Minuten</strong> &nbsp;·&nbsp; <strong>20 Punkte</strong></p>
+    <div class="stoppuhr">
+      <span class="zeit" id="material-uhrzeit">00:00</span>
+      <button class="btn zweit" id="material-uhr-knopf" onclick="uhrUmschalten('material')">▶ Start</button>
+      <button class="btn zweit" type="button" onclick="allesZuruecksetzen('material')" id="material-reset-knopf">
+        ↺ Alles zurücksetzen</button>
+      <span class="hinweis">Ziel: in unter 25 Minuten fertig sein.</span>
+      <span class="speicher-hinweis" id="material-speicher-hinweis" aria-live="polite">✓ gespeichert</span>
+      <span class="db-status" id="material-db-status" aria-live="polite"></span>
+    </div>
+    <p class="fortschritt" id="material-fortschritt" aria-live="polite"></p>
+  </div>
+
+  <div class="karte">
+    <h3>Ausgangssituation</h3>
+    <p>Die <strong>Schnellbaustein GmbH</strong> bestellt für ihre Montage-
+    vorschreiber die Schrauben-Päckchen „QB 300" beim Großhandel. Im Jahr
+    braucht die Firma <strong>1.800 Päckchen</strong>, jedes Päckchen kostet im
+    Einkauf <strong>20,00 €</strong>. Jede Bestellung — egal wie groß — verursacht
+    <strong>50,00 € Bestellkosten</strong>. Das Geld, das im Lager liegt, kostet
+    <strong>10 % im Jahr</strong> (Zins plus Lagerkosten, zusammengefasst als
+    Lagerhaltungssatz).</p>
+    <p>Du arbeitest in der Einkaufsabteilung und sollst der Geschäftsführung sagen,
+    wie viele Päckchen sie je Bestellung ordern sollte.</p>
+
+    <h3>Anlage 1 — Zahlen zur Beschaffung „QB 300“</h3>
+    <div class="tabellenbox">
+    <table>
+      <tr><th>Position</th><th class="zahl">Betrag</th></tr>
+      <tr><td>Bestellkosten je Bestellung</td><td class="zahl">50,00 €</td></tr>
+      <tr><td>Jahresbedarf (Päckchen)</td><td class="zahl">1.800</td></tr>
+      <tr><td>Stückpreis je Päckchen</td><td class="zahl">20,00 €</td></tr>
+      <tr><td>Lagerhaltungssatz i</td><td class="zahl">10 %</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="karte">
+    <h3>Mit KI ausfüllen</h3>
+    <p class="hinweis">Schreibe deine Zahlen und Antwortteile in einem Satz auf —
+    die KI verteilt sie auf die Felder der Teilaufgaben a) bis d). Du prüfst die
+    Felder danach selbst; gespeichert wird erst, wenn du selbst prüfst oder
+    speicherst.</p>
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="material-fuell-feld">Deine Antwort als Satz (mehrzeilig möglich)</label>
+      <textarea id="material-fuell-feld" maxlength="2000"></textarea>
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="material-fuell-knopf"
+      onclick="kiAusfuellen('material','antworten')">🤖 Mit KI ausfüllen</button>
+    <span class="speicher-hinweis" id="material-fuell-status" aria-live="polite"></span>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt nur diesen Satz
+    und die Feld-Beschriften. Schreib keine Namen oder Mail-Adressen hinein.
+    Antworten können falsch sein — prüfe jedes Feld.</p>
+  </div>
+
+  <div class="karte" id="material-teil-a">
+    <h3>Aufgabentext — Teilaufgaben a) bis d)</h3>
+
+    <p><strong>a)</strong> <span class="zaehler">(4 Punkte)</span> Übertragen Sie die
+    vier Angaben aus der Anlage 1 in die Felder: Bestellkosten je Bestellung,
+    Jahresbedarf, Stückpreis und Lagerhaltungssatz.</p>
+    <div class="antwort-zeile">
+      <label for="ma1">Bestellkosten je Bestellung in € (z. B. 50 oder 50,00)</label>
+      <input type="text" id="ma1" inputmode="decimal" data-pruefer="material|a">
+      <div class="bewertung" id="b-ma1"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="ma2">Jahresbedarf in Päckchen (z. B. 1.800)</label>
+      <input type="text" id="ma2" inputmode="decimal" data-pruefer="material|a">
+      <div class="bewertung" id="b-ma2"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="ma3">Stückpreis je Päckchen in € (z. B. 20 oder 20,00)</label>
+      <input type="text" id="ma3" inputmode="decimal" data-pruefer="material|a">
+      <div class="bewertung" id="b-ma3"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="ma4">Lagerhaltungssatz in Prozent als Zahl (10 heißt 10 %)</label>
+      <input type="text" id="ma4" inputmode="decimal" data-pruefer="material|a">
+      <div class="bewertung" id="b-ma4"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('material','a')">✅ Teil a) prüfen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="material-ki-a-knopf" onclick="kiTeilPruefen('material','a')">🤖 KI fragen</button>
+    <div class="bewertung nur-angemeldet" id="material-ki-a-antwort"></div>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil a) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Was ist gesucht?</h4>
+        <p>Gar keine Rechnung — die vier Angaben aus der Anlage 1 sauber in die
+        Felder übertragen. Wer hier sorgfältig liest, hat für die restlichen Teile
+        schon alles beisammen.</p>
+        <h4>Schritt 2 — Wo steht was?</h4>
+        <p>Bestellkosten 50,00 € je Bestellung · Jahresbedarf 1.800 Päckchen ·
+        Stückpreis 20,00 € · Lagerhaltungssatz 10 %.</p>
+        <h4>Schritt 3 — Worauf achten?</h4>
+        <p>Der Lagerhaltungssatz wird <strong>als Zahl</strong> eingetragen (10, nicht
+        0,1 und nicht „10 %") — die Formel auf der Formel-Seite und der Prüfer rechnen
+        mit Prozent-Zahlen.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte" id="material-teil-b">
+    <p><strong>b)</strong> <span class="zaehler">(8 Punkte)</span> Berechnen Sie die
+    optimale Bestellmenge mit der Bestellmengen-Formel. Runden Sie auf eine
+    Nachkomma-Stelle (hier kommt eine glatte Zahl heraus).</p>
+    <div class="antwort-zeile">
+      <label for="mb1">Optimale Bestellmenge in Päckchen (z. B. 300)</label>
+      <input type="text" id="mb1" inputmode="decimal" data-pruefer="material|b">
+      <div class="bewertung" id="b-mb1"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="mb2">Bestellungen je Jahr (Jahresbedarf ÷ Bestellmenge; z. B. 6)</label>
+      <input type="text" id="mb2" inputmode="decimal" data-pruefer="material|b">
+      <div class="bewertung" id="b-mb2"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('material','b')">✅ Teil b) prüfen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="material-ki-b-knopf" onclick="kiTeilPruefen('material','b')">🤖 KI fragen</button>
+    <div class="bewertung nur-angemeldet" id="material-ki-b-antwort"></div>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil b) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Formel</h4>
+        <p>Optimale Bestellmenge = Wurzel aus (2 × B × M / (p × i))<br>
+        <span class="hinweis">Fundstelle in der Formelsammlung: Kapitel 2 (Materialwirtschaft und Beschaffung).</span></p>
+        <h4>Schritt 2 — Einsetzen</h4>
+        <p>2 × 50 × 1.800 = 180.000 · oben. Unten: 20 × 0,10 = 2. Also
+        180.000 / 2 = 90.000.</p>
+        <h4>Schritt 3 — Wurzel ziehen</h4>
+        <p>Wurzel aus 90.000 ≈ <strong>300 Päckchen</strong> (genau: 300).</p>
+        <h4>Schritt 4 — Nebenrechnung</h4>
+        <p>Bestellungen je Jahr: 1.800 / 300 = <strong>6 Bestellungen</strong> —
+        alle zwei Monate eine, jeweils 300 Päckchen.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte" id="material-teil-c">
+    <p><strong>c)</strong> <span class="zaehler">(4 Punkte)</span> Der Lagerhalter
+    schlägt vor, das Lager kleiner zu halten: Der Lagerhaltungssatz steigt auf
+    <strong>12,5 %</strong> (teureres Kapital). Wie groß ist die optimale
+    Bestellmenge jetzt — und wie viele Bestellungen werden es im Jahr?</p>
+    <div class="antwort-zeile">
+      <label for="mc1">Optimale Bestellmenge bei 12,5 % in Päckchen (z. B. 240)</label>
+      <input type="text" id="mc1" inputmode="decimal" data-pruefer="material|c">
+      <div class="bewertung" id="b-mc1"></div>
+    </div>
+    <div class="antwort-zeile">
+      <label for="mc2">Bestellungen je Jahr bei 12,5 % (z. B. 7,5)</label>
+      <input type="text" id="mc2" inputmode="decimal" data-pruefer="material|c">
+      <div class="bewertung" id="b-mc2"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('material','c')">✅ Teil c) prüfen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="material-ki-c-knopf" onclick="kiTeilPruefen('material','c')">🤖 KI fragen</button>
+    <div class="bewertung nur-angemeldet" id="material-ki-c-antwort"></div>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil c) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Was ändert sich?</h4>
+        <p>Nur der Lagerhaltungssatz: statt 10 % jetzt 12,5 % — als Zahl 12,5.</p>
+        <h4>Schritt 2 — Einsetzen</h4>
+        <p>Oben bleibt 180.000. Unten: 20 × 0,125 = 2,5. Also 180.000 / 2,5 = 72.000.</p>
+        <h4>Schritt 3 — Wurzel ziehen</h4>
+        <p>Wurzel aus 72.000 ≈ <strong>268,3 Päckchen</strong> — gerundet auf eine
+        Nachkomma-Stelle.</p>
+        <h4>Schritt 4 — Nebenrechnung und Lesen</h4>
+        <p>1.800 / 268,3 ≈ <strong>6,7 Bestellungen</strong>. Teures Lager verkleinert
+        die Bestellmenge — häufiger, kleinere Bestellungen werden jetzt günstiger.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte" id="material-teil-d">
+    <p><strong>d)</strong> <span class="zaehler">(4 Punkte)</span> <strong>Interpretationsfrage:</strong><br>
+    Die Geschäftsführung fragt: „Warum ist es falsch, einfach einmal im Jahr den
+    ganzen Jahresbedarf auf einmal zu bestellen?" Erklären Sie mit den zwei
+    Kostenarten (Bestellkosten und Lagerkosten), wie die Formel die Mitte findet.</p>
+    <div class="antwort-zeile">
+      <label for="md1">Ihre Antwort in eigenen Worten (2–3 Sätze genügen)</label>
+      <textarea id="md1"></textarea>
+      <div class="bewertung" id="b-md1"></div>
+    </div>
+    <button class="btn zweit" type="button" onclick="pruefe('material','d')">✅ Teil d) prüfen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="material-ki-d-knopf" onclick="kiTeilPruefen('material','d')">🤖 KI fragen</button>
+    <div class="bewertung nur-angemeldet" id="material-ki-d-antwort"></div>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
+    <div class="rechner" hidden></div>
+
+    <details><summary>💡 Lösungsweg Teil d) anzeigen</summary>
+      <div class="schritt">
+        <h4>Schritt 1 — Die zwei Kostenarten</h4>
+        <p>Wenige große Bestellungen: wenige Bestellkosten, aber großes Lager
+        (hohe Lagerkosten). Viele kleine: jede Bestellung kostet wieder 50 €,
+        dafür liegt fast nichts im Regal.</p>
+        <h4>Schritt 2 — Die Mitte</h4>
+        <p>Die Formel sucht die Menge, bei der die <strong>Summe</strong> aus beiden
+        am kleinsten ist — nicht das eine Minimum und nicht das andere, sondern
+        der beste Kompromiss.</p>
+        <h4>Schritt 3 — Einmal im Jahr bestellen?</h4>
+        <p>Dann liegt im Schnitt die Hälfte des Jahresbedarfs im Lager (900 Päckchen
+        à 20 € = 18.000 € gebundenes Geld) — die Lagerkosten schießen hoch und
+        übersteigen die gesparten Bestellkosten bei weitem.</p>
+        <blockquote>Merksatz: Viel auf einmal spart Bestellungen, kostet aber Lager.
+        Die Formel trifft die Mitte — deshalb „optimal".</blockquote>
+      </div>
+    </details>
+  </div>
+
+  <div class="karte">
+    <button class="btn" onclick="bewerten('material')">✅ Antworten bewerten</button>
+    <div class="punkte" id="material-gesamterg"></div>
+    <button class="btn aufklapp" id="material-muster-knopf" onclick="musterUmschalten(this,'material')">▸ Musterlösung anzeigen</button>
+    <button class="btn zweit" type="button" onclick="allesZuruecksetzen('material')" id="material-reset-knopf">
+      ↺ Alles zurücksetzen</button>
+    <div class="hinweis" style="margin-top:calc(.5 * var(--abstand));">
+      Für einen neuen Übungsversuch: „Alles zurücksetzen" löscht Antworten, Bewertungen,
+      Punkte und die Stoppuhr.
+    </div>
+
+    <div class="muster karte" id="material-musterbox">
+      <h3>Musterlösung (Rechnungsschema)</h3>
+      <div class="tabellenbox">
+      <table>
+        <tr><th>Position</th><th>Rechnung</th><th class="zahl">Ergebnis</th></tr>
+        <tr><td>Zähler der Formel</td><td>2 × 50,00 × 1.800</td><td class="zahl">180.000</td></tr>
+        <tr><td>Nenner der Formel</td><td>20,00 × 0,10</td><td class="zahl">2,00</td></tr>
+        <tr><td>= Optimale Bestellmenge (10 %)</td><td>Wurzel aus 180.000 / 2,00</td><td class="zahl">300 Päckchen</td></tr>
+        <tr><td>Bestellungen je Jahr (10 %)</td><td>1.800 / 300</td><td class="zahl">6</td></tr>
+        <tr><td>= Optimale Bestellmenge (12,5 %)</td><td>Wurzel aus 180.000 / 2,50</td><td class="zahl">≈ 268,3 Päckchen</td></tr>
+        <tr><td>Bestellungen je Jahr (12,5 %)</td><td>1.800 / 268,3</td><td class="zahl">≈ 6,7</td></tr>
+      </table>
+      </div>
+      <p><strong>Zu Teil d):</strong> Einmal im Jahr bestellen spart 5 Bestellgänge
+      (250 €), legt aber im Schnitt 900 Päckchen à 20,00 € ins Lager — 18.000 €
+      gebundenes Geld, das bei 10 % etwa 1.800 € im Jahr kostet. Die gesparten
+      Bestellkosten sind die Lagerkosten nicht wert: Deshalb findet die Formel die
+      kleinere, häufigere Mitte (300 statt 1.800 Päckchen je Bestellung).</p>
+    </div>
+  </div>
+
+  <div class="karte">
+    <h3>Meine Notiz zu dieser Aufgabe</h3>
+    <p class="hinweis">Deine eigenen Gedanken zu dieser Aufgabe — zum Beispiel, was
+    du nochmal üben willst. Die Notiz bleibt bei deinen Übungsständen gespeichert.</p>
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="notiz-material">Deine Notiz (mehrzeilig möglich)</label>
+      <textarea id="notiz-material"></textarea>
+    </div>
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="material-notiz-fuell-feld">Satz für die KI — sie schreibt daraus eine kurze Notiz in das Feld oben</label>
+      <input type="text" id="material-notiz-fuell-feld" maxlength="300">
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="material-notiz-fuell-knopf"
+      onclick="kiAusfuellen('material','notiz')">🤖 Mit KI ausfüllen</button>
+    <span class="speicher-hinweis" id="material-notiz-fuell-hinweis" aria-live="polite"></span>
+    <button class="btn zweit nur-angemeldet" type="button" id="material-notiz-knopf" onclick="notizMerken('material')">✓ Notiz merken</button>
+    <span class="speicher-hinweis" id="material-notiz-hinweis" aria-live="polite"></span>
+    <p class="hinweis nur-ohne-anmeldung">Notizen merken und abhaken kannst du,
+    wenn du angemeldet bist — deine Notizen folgen dann auch auf dein anderes
+    Gerät. Lesen kannst du die gemerkten Notizen trotzdem.</p>
+    <button class="btn zweit nur-ohne-anmeldung" type="button" onclick="zurAnmeldung()">Anmelden</button>
+    <div class="notiz-zeile">
+      <label for="notiz-suche-material">In den gemerkten Notizen suchen</label>
+      <input type="text" id="notiz-suche-material">
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="material-notiz-umschalter"
+      onclick="notizUmschalten('material')">Nur meine</button>
+    <p class="hinweis" id="material-notiz-anzahl" aria-live="polite"></p>
+    <ul class="notiz-liste" id="material-notiz-liste" hidden></ul>
+    <p class="hinweis" id="material-notiz-leer">Noch keine Notiz gemerkt.</p>
+    <button class="btn zweit nur-angemeldet" type="button" id="material-zusammen-knopf"
+      onclick="kiZusammenfassen('material')">🤖 Meine Einträge zusammenfassen</button>
+    <span class="speicher-hinweis" id="material-zusammen-hinweis" aria-live="polite"></span>
+    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine gemerkten
+    Notizen zu diesem Thema und deinen letzten Übungsstand. Schreib keine Namen oder
+    Mail-Adressen in deine Notizen. Die Zusammenfassung ist ein Überblick — sie kann
+    etwas vergessen.</p>
+    <div class="bewertung nur-angemeldet" id="material-zusammen-antwort"></div>
+    <p class="hinweis nur-angemeldet" id="material-zusammen-rest" aria-live="polite"></p>
+  </div>
+
+  <div class="karte">
+    <h3>Mit KI prüfen</h3>
+    <p class="hinweis">Schreibe deine Antwort auf die Prüfungsaufgabe hier in das
+    große Feld — die KI liest sie und sagt kurz, was gut ist und was fehlt.</p>
+    <div class="notiz-zeile nur-angemeldet">
+      <label for="material-ki-mit-feld">Deine Antwort auf die Prüfungsaufgabe (mehrzeilig möglich)</label>
+      <textarea id="material-ki-mit-feld" maxlength="2000"></textarea>
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="material-ki-mit-knopf"
+      onclick="kiMitPruefen('material')">🤖 Mit KI prüfen</button>
+    <span class="speicher-hinweis" id="material-ki-mit-hinweis" aria-live="polite"></span>
+    <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
+    Ollama Cloud, eine Firma aus den USA. Schreib keine Namen, Mail-Adressen oder
+    anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
+    <div class="bewertung nur-angemeldet" id="material-ki-mit-antwort"></div>
+    <p class="hinweis nur-angemeldet" id="material-ki-mit-rest" aria-live="polite"></p>
+  </div>
+
+  <div class="karte">
+    <h3>Deine letzten Übungsstände</h3>
+    <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
+    Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
+    macht die Datenbank).</p>
+    <p class="hinweis" id="material-staende-anzahl" aria-live="polite"></p>
+    <ul class="notiz-liste" id="material-staende-liste" hidden></ul>
+    <p class="hinweis" id="material-staende-leer">Noch kein Üben gespeichert.</p>
+  </div>
+</section>
+
+</div>
+
 </main>
 
 <footer>
   Version 1 · Zuschlagskalkulation · Deckungsbeitrag · Break-even (Rechnungswesen) ·
-  Finanzierung und Investition ·
+  Finanzierung und Investition · Material, Produktion und Absatz ·
   Bewertung in V1: Zahlen mit Toleranz, Text über Schlüsselwörter · Antworten und Zeit werden
   für angemeldete Personen pro Thema automatisch in der Datenbank gespeichert
   (Supabase, Tabellen person und versuch) ·
@@ -2045,6 +2471,13 @@ var AUFGABEN = {
     gesamtpunkte: 20,
     zielMinuten: 25,
     speicherKey: 'pruefungstrainer-v1-stand-invest'
+  },
+  material: {
+    felder: ['ma1','ma2','ma3','ma4','mb1','mb2','mc1','mc2','md1'],
+    maxPunkte: { a:4, b:8, c:4, d:4 },
+    gesamtpunkte: 20,
+    zielMinuten: 25,
+    speicherKey: 'pruefungstrainer-v1-stand-material'
   }
 };
 var TEIL_LISTE = ['a','b','c','d'];
@@ -2106,7 +2539,7 @@ document.getElementById('thema').addEventListener('change', function(){
 });
 
 /* ---------- Stoppuhr — eine pro Aufgabe ---------- */
-var uhren = { zuschlag: {sek:0, timer:null}, deckung: {sek:0, timer:null}, breakeven: {sek:0, timer:null}, invest: {sek:0, timer:null} };
+var uhren = { zuschlag: {sek:0, timer:null}, deckung: {sek:0, timer:null}, breakeven: {sek:0, timer:null}, invest: {sek:0, timer:null}, material: {sek:0, timer:null} };
 
 function uhrAnzeige(t){
   var u = uhren[t];
@@ -2490,12 +2923,116 @@ function checkInvestD(){
   return ampel('b-id1', dErgebnis, 4, dHinweis);
 }
 
+/* ---------- Material, Produktion und Absatz — Prüfung ----------
+   Zahlen (Etappe 3, erfunden):
+   Bestellmenge Teil b): Wurzel aus (2 × 50 × 1.800 / (20 × 0,10)) = 300 Päckchen,
+   Bestellungen je Jahr: 1.800 / 300 = 6.
+   Teil c) bei 12,5 %: Wurzel aus (180.000 / 2,5) ≈ 268,3 Päckchen,
+   Bestellungen je Jahr ≈ 6,7.
+   Das Rechnen macht optimaleBestellmenge aus logik.js — die Seite holt
+   sich die Funktion von dort (globalThis-Übergang). */
+
+function checkMaterialA(){
+  var p = 0;
+  /* Die vier Angabe-Felder aus der Anlage 1 (wie bei invest Teil a/b:
+     die Angaben zählen je 1 Punkt, die Rechnung in den späteren Teilen). */
+  if (zahlFeldPruefen('ma1','b-ma1','50 oder 50,00')){
+    p += ampel('b-ma1', pruefen(50, zuZahl(document.getElementById('ma1').value), 0.5), 1,
+        'Richtig: Aus der Anlage 1 — jede Bestellung kostet 50,00 €.');
+  }
+  if (zahlFeldPruefen('ma2','b-ma2','1.800')){
+    p += ampel('b-ma2', pruefen(1800, zuZahl(document.getElementById('ma2').value), 5), 1,
+        'Richtig: Aus der Anlage 1 — die Firma braucht 1.800 Päckchen im Jahr.');
+  }
+  if (zahlFeldPruefen('ma3','b-ma3','20 oder 20,00')){
+    p += ampel('b-ma3', pruefen(20, zuZahl(document.getElementById('ma3').value), 0.2), 1,
+        'Richtig: Aus der Anlage 1 — ein Päckchen kostet im Einkauf 20,00 €.');
+  }
+  if (zahlFeldPruefen('ma4','b-ma4','10')){
+    p += ampel('b-ma4', pruefen(10, zuZahl(document.getElementById('ma4').value), 0), 1,
+        'Richtig: Aus der Anlage 1 — der Lagerhaltungssatz ist 10 % (als Zahl: 10).');
+  }
+  return p;
+}
+
+function checkMaterialB(){
+  var p = 0;
+  /* Die eigentliche Rechnung macht optimaleBestellmenge aus logik.js. */
+  if (zahlFeldPruefen('mb1','b-mb1','300')){
+    var zielMenge = optimaleBestellmenge(
+      document.getElementById('ma1').value,
+      document.getElementById('ma2').value,
+      document.getElementById('ma3').value,
+      document.getElementById('ma4').value);
+    p += ampel('b-mb1', pruefen(zielMenge, zuZahl(document.getElementById('mb1').value), 1), 4,
+        'Richtig: Wurzel aus (2 × 50 × 1.800 / (20 × 0,10)) = Wurzel aus 90.000 = 300 Päckchen');
+  }
+  if (zahlFeldPruefen('mb2','b-mb2','6')){
+    var menge = zuZahl(document.getElementById('mb1').value);
+    var bedarf = zuZahl(document.getElementById('ma2').value);
+    var zielBestellungen = (Number.isNaN(menge) || Number.isNaN(bedarf) || menge <= 0)
+      ? 6 : bedarf / menge;
+    p += ampel('b-mb2', pruefen(zielBestellungen, zuZahl(document.getElementById('mb2').value), 0.2), 4,
+        'Richtig: 1.800 / 300 = 6 Bestellungen im Jahr — alle zwei Monate eine');
+  }
+  return p;
+}
+
+function checkMaterialC(){
+  var p = 0;
+  if (zahlFeldPruefen('mc1','b-mc1','268,3')){
+    /* Dieselbe Formel, nur der Lagerhaltungssatz ist neu: 12,5 %. */
+    var zielC = optimaleBestellmenge(
+      document.getElementById('ma1').value,
+      document.getElementById('ma2').value,
+      document.getElementById('ma3').value,
+      '12,5');
+    p += ampel('b-mc1', pruefen(zielC, zuZahl(document.getElementById('mc1').value), 1), 2,
+        'Richtig: Wurzel aus (180.000 / 2,5) ≈ 268,3 Päckchen — teures Lager verkleinert die Menge');
+  }
+  if (zahlFeldPruefen('mc2','b-mc2','6,7')){
+    var mengeC = zuZahl(document.getElementById('mc1').value);
+    var bedarfC = zuZahl(document.getElementById('ma2').value);
+    var zielBestC = (Number.isNaN(mengeC) || Number.isNaN(bedarfC) || mengeC <= 0)
+      ? 6.7 : bedarfC / mengeC;
+    p += ampel('b-mc2', pruefen(zielBestC, zuZahl(document.getElementById('mc2').value), 0.2), 2,
+        'Richtig: 1.800 / 268,3 ≈ 6,7 Bestellungen im Jahr');
+  }
+  return p;
+}
+
+function checkMaterialD(){
+  var rohAntwort = document.getElementById('md1').value || '';
+  if (rohAntwort.trim() === ''){
+    fehlerAmFeld('b-md1', 'Das Feld ist leer — schreibe deine Antwort in eigenen Sätzen: '
+        + 'was kostet einmal-im-Jahr-bestellen an LAGER, was kostet häufiges Bestellen '
+        + 'an BESTELLGANGEN — und was macht die Formel mit beiden?');
+    return 0;
+  }
+  var schluessel = [
+    'lager','lagerkosten','bestellkosten','bestellungen','bestell','mitte','kompromiss',
+    'gebunden','hohe','viele','wenige','durchschnitt','optimier'
+  ];
+  /* Das Suchen der Stichworte und das Urteil macht textBewerten in logik.js. */
+  var bew = textBewerten(rohAntwort, schluessel);
+  var dErgebnis = bew.ergebnis, dHinweis;
+  if (dErgebnis === 'ok'){
+    dHinweis = 'Deine Erklärung ist erkennbar (z. B.: ' + bew.treffer.slice(0,4).join(', ') + ').';
+  } else if (dErgebnis === 'nah'){
+    dHinweis = 'Ein Baustein fehlt: Einmal im Jahr = großes LAGER (viel Geld liegt, hohe Lagerkosten) — dafür SPART es Bestellkosten. Die Formel sucht die Menge mit den kleinsten GESAMTKosten.';
+  } else {
+    dHinweis = 'Nichts erkannt — denke an: wenige Bestellungen spart Bestellkosten, aber viel Lager; viele Bestellungen umgekehrt; die Formel findet die beste Mitte.';
+  }
+  return ampel('b-md1', dErgebnis, 4, dHinweis);
+}
+
 /* ---------- Wer prüft was? (Thema → Teilaufgabe) ---------- */
 var PRUEFER = {
   zuschlag: { a: checkZuschlagA, b: checkZuschlagB, c: checkZuschlagC, d: checkZuschlagD },
   deckung:  { a: checkDeckungA,  b: checkDeckungB,  c: checkDeckungC,  d: checkDeckungD },
   breakeven:{ a: checkBreakevenA, b: checkBreakevenB, c: checkBreakevenC, d: checkBreakevenD },
-  invest:   { a: checkInvestA, b: checkInvestB, c: checkInvestC, d: checkInvestD }
+  invest:   { a: checkInvestA, b: checkInvestB, c: checkInvestC, d: checkInvestD },
+  material: { a: checkMaterialA, b: checkMaterialB, c: checkMaterialC, d: checkMaterialD }
 };
 
 /* ---------- Fortschritts-Zeile (über der Aufgabe) ----------
@@ -2812,6 +3349,15 @@ var KI_AUFGABE = {
       c: 'Wie hoch wäre der Kapitalwert bei einem Kalkulationszins von 0 %? Erklären Sie, warum das Ergebnis anders ausfällt als in Teil b).',
       d: 'Was passiert mit dem Kapitalwert, wenn der Kalkulationszins steigt? Welche Investition wird dadurch weniger attraktiv: eine mit frühen oder eine mit späten Rückflüssen?'
     }
+  },
+  material: {
+    grundlagen: 'Schrauben-Päckchen QB 300 der Schnellbaustein GmbH. Anlage 1: Bestellkosten je Bestellung 50,00 €, Jahresbedarf 1.800 Päckchen, Stückpreis 20,00 € je Päckchen, Lagerhaltungssatz 10 %.',
+    fragen: {
+      a: 'Übertragen Sie die vier Angaben aus der Anlage 1: Bestellkosten, Jahresbedarf, Stückpreis und Lagerhaltungssatz.',
+      b: 'Berechnen Sie die optimale Bestellmenge mit der Bestellmengen-Formel und die Zahl der Bestellungen je Jahr.',
+      c: 'Der Lagerhaltungssatz steigt auf 12,5 %. Berechnen Sie die neue optimale Bestellmenge und die Zahl der Bestellungen je Jahr.',
+      d: 'Warum ist es falsch, einmal im Jahr den ganzen Jahresbedarf auf einmal zu bestellen? Erklären Sie es mit Bestellkosten und Lagerkosten.'
+    }
   }
 };
 
@@ -2822,7 +3368,8 @@ var TEIL_FELDER = {
   zuschlag:  { a: ['a1','a2'],       b: ['b1','b2'],       c: ['c1'],     d: ['d1'] },
   deckung:   { a: ['da1','da2'],     b: ['db1','db2','db3'], c: ['dc1'],  d: ['dd1'] },
   breakeven: { a: ['ba1','ba2'],     b: ['bb1','bb2'],     c: ['bc1'],    d: ['bd1'] },
-  invest:    { a: ['ia1','ia2','ia3','ia4'], b: ['ib1','ib2','ib3','ib4','ib5'], c: ['ic1'], d: ['id1'] }
+  invest:    { a: ['ia1','ia2','ia3','ia4'], b: ['ib1','ib2','ib3','ib4','ib5'], c: ['ic1'], d: ['id1'] },
+  material:  { a: ['ma1','ma2','ma3','ma4'], b: ['mb1','mb2'], c: ['mc1','mc2'], d: ['md1'] }
 };
 
 /* ---------- KI-Knopf an der Teilaufgabe ----------
@@ -3386,7 +3933,7 @@ function standAnwenden(thema, stand){
    Vorgabe im Feld. */
 
 var NOTIZ_LISTE_ANZAHL = 10;   /* so viele gemerkte Notizen zeigt die Liste */
-var NOTIZ_THEMEN = ['zuschlag', 'deckung', 'breakeven', 'invest'];
+var NOTIZ_THEMEN = ['zuschlag', 'deckung', 'breakeven', 'invest', 'material'];
 
 /* ---------- Umschalter über der Liste (Alle ↔ Nur meine) ----------
    „Alle" zeigt jede gemerkte Notiz des Themas (Lesen darf laut Hausregeln
@@ -3748,7 +4295,8 @@ var THEMA_NAMEN = {
   zuschlag: 'Zuschlagskalkulation',
   deckung: 'Deckungsbeitrag',
   breakeven: 'Break-even',
-  invest: 'Finanzierung und Investition'
+  invest: 'Finanzierung und Investition',
+  material: 'Material, Produktion und Absatz'
 };
 
 function staendeLaden(thema){
@@ -3854,7 +4402,7 @@ document.querySelectorAll('.antwort-zeile input, .antwort-zeile textarea').forEa
    bleiben, der längst im Feld liegt. */
 [['-fuell-feld','-fuell-status'],['-notiz-fuell-feld','-notiz-fuell-hinweis']]
   .forEach(function(paare){
-    ['zuschlag','deckung','breakeven','invest'].forEach(function(thema){
+    ['zuschlag','deckung','breakeven','invest','material'].forEach(function(thema){
       var feld = document.getElementById(thema + paare[0]);
       var meldung = document.getElementById(thema + paare[1]);
       if (feld && meldung){

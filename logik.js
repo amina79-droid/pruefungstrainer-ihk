@@ -533,6 +533,25 @@ export function optimaleBestellmenge(bestellkostenText, bedarfText, preisText, l
    von der App bleibt. */
 var TEIL_BUCHSTABEN = ['a', 'b', 'c', 'd'];
 
+/* Die Punkte je Teil aus dem gespeicherten Stand holen. Die Spalte
+   stand ist in der Datenbank vom Typ jsonb — solche Werte kommen im
+   Browser als fertiges Objekt an (die App schreibt sie mit
+   JSON.stringify als Objekt hinein). Zur Sicherheit versteht diese
+   Funktion auch Text: Manche Zeilen könnten als Text gespeichert
+   worden sein. Raus kommen die Punkte ({ a: '4', … }) — oder null,
+   wenn da nichts Brauchbares steht. */
+export function teilStandAusStand(wert){
+  var stand = wert;
+  if (typeof wert === 'string'){
+    try { stand = JSON.parse(wert); }
+    catch (e) { return null; }
+  }
+  if (!stand || typeof stand !== 'object' || Array.isArray(stand)) return null;
+  var punkte = stand.teilStand;
+  if (!punkte || typeof punkte !== 'object' || Array.isArray(punkte)) return null;
+  return punkte;
+}
+
 /* Baut den Begrüßungs-Satz aus dem gespeicherten Stand. Erwartet:
    - name: der Anzeigename (oder leer/null — dann ohne Namen)
    - themaKurz: der kurze Themen-Name wie in der Datenbank
@@ -622,4 +641,5 @@ if (typeof globalThis !== 'undefined'){
   globalThis.kapitalwert = kapitalwert;
   globalThis.optimaleBestellmenge = optimaleBestellmenge;
   globalThis.begruessungSatz = begruessungSatz;
+  globalThis.teilStandAusStand = teilStandAusStand;
 }

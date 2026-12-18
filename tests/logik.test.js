@@ -1003,3 +1003,45 @@ test('begruessungSatz mit unbewerteten Teilen zeigt den ersten unbearbeiteten Te
     begruessungSatz(null, 'deckung', namen, { b: '4' }, 20),
     'Willkommen zurück — bei Deckungsbeitrag bist du bei Teil a, dort fehlen noch Punkte.');
 });
+
+/* ================================================================
+   teilStandAusStand — die Punkte je Teil aus dem gespeicherten Stand
+   (Reparatur vom 18. Dezember 2026) Die Spalte stand ist in der
+   Datenbank vom Typ jsonb und kommt im Browser als fertiges Objekt
+   an. Die Begrüßung versuchte früher, dieses Objekt noch einmal mit
+   JSON.parse zu lesen — das scheitert immer, darum blieb der Kasten
+   nach dem Ab- und Wieder-Anmelden leer. Das Lesen steht jetzt als
+   eigener, getesteter Schritt hier.
+   ================================================================ */
+
+test('teilStandAusStand liest einen Stand als fertiges Objekt (so kommt er aus der Datenbank)', async () => {
+  const { teilStandAusStand } = await logikLaden;
+  assert.deepEqual(
+    teilStandAusStand({ felder: {}, teilStand: { a: '4', b: '8', c: '0' } }),
+    { a: '4', b: '8', c: '0' });
+});
+
+test('teilStandAusStand liest einen Stand auch als Text (alte Zeilen, zur Sicherheit)', async () => {
+  const { teilStandAusStand } = await logikLaden;
+  assert.deepEqual(
+    teilStandAusStand('{"teilStand":{"a":"4"}}'),
+    { a: '4' });
+});
+
+test('teilStandAusStand gibt null bei kaputtem Text, fehlendem Objekt oder fehlendem teilStand', async () => {
+  const { teilStandAusStand } = await logikLaden;
+  assert.equal(teilStandAusStand('kein JSON'), null);
+  assert.equal(teilStandAusStand(null), null);
+  assert.equal(teilStandAusStand(undefined), null);
+  assert.equal(teilStandAusStand(42), null);
+  assert.equal(teilStandAusStand({ felder: {} }), null);
+  assert.equal(teilStandAusStand({ teilStand: 'kaputt' }), null);
+});
+
+test('Reparatur nachgestellt: ein Stand-Objekt aus der Datenbank führt zum Begrüßungs-Satz', async () => {
+  const { teilStandAusStand, begruessungSatz } = await logikLaden;
+  var punkte = teilStandAusStand({ felder: {}, teilStand: { a: '4', b: '8' } });
+  assert.equal(
+    begruessungSatz('Alex', 'breakeven', namen, punkte, 20),
+    'Willkommen zurück, Alex — bei Break-even bist du bei Teil c, dort fehlen noch Punkte.');
+});

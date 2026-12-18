@@ -2366,7 +2366,7 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
      bevor das DOMContentLoaded-Ereignis kommt (Modul-Regel) — die Stellen
      im Skript, die es schon beim Öffnen brauchen, warten deshalb auf
      DOMContentLoaded. -->
-<script type="module" src="logik.js?v=9"></script>
+<script type="module" src="logik.js?v=10"></script>
 <script>
 /* ---------- Verbindung zur Datenbank ----------
    db ist der Client: Er spricht mit Supabase über die Adresse und den
@@ -5005,9 +5005,7 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
         var thema = zeile.thema;
         if (!AUFGABEN[thema] || gesehen[thema]) return;
         gesehen[thema] = true;
-        var punkte = null;
-        try { punkte = (JSON.parse(zeile.stand || '{}') || {}).teilStand || null; }
-        catch (e) { punkte = null; }
+        var punkte = teilStandAusStand(zeile.stand);
         var satz = begruessungSatz(eigenerName, thema, THEMA_NAMEN, punkte,
                                    AUFGABEN[thema].gesamtpunkte);
         if (!satz) return;

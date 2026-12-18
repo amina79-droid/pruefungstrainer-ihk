@@ -1,3 +1,5 @@
+[![Wächter](https://github.com/amina79-droid/pruefungstrainer-ihk/actions/workflows/waechter.yml/badge.svg)](https://github.com/amina79-droid/pruefungstrainer-ihk/actions/workflows/waechter.yml)
+
 Live ansehen: pruefungstrainer-ihk.vercel.app
 
 # Prüfungstrainer IHK

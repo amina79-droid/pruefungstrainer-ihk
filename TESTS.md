@@ -41,9 +41,9 @@ wieder auf **No throttling** zurückstellen.
 ## Automatische Grenzfälle und spätere Sichtfälle (seit 14.12.2026)
 
 Die Fälle **13 bis 18** laufen automatisch mit `node --test` (Datei
-tests/logik.test.js, 123 Tests) — sie brauchen keinen Browser und keine
+tests/logik.test.js, 136 Tests) — sie brauchen keinen Browser und keine
 Datenbank, deshalb stehen bei ihnen Striche statt Laptop/Handy-Haken.
-Stand 17.12.2026: alle 123 Tests grün.
+Stand 18.12.2026: alle 136 Tests grün.
 
 Die Fälle **19 bis 26** sind Sichtfälle wie oben — sie stehen hier, weil
 sie zu denselben Tagen dazugekommen sind (auf Laptop geprüft; Handy-Haken
@@ -64,7 +64,7 @@ stehen teils noch offen).
 | 24 | Sichtbar (seit 17.12.2026, Tag 10): Wenn ich im neuen Thema **Material, Produktion und Absatz** im Reiter **Bearbeiten** bei Teil a) die vier Anlage-Angaben eintrage (Bestellkosten **50**, Jahresbedarf **1.800**, Stückpreis **20**, Lagerhaltungssatz **10**) und „✅ Teil a) prüfen" klicke | dann werden die vier Angaben als richtig bewertet, die Ampel ist grün, und die Punkte erscheinen | ✓ | ✓ |
 | 25 | Sichtbar (seit 17.12.2026, Tag 10): Wenn ich im Thema **Material, Produktion und Absatz** bei Teil b) ins Feld Bestellmenge **300** und Bestellungen je Jahr **6** eintippe und „✅ Teil b) prüfen" klicke | dann wird die Antwort als richtig bewertet (Wurzel aus 90.000 = 300 Päckchen, 1.800 / 300 = 6 Bestellungen), die Ampel ist grün, und die Punkte erscheinen — auch Teil c) klappt (268,3 und 6,7 bei 12,5 %) | ✓ | ✓ |
 | 26 | Sichtbar (seit 17.12.2026, Tag 10): Wenn ich im **neuen** Thema (Finanzierung und Investition oder Material, Produktion und Absatz) angemeldet bei einem Teil „🤖 KI fragen" klicke, die Rückmeldung lese, die App schließe und wieder öffne (oder das Thema weg und zurück wechsle) | dann steht die KI-Rückmeldung auch dort noch im Kasten, mit „📋 Antwort kopieren" — dieselbe Regel wie in Fall 21; Fehler-Meldungen und „Die KI denkt …" werden nicht gemerkt, und nach „Alles zurücksetzen" ist sie weg | ✓ | |
-| 27 | Sichtbar (**geplant am 18.12.2026**, Idee „Begrüßung mit dem eigenen Stand" — noch nicht gebaut): Wenn ich mich mit Konto A anmelde, ich seit dem letzten Mal am Thema Break-even weitergearbeitet habe, dort Teil a) und b) richtig sind und Teil c) noch 0 Punkte hat | dann zeigt die App gleich nach dem Anmelden den Satz „Willkommen zurück — bei Break-even bist du bei Teil c), dort fehlen noch Punkte."; der Satz verschwindet beim Weitklicken von selbst, erscheint bei einem frischen Konto ohne gespeicherte Stände nie und nennt nie eine E-Mail-Adresse | | |
+| 27 | Sichtbar (seit 18.12.2026, Idee „Begrüßung mit dem eigenen Stand"): Wenn ich mich mit Konto A anmelde, ich seit dem letzten Mal am Thema Break-even weitergearbeitet habe, dort Teil a) und b) richtig sind und Teil c) noch 0 Punkte hat | dann zeigt die App gleich nach dem Anmelden den Satz „Willkommen zurück — bei Break-even bist du bei Teil c), dort fehlen noch Punkte."; der Satz verschwindet beim Weitklicken von selbst, erscheint bei einem frischen Konto ohne gespeicherte Stände nie und nennt nie eine E-Mail-Adresse — geprüft auch nach Ab- und Wieder-Anmelden (Konto A → B → A) | ✓ | |
 
 ---
 

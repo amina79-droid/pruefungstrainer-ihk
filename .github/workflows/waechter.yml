@@ -1,0 +1,53 @@
+# Wächter: bricht den Ablauf ab, wenn Geheimnisse im Depot landen.
+# Er zeigt nur Dateinamen, nie den Fund selbst. pruefen/hausregeln.mjs
+# läuft hier nie — es spricht mit der echten Datenbank.
+name: Wächter
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  leck-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v5
+
+      - name: Leck-Check
+        run: |
+          fehler=0
+
+          # 1) Keine .env-Datei im Depot (.env.example ist erlaubt).
+          env_funde=$(git ls-files | grep -E '(^|/)\.env(\..+)?$' | grep -vE '\.env\.example$' || true)
+          if [ -n "$env_funde" ]; then
+            echo "Geheimnisse-Regel verletzt: Diese .env-Dateien liegen im Depot:"
+            echo "$env_funde"
+            fehler=1
+          fi
+
+          # 2) Kein Supabase-Secret-Key außerhalb von .github.
+          #    Einzige Ausnahme: der erfundene Testschlüssel in
+          #    tests/logik.test.js, der dort absichtlich steht, um das
+          #    Verbergen von Schlüsseln zu prüfen.
+          key_funde=$(git grep -lE 'sb_secret_[A-Za-z0-9]{10,}' -- ':(exclude).github' \
+                        | grep -v '^tests/logik.test.js$' || true)
+          if [ -n "$key_funde" ]; then
+            echo "Geheimnisse-Regel verletzt: Schlüsselmuster gefunden in:"
+            echo "$key_funde"
+            fehler=1
+          fi
+
+          if [ "$fehler" -ne 0 ]; then
+            echo "::error::Der Wächter hat ein Geheimnis im Depot gefunden. Siehe Zeilen oben (nur Dateinamen)."
+            exit 1
+          fi
+          echo "Wächter: nichts gefunden, alles sauber."
+
+      - name: Node 24 einstellen
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Tests ausführen
+        run: node --test

@@ -924,3 +924,82 @@ test('optimaleBestellmenge gibt NaN bei unmöglichen Werten: Lagerhaltungssatz 0
   assert.ok(Number.isNaN(optimaleBestellmenge('50 €', '-1.800', '20 €', '10')));
   assert.ok(Number.isNaN(optimaleBestellmenge('50 €', '1.800', '-20 €', '10')));
 });
+
+/* ================================================================
+   begruessungSatz — der Begrüßungs-Satz nach dem Anmelden
+   (Idee 3 vom 18. Dezember 2026)
+   ================================================================ */
+
+/* Die Themen-Namen der App — dieselben fünf wie in index.html. */
+var namen = {
+  zuschlag: 'Zuschlagskalkulation',
+  deckung: 'Deckungsbeitrag',
+  breakeven: 'Break-even',
+  invest: 'Finanzierung und Investition',
+  material: 'Material, Produktion und Absatz'
+};
+
+test('begruessungSatz baut den Beispiel-Satz: Teil c) mit 0 Punkten heißt „bist du bei Teil c“', async () => {
+  const { begruessungSatz } = await logikLaden;
+  assert.equal(
+    begruessungSatz('Alex', 'breakeven', namen, { a: '4', b: '8', c: '0' }, 20),
+    'Willkommen zurück, Alex — bei Break-even bist du bei Teil c, dort fehlen noch Punkte.');
+});
+
+test('begruessungSatz ohne Namen lässt den Namen weg (kein „, null“ und kein Komma)', async () => {
+  const { begruessungSatz } = await logikLaden;
+  assert.equal(
+    begruessungSatz('', 'breakeven', namen, { a: '4', b: '8', c: '0' }, 20),
+    'Willkommen zurück — bei Break-even bist du bei Teil c, dort fehlen noch Punkte.');
+  assert.equal(
+    begruessungSatz(null, 'deckung', namen, { a: '0' }, 20),
+    'Willkommen zurück — bei Deckungsbeitrag bist du bei Teil a, dort fehlen noch Punkte.');
+});
+
+test('begruessungSatz nimmt den ERSTEN Teil mit 0 Punkten (a vor c)', async () => {
+  const { begruessungSatz } = await logikLaden;
+  assert.equal(
+    begruessungSatz('Alex', 'invest', namen, { a: '0', b: '8', c: '0' }, 20),
+    'Willkommen zurück, Alex — bei Finanzierung und Investition bist du bei Teil a, dort fehlen noch Punkte.');
+});
+
+test('begruessungSatz liest Punkte auch als Zahl statt als Text (0 wie "0")', async () => {
+  const { begruessungSatz } = await logikLaden;
+  assert.equal(
+    begruessungSatz('Alex', 'material', namen, { a: 4, b: 8, c: 0 }, 20),
+    'Willkommen zurück, Alex — bei Material, Produktion und Absatz bist du bei Teil c, dort fehlen noch Punkte.');
+});
+
+test('begruessungSatz ohne Einträge gibt leeren Text — ein frisches Konto wird nicht begrüßt', async () => {
+  const { begruessungSatz } = await logikLaden;
+  assert.equal(begruessungSatz('Alex', 'breakeven', namen, {}, 20), '');
+  assert.equal(begruessungSatz('Alex', 'breakeven', namen, null, 20), '');
+  assert.equal(begruessungSatz('Alex', 'breakeven', namen, { a: null, b: null }, 20), '');
+});
+
+test('begruessungSatz ohne bekannten Themen-Namen gibt leeren Text', async () => {
+  const { begruessungSatz } = await logikLaden;
+  assert.equal(begruessungSatz('Alex', 'unbekannt', namen, { a: '0' }, 20), '');
+  assert.equal(begruessungSatz('Alex', undefined, namen, { a: '0' }, 20), '');
+});
+
+test('begruessungSatz bei voller Punktzahl gratuliert statt zu mahnen', async () => {
+  const { begruessungSatz } = await logikLaden;
+  assert.equal(
+    begruessungSatz('Alex', 'zuschlag', namen, { a: '4', b: '8', c: '4', d: '4' }, 20),
+    'Willkommen zurück, Alex — bei Zuschlagskalkulation hast du zuletzt 20 von 20 Punkten. Stark!');
+});
+
+test('begruessungSatz mit Teil-Punkten, aber keinem einzigen 0-Punkte-Teil und ohne Gesamtzahl: ermutigt trotzdem', async () => {
+  const { begruessungSatz } = await logikLaden;
+  assert.equal(
+    begruessungSatz(null, 'deckung', namen, { a: '4', b: '6', c: '3', d: '4' }, 17),
+    'Willkommen zurück — bei Deckungsbeitrag hast du zuletzt 17 von 17 Punkten. Stark!');
+});
+
+test('begruessungSatz mit unbewerteten Teilen zeigt den ersten unbearbeiteten Teil (a fehlt ganz, b hat Punkte)', async () => {
+  const { begruessungSatz } = await logikLaden;
+  assert.equal(
+    begruessungSatz(null, 'deckung', namen, { b: '4' }, 20),
+    'Willkommen zurück — bei Deckungsbeitrag bist du bei Teil a, dort fehlen noch Punkte.');
+});

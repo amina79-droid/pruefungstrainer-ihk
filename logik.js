@@ -520,6 +520,75 @@ export function optimaleBestellmenge(bestellkostenText, bedarfText, preisText, l
 }
 
 /* ================================================================
+   Begrüßung mit dem eigenen Stand (Idee 3 vom 18. Dezember 2026)
+   ================================================================
+   Nach dem Anmelden zeigt die App einen kurzen Satz, wo die Person
+   aufgehört hat — zum Beispiel: „Willkommen zurück — bei Break-even
+   bist du bei Teil c), dort fehlen noch Punkte." Diese Funktion
+   baut nur den Satz; woher die Daten kommen (Tabelle versuch) und
+   wo er steht (Anmelde-Leiste), bleibt in der App. */
+
+/* Die Teil-Buchstaben a bis d — so heißen die Teile im Stand und im
+   Satz. Bewusst eine eigene kleine Liste hier, damit logik.js frei
+   von der App bleibt. */
+var TEIL_BUCHSTABEN = ['a', 'b', 'c', 'd'];
+
+/* Baut den Begrüßungs-Satz aus dem gespeicherten Stand. Erwartet:
+   - name: der Anzeigename (oder leer/null — dann ohne Namen)
+   - themaKurz: der kurze Themen-Name wie in der Datenbank
+     ('zuschlag', 'deckung', 'breakeven', 'invest', 'material')
+   - themaNamen: das Übersetzungs-Buch der App (kurzer Name → langer
+     Name), damit logik.js die Namen nicht selbst kennen muss
+   - teilPunkte: das „teilStand"-Objekt aus dem Stand-JSON
+     (z. B. { a: '4', b: '8', c: '0' }) — oder leer/null
+   - gesamtPunkte: wie viele Punkte die Aufgabe insgesamt gibt (20)
+   Raus kommt ein Satz — oder '', wenn es nichts zu begrüßen gibt:
+   ohne Themen-Namen oder ganz ohne Einträge (ein frisches Konto
+   bekommt keine Begrüßung, die nach einem Fortschritt klingt). */
+export function begruessungSatz(name, themaKurz, themaNamen, teilPunkte, gesamtPunkte){
+  var langerName = (themaNamen || {})[themaKurz];
+  if (!langerName) return '';
+  var punkte = teilPunkte || {};
+  /* Nur brauchbare Einträge zählen: eine Zahl (auch als Text), die
+     keine leere Stelle ist. null und Unlesbares gelten als „gar
+     kein Eintrag" — genau wie ein fehlender Schlüssel. Die App
+     schreibt einen Teil erst ins Stand-JSON, wenn er bewertet wurde;
+     leere Stellen kommen dort in der Regel gar nicht vor. */
+  function gueltig(teil){
+    if (!Object.prototype.hasOwnProperty.call(punkte, teil)) return false;
+    if (punkte[teil] === null || punkte[teil] === undefined) return false;
+    return !Number.isNaN(Number(punkte[teil]));
+  }
+  if (!gueltig('a') && !gueltig('b') && !gueltig('c') && !gueltig('d')){
+    return '';   /* kein brauchbarer Eintrag — frisches Konto, keine Begrüßung */
+  }
+  var ersteOffene = null;      /* bewertet mit 0 Punkten */
+  var ersteFehlende = null;    /* noch gar nicht bewertet */
+  for (var i = 0; i < TEIL_BUCHSTABEN.length; i++){
+    var teil = TEIL_BUCHSTABEN[i];
+    if (gueltig(teil)){
+      if (ersteOffene === null && Number(punkte[teil]) === 0) ersteOffene = teil;
+    } else if (ersteFehlende === null){
+      ersteFehlende = teil;
+    }
+  }
+  var adresse = 'Willkommen zurück' + (name ? ', ' + name : '') +
+    ' — bei ' + langerName + ' ';
+  /* Fall 1 und 2: Es geht weiter — beim ersten 0-Punkte-Teil, sonst
+     beim ersten noch nicht bewerteten Teil. */
+  var weiterTeil = ersteOffene || ersteFehlende;
+  if (weiterTeil){
+    return adresse + 'bist du bei Teil ' + weiterTeil +
+      ', dort fehlen noch Punkte.';
+  }
+  /* Fall 3: Alle vier Teile bewertet und keiner bei 0 — dann zählt
+     die App die Punkte zusammen und gratuliert mit der echten Summe. */
+  var summe = Number(punkte.a) + Number(punkte.b) + Number(punkte.c) + Number(punkte.d);
+  return adresse + 'hast du zuletzt ' + summe + ' von ' +
+    (Number(gesamtPunkte) || summe) + ' Punkten. Stark!';
+}
+
+/* ================================================================
    Der Übergang für die App im Browser
    ================================================================
    Die eingebetteten Skripte in index.html und die onclick-Aufrufe
@@ -552,4 +621,5 @@ if (typeof globalThis !== 'undefined'){
   globalThis.barwert = barwert;
   globalThis.kapitalwert = kapitalwert;
   globalThis.optimaleBestellmenge = optimaleBestellmenge;
+  globalThis.begruessungSatz = begruessungSatz;
 }

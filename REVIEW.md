@@ -4,6 +4,30 @@ Neue Reviews kommen oben in die Datei. Die Spalte Entscheidung bleibt leer und w
 
 ---
 
+## Review vom 18.12.2026 — Nachgeholt: Doku-Commit d02b759 vom 17.12. (Dokumentation + Löschung von api/pruefen.js)
+
+**Vorbemerkung:** Am 18.12.2026 selbst gab es keine Commits, und das Arbeitsverzeichnis ist unverändert — auf Wunsch wurde deshalb der letzte Commit von gestern (d02b759, 17.12.2026, 14:25) nachgeholt geprüft. Er enthält nur Dokumentation (SPEC.md, TESTS.md, README.md, DATEN.md, DESIGN.md) und die Löschung der alten, unbenutzten Datei `api/pruefen.js` — keinen App-Code und keine SQL-Blöcke. Mitgeprüft ist der kleine Buchhaltungs-Commit c9884a4 (Entscheide in REVIEW.md, Haken für die Fälle 24/25 in TESTS.md, Bautagebuch). Keine Anfragen ins Netz gemacht; die automatischen Tests laufen grün (123 von 123, selbst ausgeführt).
+
+### Findings
+
+| Nr | Fund | Datei und Zeile | Schwere | Vorschlag | Entscheidung |
+|----|------|-----------------|---------|-----------|--------------|
+| 1 | Widerspruch beim KI-Limit: Der Kommentar über Block 16 in der Hausregel-Datei sagt, die App „stoppt bei 20" Anfragen. Gebaut und überall sonst beschrieben sind aber 50 in 24 Stunden (so zählt es der Helfer api/ki.js, und so steht es seit diesem Commit auch in README.md und DATEN.md). Nur dieser eine Kommentar ist noch alt. | datenbank.sql, Zeile 673 | sollte | Beim nächsten SQL-Block den Kommentar auf „50 in 24 Stunden" berichtigen. Ein reiner Kommentar-Block geht auch allein: Er ändert nichts an den Tabellen und darf mehrfach ausgeführt werden. | |
+| 2 | Seitenzahl noch in zwei Dokustellen: Deine Regel lautet, Verlag, Ausgabe und Seitenzahl der Formelsammlung nie zu nennen — nur die Kapitel-Angabe. Das Wort „Seitenzahl" steht aber noch in SPEC.md („Fundstelle (Kapitel, Seitenzahl)") und in der alten kleinen Entwurfsdatei spec.md („Kapitel + Seitenzahl der Formelsammlung"). Beide Zeilen sind älter als dieser Commit — beim Überholen der Dokumentation sind sie durchgerutscht. In der App selbst steht keine Seitenzahl; dort werden nur Kapitel genannt. | SPEC.md, Zeile 52; spec.md, Zeile 34 | sollte | In SPEC.md das Wort „, Seitenzahl" streichen, sodass es „Fundstelle (Kapitel)" heißt. Die Datei spec.md gehört zum Aufräum-Vorschlag aus Finding 5. | |
+| 3 | Der gespeicherte Ampel-Text wird beim Laden als HTML zurückgesetzt. Geprüft: In diesen Text kann heute nichts von einer Person fließen — die Ampel-Sätze stehen fest im Code, und die Stichworte der Text-Bewertung kommen aus einer festen Liste (nur diese, nie der eigene Antworttext). Zusätzlich holt die App beim Laden nur den EIGENEN Stand (nach Kontokennung gefiltert) — wer „gefährliches HTML" speichern wollte, könnte nur sich selbst etwas zeigen. | index.html, Zeile 3897 | Hinweis | So lassen. Sollte später einmal eigener Text in den Ampel-Kasten fließen, vorher auf den Text-Weg umstellen (textContent) — so machen es die KI-Kästen und die Listen heute schon. | |
+| 4 | Tippfehler „gezhält" — richtig wäre „gezählt". Die Stelle liegt nicht in diesem Commit (die Datei wurde hier nicht angefasst), ist mir beim Prüfen der Namen aber aufgefallen. | api/ki.js, Zeile 14 | kann | Bei der nächsten Berührung von api/ki.js mitkorrigieren — keine eigene Änderung wert. | |
+| 5 | Alte Arbeitsdateien vom Projekt-Anfang liegen noch im Ordner und sind hochgeladen: die kleine spec.md (neben der großen SPEC.md), entwurf.html, skizzen.html, styleguide.html, mindmap.html, idee.md, plan.md und design-check.md. Sie stammen vom 2./3. Dezember und sagen teils etwas anderes als der heutige Stand (siehe Finding 2). Wer später darin sucht, liest leicht die alten Regeln. | spec.md, entwurf.html, skizzen.html, styleguide.html, mindmap.html, idee.md, plan.md, design-check.md | kann | In einem späteren Aufräum-Commit löschen oder in einen Ordner „archiv" legen — deine Entscheidung. | |
+
+### Was gut war (zu den fünf Prüfpunkten)
+
+- **Sicherheit:** Kein Schlüssel, kein Passwort, keine E-Mail-Adresse in den geänderten Zeilen. Der Publishable Key bleibt nur an seinen zwei bekannten, erlaubten Stellen (config.js und als Konstante oben in api/ki.js). Die gelöschte Datei habe ich zusätzlich in ihrem Vorher-Stand angesehen: Sie enthielt keinen Schlüssel, nur den Zugriff auf die Umgebungs-Variable.
+- **Hausregeln:** Der neue README-Abschnitt gibt die Regeln korrekt wieder — Lesen für alle, Eintragen, Ändern und Löschen nur für die Besitzerin, und beim KI-Zähler die schärfste Regel (Ändern und Löschen für niemanden). DATEN.md und DESIGN.md sagen jetzt überall fünf Themen und nennen api/ki.js statt der alten Datei.
+- **Fehlerbehandlung:** Der Commit selbst schickt keine Anfragen (nur Text-Änderungen und eine Löschung); die KI-Fragen laufen weiter über api/ki.js, wo jede Antwort auf „ok" geprüft wird und danach eine verständliche Meldung erscheint.
+- **Namen und toter Code:** Es gibt keine neuen Funktionen zu benennen. Der Commit hat toten Code weggeräumt (api/pruefen.js) — keine Datei verweist mehr darauf: die App ruft nur /api/ki, der GitHub-Testlauf braucht die Datei nicht, die Dokumentation nennt sie nur noch als „gelöscht". Keine auskommentierten Code-Blöcke gefunden; die Konsole-Zeilen in api/ki.js schreiben bewusst nur Status-Codes, nie Schlüssel, Fragen oder Antworten.
+- **Tests:** Kein bestehender automatischer Test wurde verändert (tests/logik.test.js in diesem Commit nicht angefasst); 123 von 123 Tests laufen grün. In TESTS.md sind nur der Stand, das Tabellen-Format und die bestandenen Haken neu — die Wenn/Dann-Texte der Fälle blieben inhaltlich gleich.
+
+---
+
 ## Review vom 17.12.2026 — Tag 10, Etappe 3: Rechner optimaleBestellmenge (logik.js) + Seite „Material, Produktion und Absatz" in index.html (Station ⑥)
 
 **Zwei Schritte in einem Zug** (der Rechner war schon reviewt — siehe unten —, hier kommt die Seite dazu):

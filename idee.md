@@ -88,3 +88,24 @@ Pro Thema kann man jederzeit zwischen drei Reitern wechseln:
 - einfache Bewertung ohne KI
 
 Danach erweitern: weitere Themen (Reihenfolge siehe oben), mehr Aufgaben, später KI-Bewertung und Multiple-Choice-Fragen.
+
+## Ideen-Sammlung: Was könnte von selbst passieren? (18. Dezember 2026)
+
+Frage von heute: Was passiert bisher nur, wenn jemand klickt — könnte aber
+auch von selbst geschehen? Drei Ideen (nur gesammelt, noch nichts gebaut;
+alle drei brauchen keine neuen Daten und keine neuen Tabellen, denn die App
+speichert Stoppuhr-Stand, Teil-Stände und Datum schon):
+
+1. **Stoppuhr startet von selbst.** Sobald jemand im Reiter „Bearbeiten" das
+   erste Zeichen in ein Antwortfeld tippt, läuft die Uhr an — denn viele
+   vergessen unter Prüfungsdruck, vorher auf „▶ Start" zu drücken. Für alle,
+   die wie in der Prüfung gegen die Zielzeit üben.
+2. **Lösungswege gehen von selbst auf.** Nach dem Klick auf „✅ Antworten
+   bewerten" klappt die App für jeden Teil mit 0 Punkten den Lösungsweg von
+   selbst auf — dann muss man nicht bei jedem roten Teil erst einzeln suchen.
+   Für die lernende Person genau dann, wenn sie gemerkt hat, wo es hakt.
+3. **Begrüßung mit dem eigenen Stand beim Wiederkommen.** Wenn sich jemand
+   mit Konto anmeldet, zeigt die App kurz: „Willkommen zurück — bei
+   Break-even bist du bei Teil c), dort fehlen noch Punkte." Heute muss
+   jeder erst selbst klicken und suchen, wo er aufgehört hat. Für
+   angemeldete Personen, die über mehrere Tage in verschiedenen Themen üben.

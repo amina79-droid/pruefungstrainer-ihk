@@ -75,6 +75,17 @@ Der ganze Stand (alle Feldeinträge, Ampeln mit Begründungstexten, Uhr,
 KI-Ergebnisse) steckt dazu in der Spalte `stand` (JSON). Alte Zeilen bleiben
 dabei unberührt — „Alles zurücksetzen" legt eine leere neue Zeile an.*
 
+*Neu seit 18. Dezember 2026 (Datei `trigger.sql`, selbst im SQL Editor
+auszuführen): Die Tabelle `versuch` bekommt die zusätzliche Spalte
+`geaendert_am` (`timestamptz`, Voreinstellung `now()` — beim Eintragen steht
+darin von selbst der Zeitpunkt). Dazu ein **Trigger**, der bei jedem Ändern
+(`update`) einer Zeile diese Spalte automatisch auf den jetzigen Zeitpunkt
+setzt. Die Spalte steht bewusst **nicht** im Ändern-Recht der App-Rolle
+(Block 13 in `datenbank.sql` gibt `update` nur auf die Datenspalten) —
+geschrieben wird sie einzig vom Trigger, niemand kann sie auf einen falschen
+Wert setzen. Die Trigger-Funktion läuft ohne `security definer` und mit
+`set search_path = ''` (Supabase-Empfehlung für sichere Trigger-Funktionen).*
+
 ---
 
 ## Ding 3: Ansicht-Einstellungen

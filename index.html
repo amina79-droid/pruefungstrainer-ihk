@@ -60,6 +60,11 @@
   <div id="anmeldung-status" hidden>
     <p class="anmelde-status-text">Angemeldet als
       <strong id="anmeldung-name-angezeigt"></strong></p>
+    <!-- Begrüßung mit dem eigenen Stand (Idee 3): Nach dem Anmelden
+         zeigt dieser Kasten einen Satz, wo die Person aufgehört hat —
+         gebaut von begruessungSatz() aus logik.js. Er bleibt leer,
+         wenn es nichts zu begrüßen gibt (frisches Konto). -->
+    <p class="hinweis" id="begruessung-zeile" aria-live="polite" hidden></p>
     <!-- Anzeigename ändern (DESIGN.md: Neben-Knopf + Eingabefeld mit
          Beschriftung). In den Listen steht dieser Name, nie die
          E-Mail-Adresse. -->
@@ -2361,7 +2366,7 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
      bevor das DOMContentLoaded-Ereignis kommt (Modul-Regel) — die Stellen
      im Skript, die es schon beim Öffnen brauchen, warten deshalb auf
      DOMContentLoaded. -->
-<script type="module" src="logik.js?v=8"></script>
+<script type="module" src="logik.js?v=9"></script>
 <script>
 /* ---------- Verbindung zur Datenbank ----------
    db ist der Client: Er spricht mit Supabase über die Adresse und den
@@ -4970,6 +4975,55 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
   /* Zustand anwenden: Anmeldung anzeigen oder Formular zeigen, die
      Schreib-Elemente passend ein-/ausblenden und die Lists neu laden
      (Hausregel: Lesen darf jeder — also immer Lesen). */
+  /* ---------- Begrüßung mit dem eigenen Stand (Idee 3) ----------
+     Nach dem Anmelden liest die App den neuesten Übungsstand je Thema
+     und zeigt einen Satz, wo es weitergeht. Der Satz selbst wird von
+     begruessungSatz() aus logik.js gebaut — hier steht nur das Lesen
+     und Zeigen. Bei einem Fehler bleibt der Kasten einfach leer. */
+  var begrZeile = document.getElementById('begruessung-zeile');
+
+  function begruessungZeigen(){
+    if (!begrZeile || !db || !eigeneId) return;
+    /* Ein Gang zur Tabelle versuch: die neueste Zeile je Thema mit
+       Punkten. Die Datenbank sortiert (neueste zuerst); gesammelt
+       wird das erste Vorkommen je Thema. */
+    var frage = db.from('versuch')
+      .select('thema, stand, gesamtergebnis, created_at')
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(40);
+    besitzerFilter(frage).then(function(antwort){
+      if (!begrZeile) return;
+      if (antwort.error){
+        console.error('Datenbank meldet beim Lesen für die Begrüßung:', antwort.error.message);
+        return;   /* Kasten bleibt leer — eine Anmeldung klappt trotzdem */
+      }
+      var gesehen = {};
+      var letzterThema = null;
+      var letzterZeit = 0;
+      (antwort.data || []).forEach(function(zeile){
+        var thema = zeile.thema;
+        if (!AUFGABEN[thema] || gesehen[thema]) return;
+        gesehen[thema] = true;
+        var punkte = null;
+        try { punkte = (JSON.parse(zeile.stand || '{}') || {}).teilStand || null; }
+        catch (e) { punkte = null; }
+        var satz = begruessungSatz(eigenerName, thema, THEMA_NAMEN, punkte,
+                                   AUFGABEN[thema].gesamtpunkte);
+        if (!satz) return;
+        var zeit = new Date(zeile.created_at).getTime() || 0;
+        if (zeit >= letzterZeit){ letzterZeit = zeit; letzterThema = satz; }
+      });
+      if (letzterThema){
+        begrZeile.textContent = letzterThema;
+        begrZeile.hidden = false;
+      } else {
+        begrZeile.hidden = true;
+        begrZeile.textContent = '';
+      }
+    });
+  }
+
   function zustandAnwenden(istAngemeldet, sitzung){
     angemeldet = !!istAngemeldet;
     eigeneId = (angemeldet && sitzung && sitzung.user) ? sitzung.user.id : null;
@@ -4979,6 +5033,9 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
     if (angemeldet){
       formular.hidden = true;
       status.hidden = false;
+      /* Der Begrüßungs-Kasten startet zu — bis die Daten da sind. */
+      begrZeile.hidden = true;
+      begrZeile.textContent = '';
       /* Anzeigenamen holen (zweiter Gang zur Tabelle profile) und dann:
          Noch ohne Namen? Dann fragt die Leiste danach. Mit Namen? Dann
          zeigt sie ihn — E-Mail-Adressen stehen nie in der App. */
@@ -4990,6 +5047,8 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
           nameMeldZeile.textContent = 'Wie soll es in den Listen heißen? Der Name steht neben deinen Einträgen.';
           nameMeldZeile.style.color = '';
         }
+        /* Erst mit Namen begrüßen — der Satz nennt ihn, wenn es einen gibt. */
+        begruessungZeigen();
       });
       /* Person bekannt machen (Eintragen erst jetzt erlaubt) — und
          danach die Listen frisch laden. */
@@ -4998,6 +5057,8 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
         staendeLaden(aktuelleAufgabe);
       });
     } else {
+      /* Abmelden: Kasten schließen und leeren. */
+      if (begrZeile){ begrZeile.hidden = true; begrZeile.textContent = ''; }
       status.hidden = true;
       formular.hidden = false;
       nameFormular.hidden = true;

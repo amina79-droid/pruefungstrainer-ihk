@@ -573,6 +573,18 @@ Nicht angemeldet                          Angemeldet
 └──────────────────────────────────┘
 ```
 
+- **Begrüßung mit dem eigenen Stand (seit 18. Dezember 2026, Idee 3):**
+  Im angemeldeten Zustand steht unter der „Angemeldet als"-Zeile ein
+  optionaler Hinweis-Satz (`#begruessung-zeile`, Stil `.hinweis` —
+  kein neuer Token, keine gefüllte Fläche). Er erscheint nur, wenn es
+  etwas zu sagen gibt (erster Teil mit 0 Punkten bzw. erster noch
+  unbearbeiteter Teil — Beispiel: „Willkommen zurück, Alex — bei
+  Break-even bist du bei Teil c, dort fehlen noch Punkte."); bei einem
+  frischen Konto bleibt er weg. Gebaut wird der Satz von
+  `begruessungSatz()` aus `logik.js`, gelesen wird der neueste
+  Übungsstand je Thema aus `versuch`. Beim Abmelden verschwindet er
+  mit der Leiste; er nennt nie eine E-Mail-Adresse.
+
 - Fläche `.karte` wiederverwendet: `--farbe-flaeche`, Rand
   `--farbe-rand`, Ecke `--ecke`, Innenabstand `--abstand`, Breite wie
   `main` (`--breite-maximum`), außen Abstand `--abstand`

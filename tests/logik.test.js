@@ -894,7 +894,7 @@ test('kapitalwert gibt NaN für unverständliche und fehlende Eingaben', async (
 
 test('optimaleBestellmenge rechnet das erfundene Beispiel: 50 € Bestellkosten, 1.800 Stück Bedarf, 20 € Preis, 10 % Zinssatz ergibt 300 Stück', async () => {
   const { optimaleBestellmenge } = await logikLaden;
-  assert.equal(optimaleBestellmenge('50 €', '1.800', '20 €', '10'), 299);
+  assert.equal(optimaleBestellmenge('50 €', '1.800', '20 €', '10'), 300);
 });
 
 test('optimaleBestellmenge liest Prozent mit Nachkomma-Stelle: 12,5 % und 20 € ergibt 240', async () => {

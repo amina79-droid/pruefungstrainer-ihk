@@ -40,6 +40,7 @@ Fünf Themen (**Zuschlagskalkulation** — Selbstkosten und Verkaufspreis, **Dec
 
 - Weitere Aufgaben je Thema.
 - Multiple-Choice-Fragen zum Allgemeinwissen.
+- Automatik-Ideen: eingeschätzt in Abschnitt 9 „Automatisch" — nichts gebaut.
 
 ## 5. Bewusst nicht — nichts festgelegt
 
@@ -91,3 +92,15 @@ Jedes Thema hat denselben Aufbau: Erklärtext, Formelliste mit Fundstelle, dann 
 3. Im Reiter „Bearbeiten" startet die Stoppuhr, man tippt die Antworten in große Felder und rechnet mit dem eingebauten Taschenrechner nach.
 4. Nach Klick auf „Auswerten" erscheint pro Teilaufgabe Ampel und Punkte, darunter Musterlösung und aufklappbarer Lösungsweg mit Fundstelle und Begründung „Was mache ich — und warum?".
 5. Schließt man die App und öffnet sie wieder, sind Antworten und Ergebnisse noch da — und jeder Schritt des Lösungswegs beantwortet die Frage: Was mache ich, und warum?
+
+## 9. Automatisch (nur Einschätzung, nichts gebaut)
+
+Drei Ideen, was die App von selbst tun soll — jede mit Auslöser, Baustoff und Schwierigkeit. Ideen, die einen neuen Dienst bräuchten (zum Beispiel Mails oder Nachrichten an Nutzer), bekommen „später".
+
+| # | Idee | Auslöser | Womit man sie baut | Schwierigkeit |
+|---|---|---|---|---|
+| 1 | **Stoppuhr startet von selbst** — beim ersten Zeichen in ein Antwortfeld im Reiter „Bearbeiten" läuft die Uhr an. Viele vergessen unter Zeitdruck, vorher auf „▶ Start" zu drücken. | Ereignis in der App selbst (Tastendruck im Antwortfeld) | Ganz normal im Code der App (`index.html`): das erste Tippen in ein Antwortfeld ruft dieselbe Start-Funktion auf wie der Knopf „▶ Start". Kein Datenbank-Anteil. | **leicht** |
+| 2 | **Lösungswege gehen von selbst auf** — nach „✅ Antworten bewerten" klappt die App für jeden Teil mit 0 Punkten den Lösungsweg auf. Man sucht nicht erst bei jedem roten Teil einzeln. | Ereignis in der App selbst (Klick auf „Bewerten") | Ebenfalls normal im Code der App (`index.html`): nach dem Bewerten öffnet die App die Lösungsweg-Kästen aller 0-Punkte-Teile. Kein Datenbank-Anteil. | **leicht** |
+| 3 | **Begrüßung mit dem eigenen Stand beim Wiederkommen** — die App zeigt beim Anmelden kurz: „Willkommen zurück — bei Break-even bist du bei Teil c), dort fehlen noch Punkte." | Ereignis in der Datenbank (beim Anmelden den gespeicherten Stand lesen) | Nach dem Anmelden liest die App die gespeicherten Übungsstände (die sind schon da) und baut daraus den Satz. Geht mit **Supabase** allein — ein Datenbank-Trigger wäre nur nötig, wenn die App den Stand **neu** berechnen müsste (hat sie nicht: Antworten und Punkte liegen schon gespeichert). Kein neuer Dienst. | **mittel** (weil der Satz aus den vielen gespeicherten Daten gut gebaut sein will) |
+
+**Keine der drei Ideen braucht einen neuen Dienst** — also keine „später"-Idee, kein Supabase Cron, keine GitHub Actions nötig (GitHub Actions läuft hier schon für die Tests, passt aber zu keiner der drei Ideen, weil alle drei beim Benutzen der App passieren, nicht beim Hochladen).

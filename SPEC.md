@@ -41,6 +41,7 @@ Fünf Themen (**Zuschlagskalkulation** — Selbstkosten und Verkaufspreis, **Dec
 - Weitere Aufgaben je Thema.
 - Multiple-Choice-Fragen zum Allgemeinwissen.
 - Automatik-Ideen: eingeschätzt in Abschnitt 9 „Automatisch" — nichts gebaut.
+- Fotos verstehen (handschriftliche Lösung fotografieren und prüfen lassen): eingeschätzt in Abschnitt 10 „Bilder und Stimme" — nichts gebaut.
 
 ## 5. Bewusst nicht — nichts festgelegt
 
@@ -104,3 +105,59 @@ Drei Ideen, was die App von selbst tun soll — jede mit Auslöser, Baustoff und
 | 3 | **Begrüßung mit dem eigenen Stand beim Wiederkommen** — die App zeigt beim Anmelden kurz: „Willkommen zurück — bei Break-even bist du bei Teil c), dort fehlen noch Punkte." | Ereignis in der Datenbank (beim Anmelden den gespeicherten Stand lesen) | Nach dem Anmelden liest die App die gespeicherten Übungsstände (die sind schon da) und baut daraus den Satz. Geht mit **Supabase** allein — ein Datenbank-Trigger wäre nur nötig, wenn die App den Stand **neu** berechnen müsste (hat sie nicht: Antworten und Punkte liegen schon gespeichert). Kein neuer Dienst. | **mittel** (weil der Satz aus den vielen gespeicherten Daten gut gebaut sein will) |
 
 **Keine der drei Ideen braucht einen neuen Dienst** — also keine „später"-Idee, kein Supabase Cron, keine GitHub Actions nötig (GitHub Actions läuft hier schon für die Tests, passt aber zu keiner der drei Ideen, weil alle drei beim Benutzen der App passieren, nicht beim Hochladen).
+
+## 10. Bilder und Stimme (nur Einschätzung, nichts gebaut)
+
+**Idee:** Foto von einer handschriftlich geschriebenen Lösung zur gestellten Aufgabe. Die KI soll aus dem Foto vier Felder füllen: **lesen** (was steht auf dem Foto?), **analysieren** (welcher Rechenweg steckt darin?), **Fehler aufzeigen** (wo stimmt etwas nicht?), **Korrekturvorschlag** (wie geht es richtig?).
+
+### 10.1 Passt die Idee zu einer Tabelle, die ich schon habe?
+
+**Ja — zu `versuch` (Ding 2).** Das Foto gehört zum Übungsstand eines Themas, und genau dafür ist `versuch` da: eine Zeile pro Person und Thema, der ganze Stand liegt als JSON in der Spalte `stand`. Neue Dinge gehören deshalb zuerst in diesen JSON-Block — so wie heute schon die KI-Bewertungen im Teil `stand.ki` (Ding 2, Hinweis seit 14. Dezember 2026). Der natürliche Platz wäre ein neuer Teil, zum Beispiel `stand.foto`, mit den vier Feldern der KI und dem Zeitpunkt. Vorteile: keine neue Tabelle, die Hausregeln (Lesen = alle, Ändern nur der Besitzer) passen unverändert, „Alles zurücksetzen" räumt das Foto-Ergebnis mit weg, und die Geschichte bleibt erhalten, weil sowieso jede Änderung eine neue Zeile wird.
+
+**Was passt zu welchem Feld:**
+
+| KI-Feld | Passt in `versuch` … | Bemerkung |
+|---|---|---|
+| lesen | in `stand.foto.lesen` (JSON-Text) | das, was die KI auf dem Foto entziffert hat |
+| analysieren | in `stand.foto.analyse` (JSON-Text) | der erkannte Rechenweg in ganzen Sätzen |
+| fehleraufzeigen | in `stand.foto.fehler` (JSON-Text) | Liste oder Text der gefundenen Fehler |
+| korrekturvorschlag | in `stand.foto.korrektur` (JSON-Text) | der bessere Weg Schritt für Schritt |
+
+**Was fehlt — und ist die Lücke:** das **Foto selbst** hat in `versuch` keinen Platz. Die Spalte `stand` (JSON) speichert heute nur Texte; ein Bild ist entweder groß (mehrere MB) oder liegt als Datei. Für Version „Bilder" muss also entschieden werden: Entweder das Bild **gar nicht speichern** (nur die vier KI-Felder — einfachste Lösung, passt zum Vorgehen bei der KI-Bewertung, wo ebenfalls nur das Ergebnis gemerkt wird, nicht die Frage) — oder eine **neue Tabelle `foto`** mit eigener `user_id` und Hausregeln (würde einen neuen Block in `datenbank.sql` brauchen). Empfehlung für den Anfang: Foto nicht speichern, nur die vier Felder.
+
+**Verwandt, aber nicht dieselbe Tabelle:** `notiz` (Ding 6) speichert Textnotizen zur Aufgabe — eine Foto-Lösung ist mehr als eine Notiz, weil die KI sie auswertet; und die `ki_nutzung`-Zählung (Ding 9) müsste für Foto-Anfragen **mitlaufen** (ein Foto-Aufruf = eine KI-Anfrage, sonst umgeht man das Limit von 50 in 24 Stunden).
+
+### 10.2 Was könnte die KI auf so einem Foto falsch lesen?
+
+Handschrift ist der schwierigste Teil der Idee. Plausible Fehllesungen:
+
+- **Ziffern verwechselt:** 1/7, 4/9, 3/8, 0/6 — aus „168,00 €" wird „178,00 €". Besonders tückisch bei nachgestellten Strichen (1 mit und ohne Fußstrich).
+- **Komma und Punkt vertauscht oder übersehen:** aus „1.008.000" wird „1008000" — oder das Komma bei „52,00" fällt weg und aus „52,00" wird „5200". Bei Geldbeträgen ändert das alles.
+- **Zeichen nicht erkannt:** das Prozentzeichen (%) als „o/o" oder „%0", das €-Zeichen als „E", Bruchstriche, Wurzel- und Summenzeichen (bei der optimalen Bestellmenge die Wurzel).
+- **Vom Rechenweg nur das Ergebnis, nicht der Weg:** viele schreiben Zwischenschritte klein oder seitlich; die KI liest nur die großen Zahlen und kann den Weg dann nicht nachvollziehen — der Fehler steckt vielleicht im überlesenen Schritt.
+- **Durchgestrichenes und Korrekturen:** was die Person selbst durchgestrichen und neu geschrieben hat, liest die KI vielleicht beides — oder nur das Falsche davon.
+- **Zeilen übersprungen oder doppelt** bei mehrspaltigen Kalkulationsschemata (Zuschlagskalkulation!) — dann passt der Zuschlag auf den falschen Grundwert.
+- **Schlechte Foto-Bedingungen:** Schatten, Schrägaufnahme, Blattkante, abgeschnittene rechte Spalte, Bleistift auf kariertem Papier — all das verschlechtert das Lesen, ohne dass die KI es meldet.
+
+**Gegenmaßnahme für später:** Die App sollte das Gelesene **zurückzeigen** („Ich lese: 168,00 € — stimmt das?") und die KI-Antwort als **Vermutung** kennzeichnen. Stimmt das Gelesene nicht, kann die Person es korrigieren und erst dann auswerten lassen. Genau so wichtig wie das Lesen selbst.
+
+### 10.3 Welche persönlichen Daten könnten auf solchen Fotos zu sehen sein, und wie vermeide ich sie?
+
+Ein Foto vom eigenen Schreibtisch zeigt mehr als die Lösung:
+
+- **Name und Adresse** auf dem Übungsblatt, im Briefkopf, auf Kursunterlagen — oben auf dem Blatt oder seitlich im Bild.
+- **E-Mail-Adresse oder Telefonnummer** — oft als Randnotiz oder auf einem zweiten Blatt darunter.
+- **Anmeldedaten sichtbar im Hintergrund:** geöffnete Tabellen mit Namen, ein Bildschirm mit E-Mail-Postfach, andere Lernmaterialien mit Namen.
+- **Unterschrift** — bei ausgefüllten Original-Prüfungsbögen.
+- **Fotos von anderen Personen** oder Gespräche im Hintergrund (Bibliothek, Berufsschule).
+- **Standort-Metadaten** im Foto selbst (wann und wo aufgenommen), die mit dem Bild reisen, wenn man es speichert oder verschickt.
+
+**Wie vermeiden — Regeln für die App (später umzusetzen):**
+
+1. **Nur den Lösungsteil fotografieren**, nicht das ganze Blatt: Die App sollte vor dem Hochladen einen Zuschnitt anbieten oder wenigstens daran erinnern („Bitte nur den Rechenweg, ohne Kopf und Rand").
+2. **Vorschau vor dem Senden:** Man sieht das Foto genau so, wie es zur KI geht — und kann es verwerfen, wenn darauf etwas Persönliches zu sehen ist. Die App speichert das Foto selbst **nicht** (siehe 10.1): Es geht einmal zur KI und wird dann weggeworfen.
+3. **Kein Foto-Speicher in der Datenbank** — dadurch kann aus einem Versehen keine dauerhafte Sammlung persönlicher Bilder werden.
+4. **Im Kleingedruckten sagen**, dass das Foto an den KI-Dienst (Ollama Cloud) geschickt wird — derselbe Hinweis wie bei der Text-KI-Bewertung, aber deutlicher, weil ein Foto mehr zeigen kann als ein Text.
+5. **Log-Regeln bleiben:** Schlüssel, Ausweise, Fragen und Antworten kommen nie ins Log oder in die Konsole — das gilt für Bilder genauso wie für Texte; auch der Dateiname eines Fotos („IMG_20261220_…") sagt etwas über Zeit und Gerät und kommt nie in die Konsole.
+
+**Einschätzung:** Umsetzbar mit dem bestehenden Weg über `api/ki.js` (dort müsste das Bild als Anhang zur KI-Anfrage kommen, Bildgröße begrenzt, weitere Nutzungszählung in `ki_nutzung`). Größte Risiken: Lesegenauigkeit bei Handschrift (10.2) und Datenschutz auf Fotos (10.3). Sinnvoller erster Schritt später: ein Thema als Versuch, Foto nur im Arbeitsspeicher, vier KI-Felder in `stand.foto`.

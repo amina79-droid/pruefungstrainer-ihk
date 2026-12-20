@@ -520,6 +520,58 @@ export function optimaleBestellmenge(bestellkostenText, bedarfText, preisText, l
 }
 
 /* ================================================================
+   Foto wählen — die reinen Prüf-Teile (20. Dezember 2026)
+   ================================================================
+   Die Idee „Bilder und Stimme“ (SPEC.md Abschnitt 10): Ein Foto einer
+   handschriftlichen Lösung wird im Browser verkleinert und als Probe
+   gezeigt — noch ganz ohne KI. Diese Funktionen prüfen nur; sie
+   brauchen kein document, window oder fetch und bleiben damit im
+   Browser und in den automatischen Tests identisch lauffähig. */
+
+/* Die Grenzen der Foto-Wahl, in Klartext für Hinweis und Tests. */
+var FOTO_GROESSE_MAX = 15 * 1024 * 1024;   /* 15 MB als Bytes */
+var FOTO_KANTE_MAX = 1024;                 /* längste Seite nach dem Verkleinern */
+
+/* Prüft eine gewählte Datei nach den Regeln der Foto-Wahl. Gegeben:
+   - name: der Datei-Name (oder leer, wenn die Datei keinen hat)
+   - groesse: die Datei-Größe in Bytes (oder null/undefined, wenn das
+     Gerät sie nicht sagt)
+   - art: der Datei-Typ (datei.type, z. B. „image/jpeg") — oder leer,
+     wenn das Gerät keinen nennt (dann entscheidet später das Öffnen)
+   Raus kommt null, wenn die Datei in Ordnung ist (darf weitergehen),
+   sonst ein freundlicher deutscher Satz für die Meldung-Box. */
+export function fotoPruefen(name, groesse, art){
+  var istLeer = (name === null || name === undefined || name === '') &&
+    (groesse === null || groesse === undefined);
+  if (istLeer) return 'Das hat nicht geklappt — bitte wähle ein Foto aus.';
+  if (groesse !== null && groesse !== undefined &&
+      (typeof groesse !== 'number' || Number.isNaN(groesse) || groesse < 0)) {
+    return 'Das hat nicht geklappt — bitte wähle ein Foto aus.';
+  }
+  if (art !== null && art !== undefined && art !== '' &&
+      String(art).toLowerCase().indexOf('image/') !== 0) {
+    return 'Das ist kein Bild — bitte wähle eine Foto-Datei (JPG oder PNG).';
+  }
+  if (groesse > FOTO_GROESSE_MAX) {
+    return 'Dieses Foto ist zu groß (über 15 MB). ' +
+      'Mach das Foto bitte noch einmal — meistens reicht es, näher ans Blatt zu gehen.';
+  }
+  return null;
+}
+
+/* Rechnet die KB-Angabe für die Größen-Zeile aus. Gegeben ist die
+   Base64-Zeichenkette aus canvas.toDataURL — die Länge der Zeichenkette
+   ist ein ehrliches Maß für die Größe der Zeichenkette (ungefähr die
+   Bytes des Bildes, denn Base64 nutzt 4 Zeichen je 3 Bytes). */
+export function fotoKb(text){
+  if (!text || typeof text !== 'string') return 0;
+  var kommaStelle = text.indexOf(',');
+  var basis = kommaStelle === -1 ? text.length : text.length - kommaStelle - 1;
+  var bytes = Math.ceil(basis * 3 / 4);
+  return Math.round(bytes / 1024);
+}
+
+/* ================================================================
    Begrüßung mit dem eigenen Stand (Idee 3 vom 18. Dezember 2026)
    ================================================================
    Nach dem Anmelden zeigt die App einen kurzen Satz, wo die Person
@@ -642,4 +694,6 @@ if (typeof globalThis !== 'undefined'){
   globalThis.optimaleBestellmenge = optimaleBestellmenge;
   globalThis.begruessungSatz = begruessungSatz;
   globalThis.teilStandAusStand = teilStandAusStand;
+  globalThis.fotoPruefen = fotoPruefen;
+  globalThis.fotoKb = fotoKb;
 }

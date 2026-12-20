@@ -1045,3 +1045,50 @@ test('Reparatur nachgestellt: ein Stand-Objekt aus der Datenbank führt zum Begr
     begruessungSatz('Alex', 'breakeven', namen, punkte, 20),
     'Willkommen zurück, Alex — bei Break-even bist du bei Teil c, dort fehlen noch Punkte.');
 });
+
+/* ---------- Foto wählen (20.12.2026): die reinen Prüf-Teile ---------- */
+
+test('fotoPruefen lässt normale Bild-Größen durch (null = in Ordnung)', async () => {
+  const { fotoPruefen } = await logikLaden;
+  const MB = 1024 * 1024;
+  assert.equal(fotoPruefen('loesung.jpg', 2 * MB), null);
+  assert.equal(fotoPruefen('loesung.jpg', 15 * MB), null);      /* genau 15 MB geht noch */
+  assert.equal(fotoPruefen('loesung.jpg', 1), null);
+  assert.equal(fotoPruefen('loesung.jpg', null), null);         /* Größe unbekannt: durchlassen */
+});
+
+test('fotoPruefen gibt einen freundlichen Satz bei leerer Wahl und bei über 15 MB', async () => {
+  const { fotoPruefen } = await logikLaden;
+  const MB = 1024 * 1024;
+  assert.match(fotoPruefen('', null), /nicht geklappt/);
+  assert.match(fotoPruefen(null, null), /nicht geklappt/);
+  assert.match(fotoPruefen('loesung.jpg', 15 * MB + 1), /zu groß/);
+  assert.match(fotoPruefen('loesung.jpg', 40 * MB), /zu groß/);
+  assert.match(fotoPruefen('loesung.jpg', -5), /nicht geklappt/);
+  assert.match(fotoPruefen('loesung.jpg', NaN), /nicht geklappt/);
+});
+
+test('fotoPruefen lehnt Nicht-Bild-Dateien freundlich ab und lässt Bilder durch', async () => {
+  const { fotoPruefen } = await logikLaden;
+  const MB = 1024 * 1024;
+  assert.match(fotoPruefen('aufgabe.pdf', MB, 'application/pdf'), /kein Bild/);
+  assert.match(fotoPruefen('text.txt', 100, 'text/plain'), /kein Bild/);
+  assert.equal(fotoPruefen('loesung.jpg', MB, 'image/jpeg'), null);
+  assert.equal(fotoPruefen('loesung.PNG', MB, 'image/png'), null);
+  assert.equal(fotoPruefen('loesung.heic', MB, ''), null);   /* ohne Typ: Öffnen entscheidet */
+  assert.equal(fotoPruefen('loesung.jpg', MB, 'IMAGE/JPEG'), null);  /* Groß/klein egal */
+});
+
+test('fotoKb rechnet die KB-Angabe aus der Base64-Länge', async () => {
+  const { fotoKb } = await logikLaden;
+  /* 3 Bytes werden in Base64 zu 4 Zeichen — „abc“ (3 Zeichen) → „YWJj“ (4 Zeichen).
+     Eine winzige Zeichenkette rundet ehrlich auf 0 KB. */
+  assert.equal(fotoKb('data:image/jpeg;base64,YWJj'), 0);
+  assert.equal(fotoKb(''), 0);
+  assert.equal(fotoKb(null), 0);
+  assert.equal(fotoKb(undefined), 0);
+  /* Ein 40-KB-Bild: Base64-Länge ≈ 40 * 1024 * 4/3 Zeichen. */
+  var bild = 'data:image/jpeg;base64,' + 'A'.repeat(Math.round(40 * 1024 * 4 / 3));
+  var kb = fotoKb(bild);
+  assert.ok(kb >= 39 && kb <= 41, 'erwartet etwa 40 KB, bekommen ' + kb);
+});

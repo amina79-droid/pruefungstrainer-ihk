@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prüfungstrainer IHK (V1)</title>
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 
@@ -300,6 +300,22 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt nur diesen Satz
     und die Feld-Beschriften. Schreib keine Namen oder Mail-Adressen hinein.
     Antworten können falsch sein — prüfe jedes Feld.</p>
+  </div>
+
+  <!-- Foto wählen (DESIGN.md „Foto wählen — Bildprobe", 20.12.2026):
+       Nur Browser — verkleinert, zeigt und verwirft ein Foto im
+       Arbeitsspeicher. Es geht nirgendwohin und wird nirgends gespeichert. -->
+  <div class="karte">
+    <h3>Mit Foto üben (Probe)</h3>
+    <p class="hinweis">Fotografiere deine handschriftliche Lösung zu dieser Aufgabe —
+    nur zum Ausprobieren, noch ganz ohne KI. Das Foto wird nirgends gespeichert
+    und nirgendwohin geschickt.</p>
+    <input type="file" accept="image/*" id="zuschlag-foto-eingabe" class="nur-sprache" aria-hidden="true" tabindex="-1">
+    <button class="btn zweit" type="button" id="zuschlag-foto-knopf">📷 Foto wählen</button>
+    <img id="zuschlag-foto-vorschau" class="foto-vorschau" alt="Vorschau deines gewählten Fotos" hidden>
+    <p class="hinweis" id="zuschlag-foto-groesse" aria-live="polite"></p>
+    <button class="btn zweit" type="button" id="zuschlag-foto-weg-knopf" hidden>🗑 Foto wegwerfen</button>
+    <div class="bewertung" id="zuschlag-foto-meldung" aria-live="polite"></div>
   </div>
 
   <div class="karte" id="zuschlag-teil-a">
@@ -3670,6 +3686,119 @@ function kiZusammenfassen(thema){
 }
 
 
+/* ================================================================
+   Foto wählen (DESIGN.md „Foto wählen", 20.12.2026) — nur Browser
+   ================================================================
+   Die Probe für die Idee „Bilder und Stimme" (SPEC.md Abschnitt 10):
+   Ein Foto einer handschriftlichen Lösung wird ausgewählt, im Browser
+   auf höchstens 1024 Pixel verkleinert (canvas, JPEG-Qualität 0.8 —
+   dabei fallen auch versteckte Fotodaten wie der Aufnahmeort weg),
+   als Vorschau gezeigt und sonst nirgends verwendet: kein Speichern,
+   kein Netz, keine KI. */
+
+var FOTO_KANTE_MAX = 1024;   /* längste Seite nach dem Verkleinern */
+
+/* Der Wegwerf-Knopf erscheint nur, wenn ein Foto da ist; Meldungen
+   laufen über die bewährte Bewertung-Box (Ampel-Bauplan, hier rot). */
+function fotoMeldung(text){
+  var box = document.getElementById('zuschlag-foto-meldung');
+  if (!box) return;
+  box.textContent = text || '';
+  box.classList.toggle('sichtbar', !!text);
+  box.style.borderColor = text ? 'var(--farbe-fehler)' : '';
+}
+
+function fotoBereichLeeren(){
+  var vorschau = document.getElementById('zuschlag-foto-vorschau');
+  if (vorschau){ vorschau.removeAttribute('src'); vorschau.classList.remove('sichtbar'); vorschau.hidden = true; }
+  var groesse = document.getElementById('zuschlag-foto-groesse');
+  if (groesse) groesse.textContent = '';
+  var weg = document.getElementById('zuschlag-foto-weg-knopf');
+  if (weg) weg.hidden = true;
+  fotoMeldung('');
+}
+
+function fotoWegwerfen(){
+  fotoBereichLeeren();
+}
+
+/* Wählt das Foto: Der unsichtbare Datei-Eingang (ohne capture — am
+   Handy darf Kamera oder Galerie kommen) wird von selbst geöffnet. */
+function fotoWaehlen(){
+  var eingabe = document.getElementById('zuschlag-foto-eingabe');
+  if (!eingabe) return;
+  fotoBereichLeeren();          /* altes Foto und alte Meldung zuerst weg */
+  eingabe.click();
+}
+
+/* Das verkleinerte Foto als JPEG-Zeichenkette malen: Quelle auf ein
+   canvas der neuen Größe malen und als JPEG (Qualität 0.8) ausgeben.
+   Raus kommt ein Versprechen — es bricht, wenn der Browser das Bild
+   nicht öffnen kann (zum Beispiel HEIC am PC). */
+function fotoVerkleinern(datei){
+  return new Promise(function(loese, weiseZurueck){
+    var adresse = URL.createObjectURL(datei);
+    var bild = new Image();
+    bild.onload = function(){
+      URL.revokeObjectURL(adresse);
+      var skala = Math.min(1, FOTO_KANTE_MAX / Math.max(bild.naturalWidth, bild.naturalHeight));
+      var breite = Math.max(1, Math.round(bild.naturalWidth * skala));
+      var hoehe = Math.max(1, Math.round(bild.naturalHeight * skala));
+      var leinwand = document.createElement('canvas');
+      leinwand.width = breite;
+      leinwand.height = hoehe;
+      leinwand.getContext('2d').drawImage(bild, 0, 0, breite, hoehe);
+      var daten = leinwand.toDataURL('image/jpeg', 0.8);
+      loese({ daten: daten, breite: breite, hoehe: hoehe });
+    };
+    bild.onerror = function(){
+      URL.revokeObjectURL(adresse);
+      weiseZurueck(new Error('bild-unlesbar'));
+    };
+    bild.src = adresse;
+  });
+}
+
+/* Auswahl angenommen: prüfen (logik.js), verkleinern, zeigen. */
+function fotoAngenommen(datei){
+  var satz = fotoPruefen(datei ? datei.name : '', datei ? datei.size : null,
+    datei ? datei.type : null);
+  if (satz){ fotoMeldung(satz); return; }
+  fotoVerkleinern(datei).then(function(ergebnis){
+    var vorschau = document.getElementById('zuschlag-foto-vorschau');
+    if (vorschau){
+      vorschau.src = ergebnis.daten;
+      vorschau.classList.add('sichtbar');
+      vorschau.hidden = false;
+    }
+    var groesse = document.getElementById('zuschlag-foto-groesse');
+    if (groesse){
+      groesse.textContent = 'Größe: ' + fotoKb(ergebnis.daten) + ' KB · verkleinert auf ' +
+        ergebnis.breite + ' × ' + ergebnis.hoehe + ' Pixel';
+    }
+    var weg = document.getElementById('zuschlag-foto-weg-knopf');
+    if (weg) weg.hidden = false;
+  }).catch(function(){
+    fotoMeldung('Dieses Foto kann dein Browser nicht öffnen. Nimm ein JPG oder wähl es am Handy aus.');
+  });
+}
+
+/* Aufbau der Verbindung Knopf ↔ unsichtbarer Datei-Eingang: Ein Klick
+   auf „📷 Foto wählen" öffnet den Eingang; eine gewählte Datei läuft
+   über fotoAngenommen. Ein abgebrochener Dialog bleibt ruhig. */
+(function fotoVerbinden(){
+  var eingabe = document.getElementById('zuschlag-foto-eingabe');
+  var knopf = document.getElementById('zuschlag-foto-knopf');
+  if (!eingabe || !knopf) return;
+  knopf.addEventListener('click', fotoWaehlen);
+  eingabe.addEventListener('change', function(){
+    var datei = eingabe.files && eingabe.files[0];
+    if (datei) fotoAngenommen(datei);
+    eingabe.value = '';        /* dieselbe Datei darf noch einmal wählbar sein */
+  });
+})();
+
+
 /* ---------- Datenbank: der Übungsstand wandert nach Supabase ----------
    Lesen: Beim Öffnen wird die NEUESTE Zeile zum Thema geholt.
    Eintragen: Jedes Speichern legt eine NEUE Zeile mit dem ganzen Stand an —
@@ -4501,6 +4630,10 @@ function ansichtLeeren(thema){
     zusStatus.textContent = '';
     zusStatus.style.color = '';
   }
+  /* Den Foto-Bereich mit leeren (nur Zuschlagskalkulation): Vorschau,
+     Größen-Zeile, Wegwerf-Knopf und Meldung — das Foto lebt nur im
+     Arbeitsspeicher und wird nirgends gespeichert. */
+  if (thema === 'zuschlag') fotoBereichLeeren();
   /* Auch die Ausfüll-Hilfen leeren: Satz-Felder und kleine Nachrichten. */
   var fuellFeld = document.getElementById(thema + '-fuell-feld');
   if (fuellFeld) fuellFeld.value = '';

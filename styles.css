@@ -392,3 +392,14 @@ footer{max-width:var(--breite-maximum);margin:0 auto;padding:var(--abstand);
 .mit-anmeldung .uebung-sperre{display:none !important;}
 /* Eigene Einträge tragen in den Listen den Nachsatz „von dir". */
 .von-dir-zeichen{color:var(--farbe-haupt-text);font-weight:700;}
+
+/* ---------- Foto wählen (DESIGN.md „Foto wählen", 20.12.2026) ----------
+   Vorschau-Bild im Arbeitsspeicher: ruhiger Rand, gleiche Ecke,
+   schlanke Breite. Es speichert nichts und geht nirgendwohin. */
+.foto-vorschau{display:none;max-width:320px;height:auto;
+  margin:calc(.5 * var(--abstand)) 0;border:1px solid var(--farbe-rand);
+  border-radius:var(--ecke);}
+.foto-vorschau.sichtbar{display:block;}
+/* Der Wegwerf-Knopf trägt das hidden-Attribut — .btn setzt display
+   selbst, deshalb braucht er dieselbe Hilfe wie .rechner[hidden]. */
+.btn[hidden]{display:none;}

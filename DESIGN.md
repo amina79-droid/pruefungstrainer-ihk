@@ -998,6 +998,51 @@ Noch 19 von 50 Anfragen frei                  ← (.hinweis, Rest vom KI-Limit)
   Beispieldaten), denn ohne sie kann die KI nichts prüfen; bleibt der
   ganze Text über 2000 Zeichen, fällt der Zusatz weg.
 
+### Foto wählen — Bildprobe für die Idee „Bilder und Stimme" (20. Dezember 2026)
+
+Ein Neben-Knopf **„📷 Foto wählen"** in einer eigenen Karte im Bearbeiten-Reiter
+des Themas Zuschlagskalkulation (der Versuch für die Idee aus SPEC.md
+Abschnitt 10 „Bilder und Stimme"). Er läuft **nur im Browser** — noch ohne KI,
+ohne Server-Teil und ohne Speichern: Das gewählte Foto wird im Arbeitsspeicher
+verkleinert, als Vorschau gezeigt und nirgendwohin geschickt.
+
+```
+Mit Foto üben (Probe)
+Fotografiere deine handschriftliche Lösung …      ← Hinweis (.hinweis)
+[ 📷 Foto wählen ]                                 ← Neben-Knopf (.btn zweit)
+[ Vorschau-Bild ]                                  ← .foto-vorschau, max. 320px,
+                                                     Eckradius --ecke
+Größe: 184 KB · verkleinert auf 1024 × 768 Pixel   ← .hinweis, --farbe-text-leise
+[ 🗑 Foto wegwerfen ]                               ← Neben-Knopf, nur sichtbar,
+                                                     wenn ein Foto da ist
+Das Foto wird nirgends gespeichert …               ← Hinweis (.hinweis)
+Meldung bei Fehlern (rot, Ampel-Bauplan)           ← .bewertung mit --farbe-fehler
+```
+
+- Nur vorhandene Bausteine: `.karte`, `.btn zweit`, `.hinweis`,
+  `.speicher-hinweis`, `.bewertung` (Ampel-Bauplan). **Ein neuer Baustein:**
+  das Vorschau-Bild `.foto-vorschau` (Abrissbauriss `border:1px solid
+  var(--farbe-rand)`, Eckradius `--ecke`, größte Breite 320px, Höhe von
+  selbst) — er zeigt das verkleinerte Foto im Arbeitsspeicher.
+- **Verhalten:** Knopf wählt über ein unsichtbares `<input type="file"
+  accept="image/*">` (ohne `capture` — am Handy darf Kamera oder Galerie
+  kommen) ein Foto. Kein Bild oder größer als 15 MB → freundlicher Satz im
+  Fehler-Bauplan, sonst nichts. Kann der Browser das Bild nicht öffnen
+  (zum Beispiel HEIC am PC), steht dort: „Dieses Foto kann dein Browser
+  nicht öffnen. Nimm ein JPG oder wähl es am Handy aus."
+- **Verkleinern:** längere Seite höchstens 1024 Pixel, gemalt auf ein
+  `canvas`, gespeichert als JPEG mit Qualität 0.8 (`canvas.toDataURL`) —
+  so fallen auch versteckte Fotodaten wie der Aufnahmeort weg.
+- **Größen-Zeile:** „Größe: N KB" (KB aus der Base64-Länge), dazu die
+  verkleinerte Pixelmaße in Klammern.
+- **Wegwerf-Knopf** „🗑 Foto wegwerfen" (`.btn zweit`): erscheint erst mit
+  einem Foto, leert Vorschau, Größen-Zeile und Meldung — das Foto im
+  Arbeitsspeicher ist damit verworfen.
+- **Kein Netz, kein Speicher:** Der Knopf schickt nichts, speichert nichts
+  (nicht einmal im localStorage), und das Foto geht nirgendwohin — nur
+  Arbeitsspeicher. Beim Neuladen der Seite ist es weg. Auch „Alles
+  zurücksetzen" und An-/Abmelden räumen den Foto-Bereich mit auf.
+
 ### Übungs-Sperre: Bearbeiten nur angemeldet (seit 10. Dezember 2026)
 
 Hausregel „Üben komplett nur angemeldet“: Ohne Anmeldung zeigt jeder

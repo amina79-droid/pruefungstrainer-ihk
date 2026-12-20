@@ -1008,15 +1008,19 @@ verkleinert, als Vorschau gezeigt und nirgendwohin geschickt.
 
 Seit demselben Tag dazu der Neben-Knopf **„🤖 Foto auswerten"** (nur
 angemeldet, sichtbar über `nur-angemeldet`) direkt neben „📷 Foto wählen".
-Er schickt das verkleinerte Foto mit dem Ausweis an `/api/bild` (Vercel-Funktion
-nach dem Muster von `api/ki.js`: Ausweis → Foto → Schlüssel → Limit → KI)
-und zeigt die Antwort der KI in einer zweiten `.bewertung`-Box als reinen
-Text (`textContent`, nie innerHTML). Der Wartetext lautet „Die KI schaut sich
-dein Foto an …". Unter dem Knopf steht als Hinweis wörtlich: „Dein Foto geht
-zur Auswertung an Mistral AI, eine Firma aus Frankreich. Diese App speichert
-es nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu
-erkennen. Bitte keine Fotos von anderen Menschen, Ausweisen oder
-Gesundheitsunterlagen."
+Er schickt das verkleinerte Foto **plus Aufgabe und Musterlösung als Text**
+(dieselben erfundenen Beispieldaten wie bei den anderen KI-Knöpfen) mit dem
+Ausweis an `/api/bild` (Vercel-Funktion nach dem Muster von `api/ki.js`:
+Ausweis → Foto → Aufgabe → Schlüssel → Limit → KI). Die KI liest nur den
+Text der handschriftlichen Lösung ab und bewertet ihn streng gegen die
+Aufgabe und Musterlösung (Urteil + Hinweis, höchstens vier Sätze) — das Foto
+selbst wird nicht beschrieben. Die Antwort erscheint in einer zweiten
+`.bewertung`-Box als reiner Text (`textContent`, nie innerHTML). Der
+Wartetext lautet „Die KI schaut sich dein Foto an …". Unter dem Knopf steht
+als Hinweis wörtlich: „Dein Foto geht zur Auswertung an Ollama Cloud. Diese
+App speichert es nicht. Ollama gibt an, Anfragen nur so lange zu behalten,
+wie es für die Beantwortung nötig ist. Bitte keine Fotos von anderen
+Menschen, Ausweisen oder Gesundheitsunterlagen."
 
 ```
 Mit Foto üben (Probe)
@@ -1060,6 +1064,8 @@ Dein Foto geht zur Auswertung an Mistral AI, …     ← Hinweis (.hinweis),
   dabei gesperrt; nur eine Anfrage zugleich. Antwort nur mit `textContent`,
   Fehler rot im Ampel-Bauplan. Fehler-Sätze des Servers kommen durch
   (401 „Bitte melde dich an.", 413 „Das Foto ist zu groß.", 429 Limit).
+  Die KI bewertet nur den abgelesenen Text der Lösung (Urteil + Hinweis) —
+  sie beschreibt Farben, Papier oder Spiralbindung nicht mit.
 - **Kein Netz, kein Speicher** — das galt für die reine Bildprobe. Mit
   „Foto auswerten" geht **nur das verkleinerte Foto** (plus Ausweis) an
   `/api/bild`; gespeichert wird es auch dort nirgends, und zurück kommt

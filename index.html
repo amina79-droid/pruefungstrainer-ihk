@@ -309,7 +309,8 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
   <div class="karte">
     <h3>Mit Foto üben (Probe)</h3>
     <p class="hinweis">Fotografiere deine handschriftliche Lösung zu dieser Aufgabe —
-    nur zum Ausprobieren. Das Foto wird nirgends gespeichert.</p>
+    zum Ausprobieren. Mit „🤖 Foto auswerten" liest und bewertet die KI deine Lösung.
+    Das Foto wird nirgends gespeichert.</p>
     <input type="file" accept="image/*" id="zuschlag-foto-eingabe" class="nur-sprache" aria-hidden="true" tabindex="-1">
     <button class="btn zweit" type="button" id="zuschlag-foto-knopf">📷 Foto wählen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-foto-ki-knopf">🤖 Foto auswerten</button>
@@ -318,10 +319,10 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     <button class="btn zweit" type="button" id="zuschlag-foto-weg-knopf" hidden>🗑 Foto wegwerfen</button>
     <div class="bewertung" id="zuschlag-foto-meldung" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="zuschlag-foto-ki-antwort" aria-live="polite"></div>
-    <p class="hinweis nur-angemeldet">Dein Foto geht zur Auswertung an Mistral AI, eine Firma
-    aus Frankreich. Diese App speichert es nicht. Mistral bewahrt Anfragen bis zu 30 Tage
-    auf, um Missbrauch zu erkennen. Bitte keine Fotos von anderen Menschen, Ausweisen
-    oder Gesundheitsunterlagen.</p>
+    <p class="hinweis nur-angemeldet">Dein Foto geht zur Auswertung an Ollama Cloud.
+    Diese App speichert es nicht. Ollama gibt an, Anfragen nur so lange zu behalten,
+    wie es für die Beantwortung nötig ist. Bitte keine Fotos von anderen Menschen,
+    Ausweisen oder Gesundheitsunterlagen.</p>
   </div>
 
   <div class="karte" id="zuschlag-teil-a">
@@ -3820,6 +3821,24 @@ function fotoAngenommen(datei){
 
 var FOTO_KI_LAEUFT = false;   /* nur eine Foto-Anfrage zugleich */
 
+/* Aufgabe und Musterlösung als Text (erfundene Beispieldaten): dieselben
+   Angaben, die auch die anderen KI-Knöpfe mitschicken. Die Musterlösung
+   kommt aus der Musterbox auf der Seite — auch aus dem versteckten
+   Zustand lässt sie sich als Text lesen. */
+function fotoAufgabeText(){
+  var kontext = KI_AUFGABE['zuschlag'] || {};
+  var texte = [];
+  if (kontext.grundlagen) texte.push('Aufgabe: ' + kontext.grundlagen);
+  if (kontext.fragen){
+    ['a', 'b', 'c', 'd'].forEach(function(t){
+      if (kontext.fragen[t]) texte.push('Teil ' + t + '): ' + kontext.fragen[t]);
+    });
+  }
+  var muster = document.getElementById('zuschlag-musterbox');
+  if (muster) texte.push('Musterlösung:\n' + (muster.innerText || muster.textContent));
+  return texte.join('\n');
+}
+
 /* Die Antwort-Box — derselbe Ampel-Bauplan wie bei fotoMeldung. */
 function fotoKiBox(text, fehler){
   var box = document.getElementById('zuschlag-foto-ki-antwort');
@@ -3853,15 +3872,15 @@ function fotoAuswerten(){
     if (!sitzung || !sitzung.access_token){
       return { fehlerAnzeige: 'Bitte melde dich an.' };
     }
-    /* Nur das verkleinerte Foto wandert weg — mit dem Ausweis als
-       Kopfinformation (der geht nur an Supabase, nie zur KI). */
+    /* Das verkleinerte Foto plus Aufgabe und Musterlösung wandern weg —
+       der Ausweis als Kopfinformation geht nur an Supabase, nie zur KI. */
     return fetch('/api/bild', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer ' + sitzung.access_token
       },
-      body: JSON.stringify({ bild: vorschau.src })
+      body: JSON.stringify({ bild: vorschau.src, aufgabe: fotoAufgabeText() })
     })
     .then(function(helferAntwort){
       return helferAntwort.json().catch(function(){ return null; })

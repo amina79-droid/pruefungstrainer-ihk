@@ -172,3 +172,15 @@ Vier Punkte sind heute in den öffentlichen Unterlagen von Ollama nachgeprüft w
 4. **Datenschutz.** Auf derselben Modellseite verspricht Ollama für die Cloud-Modelle „zero data retention" — das Bild wird demnach nicht dauerhaft gespeichert. Das stützt den Plan aus 10.1: Foto nur im Arbeitsspeicher, nie in der Datenbank.
 
 **Weiterhin offen:** Wie zuverlässig eine echte Handschrift gelesen wird, zeigt erst der Versuch im Browser, wenn der Knopf gebaut wird (siehe 10.2).
+
+### 10.5 Stand vom 20. Dezember 2026: Knopf „Foto auswerten" ist gebaut
+
+Gebaut und live (Commit 80f1eda und der folgende): Im Thema Zuschlagskalkulation
+wählt man im Bearbeiten-Reiter ein Foto seiner handschriftlichen Lösung
+(verkleinert im Browser, nur Arbeitsspeicher) und lässt es mit „🤖 Foto
+auswerten" (nur angemeldet) bewerten. Neu gegenüber 10.4:
+
+1. **Eigene Funktion `api/bild.js`** (statt einer vierten Art in `api/ki.js`) — nach demselben Muster: Ausweis → Foto → Aufgabe → Schlüssel → Limit → KI, Limit 50/24 Std. in derselben Tabelle `ki_nutzung`.
+2. **Die KI bewertet, sie beschreibt nicht:** Aufgabe und Musterlösung reisen als Text mit (dieselben erfundenen Beispieldaten wie bei den anderen KI-Knöpfen); der System-Prompt heißt: nur den Text der Lösung ablesen, streng bewerten (Urteil + Hinweis, höchstens vier Sätze), das Foto selbst nicht beschreiben.
+3. **Hinweis-Text korrigiert:** Der Kasten unter dem Knopf nennt jetzt Ollama Cloud statt des Platzhalters „Mistral" und die belegte Aufbewahrungs-Aussage statt der 30-Tage-Angabe.
+4. **Zurück kommt nur `{ antwort: "…" }`** — ohne Rest-Zähler; das Foto selbst wird nirgends gespeichert (10.1 gilt weiter).

@@ -161,3 +161,14 @@ Ein Foto vom eigenen Schreibtisch zeigt mehr als die Lösung:
 5. **Log-Regeln bleiben:** Schlüssel, Ausweise, Fragen und Antworten kommen nie ins Log oder in die Konsole — das gilt für Bilder genauso wie für Texte; auch der Dateiname eines Fotos („IMG_20261220_…") sagt etwas über Zeit und Gerät und kommt nie in die Konsole.
 
 **Einschätzung:** Umsetzbar mit dem bestehenden Weg über `api/ki.js` (dort müsste das Bild als Anhang zur KI-Anfrage kommen, Bildgröße begrenzt, weitere Nutzungszählung in `ki_nutzung`). Größte Risiken: Lesegenauigkeit bei Handschrift (10.2) und Datenschutz auf Fotos (10.3). Sinnvoller erster Schritt später: ein Thema als Versuch, Foto nur im Arbeitsspeicher, vier KI-Felder in `stand.foto`.
+
+### 10.4 Nachtrag: in den Ollama-Unterlagen nachgeprüft am 20. Dezember 2026
+
+Vier Punkte sind heute in den öffentlichen Unterlagen von Ollama nachgeprüft worden — ohne eigene Anfrage an die KI; wie sie sich im echten Betrieb verhält, zeigt erst der Test im Browser.
+
+1. **Das Modell kann Bilder.** `glm-5.3-flash` ist auf der Modellseite bei Ollama ausdrücklich als „nativ multimodal" markiert (Tag „vision", Eingabe „Text, Image"). Ein Modellwechsel ist also nicht nötig — dasselbe Modell, das die Text-Bewertung heute schon macht, versteht auch Fotos.
+2. **So kommt das Bild zur KI.** In der Chat-Anfrage bekommt die Nutzer-Nachricht ein zusätzliches Feld `images`: eine Liste mit dem Foto als Base64-Text (ohne vorangestelltes „data:image/…"), die Frage selbst bleibt im Feld `content`. In `api/ki.js` käme dafür eine vierte Art dazu (zum Beispiel „foto"); Anmeldung, Limit-Zählung in `ki_nutzung`, der Schalter `think: false` und der Abbruch nach 20 Sekunden bleiben unverändert.
+3. **Grenze: die Bildgröße.** Vercel-Funktionen nehmen nur etwa 4,5 MB Anfrage-Körper an, und Base64 macht ein Bild um etwa ein Drittel größer — ein Handy-Foto (oft mehrere MB) würde das sprengen. Die App muss das Foto deshalb im Browser verkleinern, bevor es zum Server geht (zum Beispiel längste Kante 1600 Pixel, JPEG-Stufe 80) — dann bleibt es bei wenigen hundert Kilobyte. Das passt zu Regel 1 aus 10.3: nur den Lösungsteil fotografieren, der Zuschnitt verkleinert gleich mit.
+4. **Datenschutz.** Auf derselben Modellseite verspricht Ollama für die Cloud-Modelle „zero data retention" — das Bild wird demnach nicht dauerhaft gespeichert. Das stützt den Plan aus 10.1: Foto nur im Arbeitsspeicher, nie in der Datenbank.
+
+**Weiterhin offen:** Wie zuverlässig eine echte Handschrift gelesen wird, zeigt erst der Versuch im Browser, wenn der Knopf gebaut wird (siehe 10.2).

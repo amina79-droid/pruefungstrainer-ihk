@@ -302,20 +302,26 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     Antworten können falsch sein — prüfe jedes Feld.</p>
   </div>
 
-  <!-- Foto wählen (DESIGN.md „Foto wählen — Bildprobe", 20.12.2026):
-       Nur Browser — verkleinert, zeigt und verwirft ein Foto im
-       Arbeitsspeicher. Es geht nirgendwohin und wird nirgends gespeichert. -->
+  <!-- Foto wählen und auswerten (DESIGN.md „Foto wählen", 20.12.2026):
+       Verkleinert und zeigt ein Foto im Arbeitsspeicher. Mit „🤖 Foto
+       auswerten" (nur angemeldet) schickt der Browser das verkleinerte
+       Foto an /api/bild. Es wird nirgends gespeichert. -->
   <div class="karte">
     <h3>Mit Foto üben (Probe)</h3>
     <p class="hinweis">Fotografiere deine handschriftliche Lösung zu dieser Aufgabe —
-    nur zum Ausprobieren, noch ganz ohne KI. Das Foto wird nirgends gespeichert
-    und nirgendwohin geschickt.</p>
+    nur zum Ausprobieren. Das Foto wird nirgends gespeichert.</p>
     <input type="file" accept="image/*" id="zuschlag-foto-eingabe" class="nur-sprache" aria-hidden="true" tabindex="-1">
     <button class="btn zweit" type="button" id="zuschlag-foto-knopf">📷 Foto wählen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-foto-ki-knopf">🤖 Foto auswerten</button>
     <img id="zuschlag-foto-vorschau" class="foto-vorschau" alt="Vorschau deines gewählten Fotos" hidden>
     <p class="hinweis" id="zuschlag-foto-groesse" aria-live="polite"></p>
     <button class="btn zweit" type="button" id="zuschlag-foto-weg-knopf" hidden>🗑 Foto wegwerfen</button>
     <div class="bewertung" id="zuschlag-foto-meldung" aria-live="polite"></div>
+    <div class="bewertung nur-angemeldet" id="zuschlag-foto-ki-antwort" aria-live="polite"></div>
+    <p class="hinweis nur-angemeldet">Dein Foto geht zur Auswertung an Mistral AI, eine Firma
+    aus Frankreich. Diese App speichert es nicht. Mistral bewahrt Anfragen bis zu 30 Tage
+    auf, um Missbrauch zu erkennen. Bitte keine Fotos von anderen Menschen, Ausweisen
+    oder Gesundheitsunterlagen.</p>
   </div>
 
   <div class="karte" id="zuschlag-teil-a">
@@ -3687,14 +3693,18 @@ function kiZusammenfassen(thema){
 
 
 /* ================================================================
-   Foto wählen (DESIGN.md „Foto wählen", 20.12.2026) — nur Browser
+   Foto wählen und auswerten (DESIGN.md „Foto wählen", 20.12.2026)
    ================================================================
    Die Probe für die Idee „Bilder und Stimme" (SPEC.md Abschnitt 10):
-   Ein Foto einer handschriftlichen Lösung wird ausgewählt, im Browser
-   auf höchstens 1024 Pixel verkleinert (canvas, JPEG-Qualität 0.8 —
-   dabei fallen auch versteckte Fotodaten wie der Aufnahmeort weg),
-   als Vorschau gezeigt und sonst nirgends verwendet: kein Speichern,
-   kein Netz, keine KI. */
+   Ein Foto einer handschriftlichen Lösung wird ausgewählt und im
+   Browser auf höchstens 1024 Pixel verkleinert (canvas, JPEG-Qualität
+   0.8 — dabei fallen auch versteckte Fotodaten wie der Aufnahmeort
+   weg) und als Vorschau gezeigt. Mit „🤖 Foto auswerten" (nur
+   angemeldet) wandert das verkleinerte Foto mit dem Ausweis an
+   /api/bild; die KI schaut es sich an, und die Antwort kommt als
+   reiner Text zurück (textContent, nie innerHTML). Das Foto wird
+   nirgends gespeichert — es lebt nur im Arbeitsspeicher. Foto,
+   Ausweis und Antwort landen nie in der Konsole. */
 
 var FOTO_KANTE_MAX = 1024;   /* längste Seite nach dem Verkleinern */
 
@@ -3716,6 +3726,7 @@ function fotoBereichLeeren(){
   var weg = document.getElementById('zuschlag-foto-weg-knopf');
   if (weg) weg.hidden = true;
   fotoMeldung('');
+  fotoKiBox('', false);         /* auch die KI-Antwort-Box leeren */
 }
 
 function fotoWegwerfen(){
@@ -3796,6 +3807,94 @@ function fotoAngenommen(datei){
     if (datei) fotoAngenommen(datei);
     eingabe.value = '';        /* dieselbe Datei darf noch einmal wählbar sein */
   });
+})();
+
+
+/* ================================================================
+   Foto auswerten — der KI-Knopf neben der Vorschau (nur angemeldet)
+   ================================================================
+   Der Knopf schickt das verkleinerte Foto (die Daten-URL aus der
+   Vorschau) mit dem Ausweis an /api/bild und zeigt die Antwort als
+   reinen Text (textContent, nie innerHTML — die Antwort der KI löst
+   nichts aus). Foto und Ausweis gehen nie in die Konsole. */
+
+var FOTO_KI_LAEUFT = false;   /* nur eine Foto-Anfrage zugleich */
+
+/* Die Antwort-Box — derselbe Ampel-Bauplan wie bei fotoMeldung. */
+function fotoKiBox(text, fehler){
+  var box = document.getElementById('zuschlag-foto-ki-antwort');
+  if (!box) return;
+  box.textContent = text || '';
+  box.classList.toggle('sichtbar', !!text);
+  box.style.borderColor = fehler ? 'var(--farbe-fehler)' : '';
+}
+
+function fotoAuswerten(){
+  /* Hausregel: nur Angemeldete. (Der Knopf ist ohne Anmeldung ohnehin
+     nicht sichtbar — das hier ist die zweite Sicherheit.) */
+  if (!angemeldet || !db){
+    fotoKiBox('Zum Auswerten mit der KI melde dich oben an.', true);
+    return;
+  }
+  if (FOTO_KI_LAEUFT) return;   /* nur eine Anfrage zugleich */
+  var vorschau = document.getElementById('zuschlag-foto-vorschau');
+  var knopf = document.getElementById('zuschlag-foto-ki-knopf');
+  if (!vorschau || !knopf) return;
+  /* Ohne Foto gibt es nichts auszuwerten — freundlich sagen, was fehlt. */
+  if (!vorschau.getAttribute('src')){
+    fotoKiBox('Wähle zuerst ein Foto aus.', true);
+    return;
+  }
+  FOTO_KI_LAEUFT = true;
+  knopf.disabled = true;
+  fotoKiBox('Die KI schaut sich dein Foto an …', false);
+  db.auth.getSession().then(function(antwort){
+    var sitzung = antwort.data && antwort.data.session;
+    if (!sitzung || !sitzung.access_token){
+      return { fehlerAnzeige: 'Bitte melde dich an.' };
+    }
+    /* Nur das verkleinerte Foto wandert weg — mit dem Ausweis als
+       Kopfinformation (der geht nur an Supabase, nie zur KI). */
+    return fetch('/api/bild', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + sitzung.access_token
+      },
+      body: JSON.stringify({ bild: vorschau.src })
+    })
+    .then(function(helferAntwort){
+      return helferAntwort.json().catch(function(){ return null; })
+        .then(function(data){
+          if (helferAntwort.ok && data && typeof data.antwort === 'string'
+              && data.antwort.trim() !== ''){
+            return { antwortText: data.antwort };
+          }
+          return { fehlerAnzeige: (data && typeof data.fehler === 'string' && data.fehler)
+            ? data.fehler : 'Keine Verbindung. Versuch es gleich noch einmal.' };
+        });
+    });
+  })
+  .then(function(erg){
+    if (erg && erg.antwortText){
+      fotoKiBox(erg.antwortText, false);
+    } else {
+      fotoKiBox((erg && erg.fehlerAnzeige) || 'Keine Verbindung. Versuch es gleich noch einmal.', true);
+    }
+  })
+  .catch(function(){
+    fotoKiBox('Keine Verbindung. Versuch es gleich noch einmal.', true);
+  })
+  .then(function(){
+    FOTO_KI_LAEUFT = false;
+    knopf.disabled = false;
+  });
+}
+
+(function fotoKiVerbinden(){
+  var knopf = document.getElementById('zuschlag-foto-ki-knopf');
+  if (!knopf) return;
+  knopf.addEventListener('click', fotoAuswerten);
 })();
 
 

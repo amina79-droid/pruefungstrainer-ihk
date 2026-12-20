@@ -1006,10 +1006,23 @@ Abschnitt 10 „Bilder und Stimme"). Er läuft **nur im Browser** — noch ohne 
 ohne Server-Teil und ohne Speichern: Das gewählte Foto wird im Arbeitsspeicher
 verkleinert, als Vorschau gezeigt und nirgendwohin geschickt.
 
+Seit demselben Tag dazu der Neben-Knopf **„🤖 Foto auswerten"** (nur
+angemeldet, sichtbar über `nur-angemeldet`) direkt neben „📷 Foto wählen".
+Er schickt das verkleinerte Foto mit dem Ausweis an `/api/bild` (Vercel-Funktion
+nach dem Muster von `api/ki.js`: Ausweis → Foto → Schlüssel → Limit → KI)
+und zeigt die Antwort der KI in einer zweiten `.bewertung`-Box als reinen
+Text (`textContent`, nie innerHTML). Der Wartetext lautet „Die KI schaut sich
+dein Foto an …". Unter dem Knopf steht als Hinweis wörtlich: „Dein Foto geht
+zur Auswertung an Mistral AI, eine Firma aus Frankreich. Diese App speichert
+es nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu
+erkennen. Bitte keine Fotos von anderen Menschen, Ausweisen oder
+Gesundheitsunterlagen."
+
 ```
 Mit Foto üben (Probe)
 Fotografiere deine handschriftliche Lösung …      ← Hinweis (.hinweis)
-[ 📷 Foto wählen ]                                 ← Neben-Knopf (.btn zweit)
+[ 📷 Foto wählen ]  [ 🤖 Foto auswerten ]           ← Neben-Knöpfe (.btn zweit);
+                                                     auswerten nur angemeldet
 [ Vorschau-Bild ]                                  ← .foto-vorschau, max. 320px,
                                                      Eckradius --ecke
 Größe: 184 KB · verkleinert auf 1024 × 768 Pixel   ← .hinweis, --farbe-text-leise
@@ -1017,6 +1030,9 @@ Größe: 184 KB · verkleinert auf 1024 × 768 Pixel   ← .hinweis, --farbe-tex
                                                      wenn ein Foto da ist
 Das Foto wird nirgends gespeichert …               ← Hinweis (.hinweis)
 Meldung bei Fehlern (rot, Ampel-Bauplan)           ← .bewertung mit --farbe-fehler
+Antwort der KI / Wartetext (Ampel-Bauplan)         ← zweite .bewertung-Box
+Dein Foto geht zur Auswertung an Mistral AI, …     ← Hinweis (.hinweis),
+                                                     nur angemeldet
 ```
 
 - Nur vorhandene Bausteine: `.karte`, `.btn zweit`, `.hinweis`,
@@ -1038,9 +1054,16 @@ Meldung bei Fehlern (rot, Ampel-Bauplan)           ← .bewertung mit --farbe-fe
 - **Wegwerf-Knopf** „🗑 Foto wegwerfen" (`.btn zweit`): erscheint erst mit
   einem Foto, leert Vorschau, Größen-Zeile und Meldung — das Foto im
   Arbeitsspeicher ist damit verworfen.
-- **Kein Netz, kein Speicher:** Der Knopf schickt nichts, speichert nichts
-  (nicht einmal im localStorage), und das Foto geht nirgendwohin — nur
-  Arbeitsspeicher. Beim Neuladen der Seite ist es weg. Auch „Alles
+- **Foto auswerten:** ohne Foto kommt der Satz „Wähle zuerst ein Foto aus."
+  in der Antwort-Box; ohne Anmeldung „Zum Auswerten mit der KI melde dich
+  oben an." Wartetext „Die KI schaut sich dein Foto an …", der Knopf ist
+  dabei gesperrt; nur eine Anfrage zugleich. Antwort nur mit `textContent`,
+  Fehler rot im Ampel-Bauplan. Fehler-Sätze des Servers kommen durch
+  (401 „Bitte melde dich an.", 413 „Das Foto ist zu groß.", 429 Limit).
+- **Kein Netz, kein Speicher** — das galt für die reine Bildprobe. Mit
+  „Foto auswerten" geht **nur das verkleinerte Foto** (plus Ausweis) an
+  `/api/bild`; gespeichert wird es auch dort nirgends, und zurück kommt
+  nur ein Text. Beim Neuladen der Seite ist das Foto weg. Auch „Alles
   zurücksetzen" und An-/Abmelden räumen den Foto-Bereich mit auf.
 
 ### Übungs-Sperre: Bearbeiten nur angemeldet (seit 10. Dezember 2026)

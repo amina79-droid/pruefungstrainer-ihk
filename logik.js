@@ -104,6 +104,26 @@ export function uhrFormat(sekunden){
   return m + ':' + s;
 }
 
+/* ================================================================
+   uhrAusStand — die Zeit aus einem gespeicherten Stand lesen
+   ================================================================
+   Fehler 27.12.2026: Die Stoppuhr lief bei jedem Öffnen der App von
+   selbst weiter, wenn sie beim letzten Speichern lief (der Stand
+   merkt sich „uhrLaeuft" und die laufende Uhr speichert sich ständig
+   selbst — ein Kreislauf). Die Uhr darf aber NUR durch die Person
+   selbst anlaufen: Knopf „▶ Start" oder das erste Tippen in ein
+   Antwortfeld (SPEC, Idee 1).
+
+   Diese Funktion liest deshalb aus dem Stand NUR die Sekunden und
+   wirft die Uhr nie von selbst an — der Zustand „läuft" wird
+   bewusst ignoriert und verworfen. */
+export function uhrAusStand(stand){
+  var zeit = (stand && typeof stand === 'object' && !Array.isArray(stand))
+    ? stand.uhr : null;
+  if (typeof zeit !== 'number' || !isFinite(zeit) || zeit < 0) return 0;
+  return Math.floor(zeit);
+}
+
 /* Datum und Uhrzeit für einen Eintrag lesbar in deutscher Schreibweise
    (01.03.2026, 12:34). Versteht es den Einsatztext nicht, kommt ein
    leerer Text zurück. Drehen kann JavaScript unmögliche Angaben auch
@@ -786,6 +806,7 @@ if (typeof globalThis !== 'undefined'){
   globalThis.textBewerten = textBewerten;
   globalThis.notizTextPruefen = notizTextPruefen;
   globalThis.uhrFormat = uhrFormat;
+  globalThis.uhrAusStand = uhrAusStand;
   globalThis.notizDatum = notizDatum;
   globalThis.variablenTasten = variablenTasten;
   globalThis.trZeile = trZeile;

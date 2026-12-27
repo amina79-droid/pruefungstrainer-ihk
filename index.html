@@ -2410,7 +2410,7 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
      bevor das DOMContentLoaded-Ereignis kommt (Modul-Regel) — die Stellen
      im Skript, die es schon beim Öffnen brauchen, warten deshalb auf
      DOMContentLoaded. -->
-<script type="module" src="logik.js?v=11"></script>
+<script type="module" src="logik.js?v=12"></script>
 <script>
 /* ---------- Verbindung zur Datenbank ----------
    db ist der Client: Er spricht mit Supabase über die Adresse und den
@@ -2607,6 +2607,18 @@ function uhrStarten(t){
   var knopf = document.getElementById(t + '-uhr-knopf');
   u.timer = setInterval(function(){ u.sek++; uhrAnzeige(t); }, 1000);
   if (knopf) knopf.textContent = '⏸ Stopp';
+}
+
+/* Die Uhr startet beim ERSTEN Tippen in ein Antwortfeld des Themas
+   (SPEC, Idee 1) — viele vergessen unter Zeitdruck, vorher auf
+   „▶ Start" zu drücken. Einmal je Thema angemeldet: der Merker
+   verhindert, dass jedes Feld die Uhr neu anwirft (uhrStarten selbst
+   schützt auch, aber der Merker hält den Code am Feld klein). */
+var uhrTippMerker = {};
+function uhrTippStarten(t){
+  if (uhrTippMerker[t]) return;
+  uhrTippMerker[t] = true;
+  uhrStarten(t);
 }
 function uhrUmschalten(t){
   var u = uhren[t];
@@ -4347,8 +4359,14 @@ function standAnwenden(thema, stand){
       if (b.sichtbar) box.classList.add('sichtbar');
     }
   });
-  if (typeof stand.uhr === 'number') uhren[thema].sek = Math.floor(stand.uhr);
-  if (stand.uhrLaeuft) uhrStarten(thema);   /* lief die Uhr beim Schließen, läuft sie gleich weiter */
+  /* Die Zeit wird zurückgeholt, aber die Uhr läuft NIE von selbst an —
+     sie startet nur durch die Person: Knopf „▶ Start" oder das erste
+     Tippen in ein Antwortfeld (Fehler 27.12.2026: die Uhr lief sonst
+     bei jedem Öffnen von selbst weiter, weil der laufende Takt sich
+     ständig selbst mit „läuft" speichert). uhrAusStand (logik.js) liest
+     nur die Sekunden und wirft nie selbst an. */
+  uhren[thema].sek = uhrAusStand(stand);
+  uhrAnzeige(thema);   /* die geholte Zeit sofort zeigen */
   if (stand.gesamt){
     var zielGesamt = document.getElementById(thema + '-gesamterg');
     if (zielGesamt) zielGesamt.textContent = stand.gesamt;
@@ -4949,6 +4967,7 @@ function musterUmschalten(knopf, thema){
    einfach sauber. */
 function ansichtLeeren(thema){
   vorlesenStoppen();   /* laufendes Vorlesen stoppt mit der leeren Ansicht */
+  delete uhrTippMerker[thema];   /* nach dem Zurücksetzen startet das erste Tippen die Uhr wieder */
   var aufgabe = AUFGABEN[thema];
   aufgabe.felder.forEach(function(id){
     var feld = document.getElementById(id);
@@ -5358,6 +5377,15 @@ if (document.readyState === 'loading'){
 } else {
   themaWechseln(startThema);
 }
+
+/* Die Stoppuhr startet beim ersten Tippen in ein Antwortfeld (SPEC,
+   Idee 1) — für alle Themen und Felder einmal anbinden. */
+Object.keys(AUFGABEN).forEach(function(t){
+  AUFGABEN[t].felder.forEach(function(id){
+    var feld = document.getElementById(id);
+    if (feld) feld.addEventListener('input', function(){ uhrTippStarten(t); });
+  });
+});
 /* Den Lern-Zähler oben füllen — die Zählung macht die Datenbank. */
 lernZaehlerLaden();
 /* Die Person wird NICHT mehr beim Laden bekannt gemacht: Hausregel

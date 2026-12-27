@@ -523,6 +523,27 @@ Ziel: in unter 25 Minuten fertig sein.
   leeren Stand. Der Reset ist und bleibt ein Neben-Knopf — der Haupt-Knopf
   der Sicht („✅ Antworten bewerten") bleibt in der Auswerten-Karte.
 
+### Stoppuhr läuft nie von selbst an (seit 27. Dezember 2026)
+
+Die Stoppuhr eines Themas startet nur durch die Person selbst — auf zwei
+Wegen: der Knopf „▶ Start" in der Stoppuhr-Zeile, oder das **erste Tippen
+in ein Antwortfeld** des Reiters „Bearbeiten" (SPEC, Idee 1 — viele vergessen
+unter Zeitdruck, vorher auf Start zu drücken). Beim Öffnen der App, beim
+Themenwechsel und nach „↺ Alles zurücksetzen" steht die Uhr auf ihrer
+gespeicherten Zeit, läuft aber **nie** von selbst weiter: Der gespeicherte
+Zustand „läuft" (`uhrLaeuft`) wird beim Zurückholen bewusst verworfen
+(Fehler 27.12.2026 — der laufende Takt speicherte sich ständig selbst mit
+„läuft", dadurch lief die Uhr bei jedem Öffnen wieder von selbst an).
+
+- Nach dem Zurücksetzen startet das erste Tippen die Uhr wieder neu
+  (der Tipp-Merker des Themas wird mit geleert).
+- Reine Regel in logik.js: `uhrAusStand(stand)` liest nur die Sekunden
+  aus einem gespeicherten Stand (abgerundet, nie negativ, kaputte
+  Angaben → 0) — der Zustand „läuft" wird ignoriert; getestet in
+  tests/logik.test.js.
+- Kein neuer Baustein, keine neuen Tokens — die Stoppuhr-Zeile sieht
+  unverändert aus.
+
 ### Übungsstände-Liste (Bearbeiten-Reiter)
 
 Eine eigene Karte unter der Notiz-Karte jedes Themas, die die Geschichte

@@ -4868,6 +4868,17 @@ function staendeLaden(thema){
           vonDir.textContent = ' von dir';
           punkt.appendChild(vonDir);
         }
+        /* Der Vorlese-Knopf steht an jedem Stand-Eintrag — er liest Datum,
+           Ergebnis und Dauer laut vor (nur Text, der schon da steht).
+           Kann der Browser keine Sprachausgabe, entsteht er gar nicht. */
+        var vorlese = vorlesenKnopfBauen(function(){
+          var name = profilNameAnzeigen(zeile.user_id);
+          return 'Übungsstand vom ' + notizDatum(zeile.created_at) + ', ' +
+            ((name === 'Gast' || name === 'ohne Namen') ? name : 'von ' + name) + ': ' +
+            (zeile.gesamtergebnis || 'noch nicht bewertet') +
+            ' — Dauer ' + uhrFormat(dauer);
+        }, true);
+        if (vorlese) punkt.appendChild(vorlese);
         liste.appendChild(punkt);
       });
       liste.hidden = staende.length === 0;

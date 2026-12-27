@@ -1133,10 +1133,14 @@ Dein Foto geht zur Auswertung an Ollama Cloud, …   ← Hinweis (.hinweis),
 Ein Neben-Knopf **„🔊 Vorlesen"**, der Texte der App laut vorliest — mit
 der **eingebauten Sprachausgabe des Browsers** (`speechSynthesis` und
 `SpeechSynthesisUtterance`), ohne neuen Dienst, ohne Schlüssel und ohne
-Anfrage ins Netz. Er steht an zwei Stellen:
+Anfrage ins Netz. Er steht an drei Stellen:
 
 - **An jedem Eintrag der Notizliste** (alle fünf Themen): der Knopf steht
   hinter dem Text des Eintrags und liest Datum, Verfasserin und Notiz vor.
+- **An jedem Eintrag der Übungsstände-Liste** (alle fünf Themen, seit
+  27.12.2026 nachgeholt): er liest Datum, Verfasserin, Ergebnis und Dauer
+  vor — z. B. „Übungsstand vom 27.12.2026, 11:02, von dir: 16 von 20
+  Punkten — Dauer 24:47".
 - **Neben der Antwort der KI-Knöpfe**: wo heute der Kopier-Knopf
   „📋 Antwort kopieren" erscheint (große KI-Karte, KI-Knöpfe an den
   Teilaufgaben, Zusammenfassungs-Block), erscheint daneben der Vorlese-Knopf

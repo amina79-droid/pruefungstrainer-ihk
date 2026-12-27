@@ -1228,14 +1228,18 @@ Anfrage ins Netz. Er steht an drei Stellen:
   wechselt während des Vorlesens zu „⏹ Anhalten".
 - **Kann der Browser keine Sprachausgabe** (`speechSynthesis` fehlt), wird
   der Knopf **gar nicht angezeigt** — kein toter Knopf.
-- **Wächter (seit 27.12.2026, zweite Runde):** Meldet sich die Sprachausgabe
+- **Wächter (seit 27.12.2026, dritte Runde):** Meldet sich die Sprachausgabe
   nach dem Sprech-Befehl nicht (kein `onstart` innerhalb von 900 ms — der
   Browser hat den Befehl geschluckt, z. B. in einem eingebetteten Fenster
-  ohne eigene Stimmen), kehrt der Knopf von selbst zu „🔊 Vorlesen" zurück
-  und zeigt beim Draufzeigen (title) den Satz „Dein Browser hat gerade
-  nicht gesprochen — bitte noch einmal drücken." Der nächste Klick startet
-  erneut mit frischem Abbruch vorher. Der Knopf bleibt also nie als
-  „⏹ Anhalten" stehen, obwohl nichts zu hören ist.
+  ohne eigene Stimmen), zeigt der Knopf **„🔇 Kein Ton"** (statt nur beim
+  Draufzeigen — am Handy gibt es kein Draufzeigen) und kehrt nach vier
+  Sekunden von selbst zu „🔊 Vorlesen" zurück. Beim Draufzeigen steht der
+  Hinweis, dass Vorlesen im eingebetteten Fenster (Lernportal) oft nicht
+  geht und man die App direkt im Browser öffnen kann. Der nächste Klick
+  startet erneut mit frischem Abbruch vorher. Der Knopf bleibt also nie
+  als „⏹ Anhalten" stehen, obwohl nichts zu hören ist. (Erste Runde:
+  Rückkehr nur über den title; der Zähler `vorlesenStumm` zählt die
+  geschluckten Befehle weiter.)
 - Der Knopf ist ein reines Vorlesen von Text, der **schon auf dem Bildschirm
   steht** (`textContent` der Box bzw. des Eintrags) — er schickt nichts weg
   und merkt sich nichts.

@@ -3295,7 +3295,7 @@ function vorlesenStimmeHolen(){
 }
 
 function vorlesenKnopfTextSetzen(knopf, laeuft){
-  knopf.textContent = lauft ? '⏹ Anhalten' : '🔊 Vorlesen';
+  knopf.textContent = laeuft ? '⏹ Anhalten' : '🔊 Vorlesen';
 }
 
 function vorlesenStoppen(){
@@ -3367,13 +3367,24 @@ function vorlesenStarten(text, knopf){
        vorher (zweiter Versuch, der in Chrome danach oft klappt). Kein
        Knopf bleibt als „⏹ Anhalten" stehen, obwohl nichts zu hören ist. */
     vorlesenWartet = window.setTimeout(function(){
-      if (vorlesenLaufenderKnopf === knopf && !window.speechSynthesis.speaking){
+      /* Fehlt das Start-Signal (onstart) nach 900 ms, hat der Browser den
+         Sprech-Befehl geschluckt — früher wurde zusätzlich geprüft, ob
+         sich der Browser „speaking" merkt, aber genau diese Angabe bleibt
+         in Chrome gern fälschlich auf true stehen. Darum zählt nur onstart. */
+      if (vorlesenLaufenderKnopf === knopf){
         vorlesenStumm++;
         vorlesenKnopfTextSetzen(knopf, false);
         vorlesenLaufenderKnopf = null;
+        /* Sichtbar statt nur beim Draufzeigen: Der Knopf selbst sagt es
+           vier Sekunden lang (am Handy gibt es kein Draufzeigen). */
+        knopf.textContent = '🔇 Kein Ton';
         var titel = knopf.getAttribute('title');
-        knopf.setAttribute('title', 'Dein Browser hat gerade nicht gesprochen — bitte noch einmal drücken.');
+        knopf.setAttribute('title', 'Der Browser hat gerade nicht gesprochen. Im eingebetteten Fenster (Lernportal) geht Vorlesen oft nicht — öffne die App direkt im Browser und versuch es dort.');
         window.setTimeout(function(){
+          /* Läuft dieses Vorlesen inzwischen wieder (die Person hat schon
+             erneut geklickt), darf der Knopf-Text nicht zurückgesetzt werden. */
+          if (vorlesenLaufenderKnopf === knopf) return;
+          knopf.textContent = '🔊 Vorlesen';
           if (knopf.getAttribute('title') !== titel) knopf.setAttribute('title', titel || '');
         }, 4000);
       }

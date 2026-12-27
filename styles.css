@@ -254,6 +254,12 @@ textarea{max-width:420px;min-height:110px;}
 .notiz-liste li .btn + .btn{margin-left:calc(.5 * var(--abstand));}
 .notiz-liste .erledigt-zeichen{color:var(--farbe-erfolg);font-weight:700;}
 
+/* Vorlese-Knopf in der Aufgabentext-Karte: direkt unter der
+   Überschrift, etwas Luft nach unten (kein neuer Token — Abstand
+   kommt aus --abstand). */
+.vorlesen-in-aufgabe{margin:calc(.25 * var(--abstand)) 0 calc(.5 * var(--abstand)) 0;
+  display:inline-flex;align-items:center;}
+
 /* ---------- Aufklapper: Lösungsweg ---------- */
 details{margin:calc(.5 * var(--abstand)) 0;}
 summary{cursor:pointer;font-weight:600;min-height:44px;

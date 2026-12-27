@@ -1141,6 +1141,10 @@ Anfrage ins Netz. Er steht an drei Stellen:
   27.12.2026 nachgeholt): er liest Datum, Verfasserin, Ergebnis und Dauer
   vor — z. B. „Übungsstand vom 27.12.2026, 11:02, von dir: 16 von 20
   Punkten — Dauer 24:47".
+- **In der Aufgabentext-Karte** (seit 27.12.2026, zweite Runde): direkt
+  unter der Überschrift „Aufgabentext — Teilaufgaben a) bis d)" — er liest
+  den kompletten Aufgabentext aller Teile vor. Klasse
+  `vorlesen-in-aufgabe` für den Abstand (Abstand-Tokens).
 - **Neben der Antwort der KI-Knöpfe**: wo heute der Kopier-Knopf
   „📋 Antwort kopieren" erscheint (große KI-Karte, KI-Knöpfe an den
   Teilaufgaben, Zusammenfassungs-Block), erscheint daneben der Vorlese-Knopf

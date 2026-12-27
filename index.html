@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prüfungstrainer IHK (V1)</title>
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 
@@ -3262,9 +3262,28 @@ function vorlesenStarten(text, knopf){
       vorlesenLaufenderKnopf = null;
     }
   };
+  satz.onerror = function(){
+    /* Das Vorlesen ist schiefgegangen (manche Browser schicken ein
+       Fehler-Ereignis auch nach einem Abbruch) — der Knopf geht zurück
+       auf Vorlesen, damit ein zweiter Klick wieder startet. */
+    if (vorlesenLaufenderKnopf === knopf){
+      vorlesenKnopfTextSetzen(knopf, false);
+      vorlesenLaufenderKnopf = null;
+    }
+  };
   vorlesenLaufenderKnopf = knopf;
   vorlesenKnopfTextSetzen(knopf, true);
-  window.speechSynthesis.speak(satz);
+  /* Chrome-Falle (Fehler 27.12.2026: „beim Draufklicken wird nichts
+     vorgelesen"): Direkt nach einem Abbruch schluckt der Browser den
+     nächsten Sprech-Befehl gern stillschweigend, und eine intern
+     pausierte Sprachausgabe bleibt dauerhaft stumm. Darum: erst
+     resume() (nimmt die Pause weg), dann das Sprechen mit einer kurzen
+     Pause anstoßen — und nur, wenn der Klick nicht längst zurück-
+     genommen hat. */
+  window.speechSynthesis.resume();
+  window.setTimeout(function(){
+    if (vorlesenLaufenderKnopf === knopf) window.speechSynthesis.speak(satz);
+  }, 60);
 }
 
 /* Baut den Vorlese-Knopf für eine Text-Quelle. Er wird — wie der
@@ -5396,6 +5415,28 @@ Object.keys(AUFGABEN).forEach(function(t){
     var feld = document.getElementById(id);
     if (feld) feld.addEventListener('input', function(){ uhrTippStarten(t); });
   });
+});
+
+/* Der Vorlese-Knopf an der eigentlichen Aufgabe (Wunsch 27.12.2026):
+   Er steht an der Aufgabentext-Karte jedes Themas (die Überschrift
+   „Aufgabentext …" hat immer eine eigene ID: THEMA-teil-a) und liest
+   den kompletten Aufgabentext vor — alle Teilaufgaben a) bis d) mit
+   ihren Feld-Beschriftungen. Nur Bildschirm-Text, keine Netz-Anfrage. */
+Object.keys(AUFGABEN).forEach(function(t){
+  var karte = document.getElementById(t + '-teil-a');
+  if (!karte) return;
+  var h3 = karte.querySelector('h3');
+  if (!h3) return;
+  var knopf = vorlesenKnopfBauen(function(){
+    var quelle = karte.innerText || karte.textContent || '';
+    /* Ohne die Feld-Beschriftungs-Wüste: nur beschriftete Zeilen und
+       Aufgabentexte — der Text der Karte reicht, er ist was man liest. */
+    return 'Aufgabentext: ' + quelle.trim();
+  }, false);
+  if (knopf){
+    h3.insertAdjacentElement('afterend', knopf);
+    knopf.classList.add('vorlesen-in-aufgabe');
+  }
 });
 /* Den Lern-Zähler oben füllen — die Zählung macht die Datenbank. */
 lernZaehlerLaden();

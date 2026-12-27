@@ -3997,6 +3997,9 @@ function fotoBereichLeeren(){
     var feld = document.getElementById(teil.ziel);
     if (feld) feld.value = '';
   });
+  /* Der gesicherte Entwurf gehört mit weg — sonst käme er beim nächsten
+     Öffnen der Seite wieder (Reset und Abmelden sollen wirklich leeren). */
+  try { window.sessionStorage.removeItem(FOTO_ENTWURF_SCHLUESSEL); } catch (e) { /* ohne Speicher weiter */ }
   fotoNotizHinweisZeigen('', false);
 }
 
@@ -4230,12 +4233,64 @@ function fotoFormularFuellen(felder){
     box.classList.add('sichtbar');
     box.style.borderColor = '';
   }
+  /* Der frisch gefüllte (oder beim Öffnen zurückgeholte) Entwurf wird
+     gleich mit gesichert — die KI füllt die Felder ohne Tippen, darum
+     kommt hier kein input-Ereignis vorbei. */
+  if (angesehen > 0) fotoEntwurfSichern();
+}
+
+/* ---------- Entwurf der Foto-Felder sichern (Fehler 27.12.2026) ----------
+   Die vier Foto-Felder stehen nur auf dem Bildschirm — beim Neuladen
+   waren sie jedes Mal leer, obwohl die gemerkte Notiz längst in der
+   Datenbank steht. Darum sichert die App den Entwurf (nur die Texte
+   der eigenen vier Felder, kein Foto, keine Angaben anderer) im
+   sessionStorage: Der lebt bis zum Schließen des Browser-Reiters und
+   bleibt darum genau so lange, wie der Bildschirm-Entwurf bleiben
+   soll. Beim Merken, Wegwerfen und beim Leeren des Foto-Bereichs
+   verschwindet er mit. */
+var FOTO_ENTWURF_SCHLUESSEL = 'pruefungstrainer-foto-entwurf';
+
+function fotoEntwurfSichern(){
+  var teil = {};
+  FOTO_FELD_ZIELE.forEach(function(f){
+    var feld = document.getElementById(f.ziel);
+    var wert = feld ? String(feld.value) : '';
+    if (wert !== '') teil[f.name] = wert;
+  });
+  try {
+    if (Object.keys(teil).length) window.sessionStorage.setItem(FOTO_ENTWURF_SCHLUESSEL, JSON.stringify(teil));
+    else window.sessionStorage.removeItem(FOTO_ENTWURF_SCHLUESSEL);
+  } catch (e) { /* ohne Speicher weiter — schlimmstenfalls ist der Entwurf weg */ }
+}
+
+function fotoEntwurfZurueckholen(){
+  var roh = null;
+  try { roh = window.sessionStorage.getItem(FOTO_ENTWURF_SCHLUESSEL); }
+  catch (e) { return; }
+  /* Das Lesen und Säubern macht fotoEntwurfLesen in logik.js — nur die
+     vier bekannten Felder, getrimmt, gekappt; Unfug kommt nie durch.
+     Das Modul lädt vor DOMContentLoaded, darum der typeof-Schutz. */
+  var entwurf = (typeof fotoEntwurfLesen === 'function') ? fotoEntwurfLesen(roh) : null;
+  if (entwurf) fotoFormularFuellen(entwurf);
 }
 
 (function fotoKiVerbinden(){
   var knopf = document.getElementById('zuschlag-foto-ki-knopf');
-  if (!knopf) return;
-  knopf.addEventListener('click', fotoAuswerten);
+  if (knopf) knopf.addEventListener('click', fotoAuswerten);
+  /* Jede Änderung an einem Foto-Feld sichert den Entwurf sofort —
+     denselben Weg wie der letzte gespeicherte Übungsstand. */
+  FOTO_FELD_ZIELE.forEach(function(teil){
+    var feld = document.getElementById(teil.ziel);
+    if (feld) feld.addEventListener('input', fotoEntwurfSichern);
+  });
+  /* Beim Öffnen der Seite: einen gesicherten Entwurf zurückholen. Der
+     Modul-Ladevorgang (logik.js) ist erst nach dem Parsen fertig —
+     darum genau wie beim Themen-Wechsel auf DOMContentLoaded warten. */
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', fotoEntwurfZurueckholen);
+  } else {
+    fotoEntwurfZurueckholen();
+  }
 })();
 
 

@@ -703,6 +703,37 @@ export function fotoFelderAusAntwort(text){
 }
 
 /* ================================================================
+   fotoEntwurfLesen — den gesicherten Foto-Entwurf zurücklesen
+   ================================================================
+   Hintergrund (Fehler 27.12.2026): Die vier Foto-KI-Auswertungs-Felder
+   wurden bei jedem Neuladen geleert — ihr Wert stand nur auf dem
+   Bildschirm, gesichert war nichts. Die App sichert den Entwurf
+   jetzt im sessionStorage des Browsers; das sichere Zurücklesen der
+   gesicherten Zeichenkette macht diese Funktion. Sie läuft auch in
+   den automatischen Tests (ohne Browser) und lässt nur Durchlässiges
+   durch: Nur die vier bekannten Feld-Namen, nur Text, getrimmt und
+   gekappt wie beim KI-Weg — Unfug aus dem Speicher kommt nie in die
+   Felder. */
+export function fotoEntwurfLesen(text){
+  if (!text || typeof text !== 'string') return null;
+  var quelle = null;
+  try { quelle = JSON.parse(text); } catch (e) { return null; }
+  if (!quelle || typeof quelle !== 'object' || Array.isArray(quelle)) return null;
+  var entwurf = {};
+  var hatText = false;
+  FOTO_FELD_NAMEN.forEach(function(feld){
+    var roh = quelle[feld.name];
+    if (typeof roh !== 'string') return;
+    var wert = roh.trim();
+    if (wert === '') return;
+    if (wert.length > FOTO_FELD_LAENGE) wert = wert.slice(0, FOTO_FELD_LAENGE);
+    entwurf[feld.name] = wert;
+    hatText = true;
+  });
+  return hatText ? entwurf : null;
+}
+
+/* ================================================================
    Begrüßung mit dem eigenen Stand (Idee 3 vom 18. Dezember 2026)
    ================================================================
    Nach dem Anmelden zeigt die App einen kurzen Satz, wo die Person
@@ -830,4 +861,5 @@ if (typeof globalThis !== 'undefined'){
   globalThis.fotoKb = fotoKb;
   globalThis.kiJsonAusText = kiJsonAusText;
   globalThis.fotoFelderAusAntwort = fotoFelderAusAntwort;
+  globalThis.fotoEntwurfLesen = fotoEntwurfLesen;
 }

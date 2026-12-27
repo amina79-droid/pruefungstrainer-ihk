@@ -1252,3 +1252,47 @@ test('uhrAusStand liefert 0 bei fehlender, kaputter oder leeren Angabe', async (
   assert.equal(uhrAusStand(undefined), 0);
   assert.equal(uhrAusStand('Text'), 0);
 });
+
+/* ================================================================
+   fotoEntwurfLesen — den gesicherten Foto-Entwurf zurücklesen
+   ================================================================
+   Hintergrund (Fehler 27.12.2026): Die vier Foto-KI-Auswertungs-Felder
+   wurden bei jedem Neuladen geleert — ihr Wert stand nur auf dem
+   Bildschirm, gesichert war nichts. Die App sichert den Entwurf jetzt
+   im sessionStorage des Browsers; das sichere Zurücklesen der
+   gesicherten Zeichenkette macht diese Funktion (reiner Text, ohne
+   Browser): Nur die vier bekannten Feld-Namen kommen durch, alles
+   wird getrimmt und auf 200 Zeichen gekappt, Unlesbares wird komplett
+   weggeworfen. So kann Unfug aus dem Speicher nie in die Felder
+   gelangen. */
+
+test('fotoEntwurfLesen liest eine gesicherte Zeichenkette in die Felder', async () => {
+  const { fotoEntwurfLesen } = await logikLaden;
+  const entwurf = fotoEntwurfLesen('{"lesen":"MEK 100","fehleraufzeigen":" 50 statt 100 "}');
+  assert.deepEqual(entwurf, { lesen: 'MEK 100', fehleraufzeigen: '50 statt 100' });
+});
+
+test('fotoEntwurfLesen kennt nur die vier bekannten Feld-Namen', async () => {
+  const { fotoEntwurfLesen } = await logikLaden;
+  const entwurf = fotoEntwurfLesen('{"lesen":"a","fremd":"b","korrekturvorschlag":"c"}');
+  assert.deepEqual(entwurf, { lesen: 'a', korrekturvorschlag: 'c' });
+  assert.equal(entwurf.fremd, undefined);
+});
+
+test('fotoEntwurfLesen kappt zu lange Werte auf 200 Zeichen', async () => {
+  const { fotoEntwurfLesen } = await logikLaden;
+  const entwurf = fotoEntwurfLesen(JSON.stringify({ lesen: 'x'.repeat(250) }));
+  assert.equal(entwurf.lesen.length, 200);
+});
+
+test('fotoEntwurfLesen wirft Unlesbares und Leeres komplett weg (null)', async () => {
+  const { fotoEntwurfLesen } = await logikLaden;
+  assert.equal(fotoEntwurfLesen('kein JSON'), null);
+  assert.equal(fotoEntwurfLesen('[1,2]'), null);
+  assert.equal(fotoEntwurfLesen('{"lesen":""}'), null);
+  assert.equal(fotoEntwurfLesen('{"lesen":"   "}'), null);
+  assert.equal(fotoEntwurfLesen(''), null);
+  assert.equal(fotoEntwurfLesen(null), null);
+  assert.equal(fotoEntwurfLesen(undefined), null);
+  assert.equal(fotoEntwurfLesen(5), null);
+});

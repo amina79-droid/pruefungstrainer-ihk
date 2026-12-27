@@ -1166,6 +1166,16 @@ Dein Foto geht zur Auswertung an Ollama Cloud, …   ← Hinweis (.hinweis),
   anderen Foto."). Die KI antwortet nur im JSON mit den vier Feldern
   (lesen, analysieren, fehleraufzeigen, korrekturvorschlag) — was sie
   nicht sicher ablesen kann, lässt sie leer, sie rät nichts.
+- **Entwurf gesichert (seit 27.12.2026):** Die vier Felder des Formulars
+  sichern die App bei jedem Tippen (und beim Füllen durch die KI) im
+  `sessionStorage` des Browsers (Schlüssel `pruefungstrainer-foto-entwurf`,
+  nur die eigenen Texte, kein Foto) und holen sie beim Öffnen der Seite
+  zurück — so überlebt die Foto-KI-Auswertung ein Neuladen. Der Entwurf
+  lebt bis zum Schließen des Browser-Reiters; „✓ Notiz merken", „🗑 Foto
+  wegwerfen", „↺ Alles zurücksetzen" und das Abmelden werfen ihn mit weg.
+  Das Zurücklesen macht `fotoEntwurfLesen` in logik.js (nur die vier
+  bekannten Felder, getrimmt, höchstens 200 Zeichen — Unfug kommt nie in
+  die Felder).
 - **Kein Netz, kein Speicher** — das galt für die reine Bildprobe. Mit
   „Foto auswerten" geht **nur das verkleinerte Foto** (plus Ausweis) an
   `/api/bild`; gespeichert wird es auch dort nirgends, und zurück kommt

@@ -1142,3 +1142,70 @@ test('kiJsonAusText gibt null zurück bei zwei getrennten JSON-Objekten (bekannt
   const { kiJsonAusText } = await logikLaden;
   assert.equal(kiJsonAusText('Erstens: {"a":1} Zweitens: {"b":2}'), null);
 });
+
+test('fotoFelderAusAntwort liest ein reines JSON-Objekt in die vier Formularfelder', async () => {
+  const { fotoFelderAusAntwort } = await logikLaden;
+  assert.deepEqual(
+    fotoFelderAusAntwort('{"lesen":"MEK 100","analysieren":"50 / 100 × 100 = 50","fehleraufzeigen":"stimmt","korrekturvorschlag":""}'),
+    { lesen: 'MEK 100', analysieren: '50 / 100 × 100 = 50', fehleraufzeigen: 'stimmt', korrekturvorschlag: '' }
+  );
+});
+
+test('fotoFelderAusAntwort holt die vier Felder aus einem Text mit Einleitung und Markdown', async () => {
+  const { fotoFelderAusAntwort } = await logikLaden;
+  const text = 'Gerne! Hier ist meine Analyse:\n```json\n{"lesen":"Kosten 50"}\n```\nViel Erfolg!';
+  assert.deepEqual(
+    fotoFelderAusAntwort(text),
+    { lesen: 'Kosten 50', analysieren: '', fehleraufzeigen: '', korrekturvorschlag: '' }
+  );
+});
+
+test('fotoFelderAusAntwort lässt unbekannte Felder weg und füllt fehlende leer', async () => {
+  const { fotoFelderAusAntwort } = await logikLaden;
+  const erg = fotoFelderAusAntwort('{"lesen":"a","unbekannt":"b","nochwas":{"x":1}}');
+  assert.deepEqual(Object.keys(erg).sort(), ['analysieren', 'fehleraufzeigen', 'korrekturvorschlag', 'lesen']);
+  assert.equal(erg.unbekannt, undefined);
+  assert.equal(erg.analysieren, '');
+});
+
+test('fotoFelderAusAntwort säubert die Werte: Ränder trimmen, Werte über 200 Zeichen kürzen', async () => {
+  const { fotoFelderAusAntwort } = await logikLaden;
+  const lang = 'x'.repeat(250);
+  const erg = fotoFelderAusAntwort('{"lesen":"  Text mit Rändern  ","analysieren":"' + lang + '"}');
+  assert.equal(erg.lesen, 'Text mit Rändern');
+  assert.equal(erg.analysieren.length, 200);
+});
+
+test('fotoFelderAusAntwort macht Nicht-Texte zu leeren Feldern — bleibt ein echter Text übrig, kommt er durch', async () => {
+  const { fotoFelderAusAntwort } = await logikLaden;
+  const erg = fotoFelderAusAntwort('{"lesen":"MEK 100","analysieren":50,"fehleraufzeigen":["a"],"korrekturvorschlag":null}');
+  assert.deepEqual(erg, { lesen: 'MEK 100', analysieren: '', fehleraufzeigen: '', korrekturvorschlag: '' });
+});
+
+test('fotoFelderAusAntwort gibt null zurück, wenn in der ganzen Antwort kein einziger Feld-Text steckt', async () => {
+  const { fotoFelderAusAntwort } = await logikLaden;
+  assert.equal(fotoFelderAusAntwort('{"lesen":50,"analysieren":true,"fehleraufzeigen":["a","b"],"korrekturvorschlag":null}'), null);
+  assert.equal(fotoFelderAusAntwort('{"lesen":"","analysieren":"","fehleraufzeigen":"","korrekturvorschlag":""}'), null);
+});
+
+test('fotoFelderAusAntwort gibt null zurück, wenn kein JSON herauszuholen ist (nur Fließtext)', async () => {
+  const { fotoFelderAusAntwort } = await logikLaden;
+  assert.equal(fotoFelderAusAntwort('Ich kann auf dem Foto leider nichts erkennen.'), null);
+  assert.equal(fotoFelderAusAntwort(''), null);
+  assert.equal(fotoFelderAusAntwort(null), null);
+});
+
+test('fotoFelderAusAntwort versteht auch andere übliche Feld-Namen (wechselnde Namen des Modells)', async () => {
+  const { fotoFelderAusAntwort } = await logikLaden;
+  const erg = fotoFelderAusAntwort('{"gelesen":"Kosten 50","rechenweg":"50 / 100","fehler":"Vorzeichen","korrektur":"plus statt minus"}');
+  assert.deepEqual(erg, { lesen: 'Kosten 50', analysieren: '50 / 100', fehleraufzeigen: 'Vorzeichen', korrekturvorschlag: 'plus statt minus' });
+});
+
+test('fotoFelderAusAntwort holt Felder auch aus einem beschnittenen JSON heraus (Antwort zu lang abgeschnitten)', async () => {
+  const { fotoFelderAusAntwort } = await logikLaden;
+  const text = 'Hier die Analyse: {"lesen":"MEK 100, Material-GK 50","analysieren":"50 / 100 × 100 = 50","fehleraufze';
+  const erg = fotoFelderAusAntwort(text);
+  assert.equal(erg.lesen, 'MEK 100, Material-GK 50');
+  assert.equal(erg.analysieren, '50 / 100 × 100 = 50');
+  assert.equal(erg.fehleraufzeigen, '');
+});

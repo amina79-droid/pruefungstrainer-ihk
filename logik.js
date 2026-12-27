@@ -595,6 +595,94 @@ export function kiJsonAusText(text){
 }
 
 /* ================================================================
+   Foto-Formular aus der KI-Antwort bauen (seit 27. Dezember 2026)
+   ================================================================
+   Die zweite Stufe der toleranten Lesung: aus dem Antwort-Text der
+   KI werden die vier Felder des Foto-Formulars geholt. Diese Funktion
+   versteht auch die wechselnden Namen des Modells („gelesen" statt
+   „lesen" u. ä.) und beschnittene JSON-Anfänge — die Antwort der KI
+   wird bei num_predict 400 gern mitten im Satz abgeschnitten, dann
+   steht da nur der ANFANG des JSON. Raus kommt:
+   - null, wenn kein JSON herauszuholen ist ODER kein einziger Feld-
+     Text übrig bleibt (nur Fließtext, alles leer, alles Unverständliche)
+     — der Aufrufer zeigt dann den freundlichen Fehlersatz;
+   - sonst das Formular { lesen, analysieren, fehleraufzeigen,
+     korrekturvorschlag } — Felder ohne brauchbaren Wert stehen leer.
+   */
+
+/* Die Feld-Regeln: Unter dem eigenen Namen (ersten Platz) und den
+   üblichen wechselnden Namen des Modells sucht diese Funktion den
+   Wert. Reihenfolge = Vertrauen: der eigene Name gewinnt. */
+var FOTO_FELD_NAMEN = [
+  { name: 'lesen',            alias: ['gelesen', 'text', 'inhalt'] },
+  { name: 'analysieren',      alias: ['rechenweg', 'analyse', 'weg'] },
+  { name: 'fehleraufzeigen',  alias: ['fehler', 'probleme', 'kritik'] },
+  { name: 'korrekturvorschlag', alias: ['korrektur', 'vorschlag', 'loesung'] },
+];
+
+var FOTO_FELD_LAENGE = 200;
+
+/* Holt aus einem beschnittenen JSON-Anfang die Paare „Name":"Wert"
+   heraus. Der Text endet gern mitten im Feld — dann fällt das letzte,
+   halbe Feld weg, die vorherigen bleiben. */
+function fotoPaareAusBeschnittenemText(text){
+  var paare = {};
+  var muster = /"([a-zA-Z0-9_]+)"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
+  var fund;
+  while ((fund = muster.exec(text)) !== null){
+    paare[fund[1]] = fund[2];
+  }
+  return paare;
+}
+
+/* Wandelt die JSON-Sonderzeichen (\" \\ \n …) in echte Zeichen um —
+   ohne JSON.parse, weil der Text beschnitten sein kann. */
+function fotoTextAusJsonWert(wert){
+  var ohne = wert
+    .replace(/\\n/g, '\n')
+    .replace(/\\t/g, ' ')
+    .replace(/\\"/g, '"')
+    .replace(/\\\\/g, '\\');
+  return ohne;
+}
+
+export function fotoFelderAusAntwort(text){
+  if (!text || typeof text !== 'string') return null;
+  /* Erst der saubere Weg: das ganze JSON lesen. */
+  var roh = kiJsonAusText(text);
+  var quelle = null;
+  if (roh){
+    quelle = roh;
+  } else {
+    /* Der tolerante Weg: beschnittene Anfänge mit Paaren suchen. */
+    var beschnitten = text.lastIndexOf('{');
+    if (beschnitten === -1) return null;
+    quelle = fotoPaareAusBeschnittenemText(text.slice(beschnitten));
+  }
+  if (!quelle) return null;
+
+  var formular = {};
+  var hatText = false;
+  FOTO_FELD_NAMEN.forEach(function(feld){
+    var wert = '';
+    /* Der eigene Name zuerst, dann die alias-Namen. */
+    var kandidaten = [feld.name].concat(feld.alias);
+    for (var i = 0; i < kandidaten.length; i++){
+      var rohWert = quelle[kandidaten[i]];
+      if (typeof rohWert === 'string' && rohWert.trim() !== ''){
+        wert = rohWert;
+        break;
+      }
+    }
+    wert = fotoTextAusJsonWert(wert).trim();
+    if (wert.length > FOTO_FELD_LAENGE) wert = wert.slice(0, FOTO_FELD_LAENGE);
+    formular[feld.name] = wert;
+    if (wert !== '') hatText = true;
+  });
+  return hatText ? formular : null;
+}
+
+/* ================================================================
    Begrüßung mit dem eigenen Stand (Idee 3 vom 18. Dezember 2026)
    ================================================================
    Nach dem Anmelden zeigt die App einen kurzen Satz, wo die Person
@@ -720,4 +808,5 @@ if (typeof globalThis !== 'undefined'){
   globalThis.fotoPruefen = fotoPruefen;
   globalThis.fotoKb = fotoKb;
   globalThis.kiJsonAusText = kiJsonAusText;
+  globalThis.fotoFelderAusAntwort = fotoFelderAusAntwort;
 }

@@ -102,6 +102,72 @@ function jsonAusText(text) {
   } catch { return null; }
 }
 
+/* ---------- Die zweite Stufe: die vier Formular-Felder ----------
+   (fotoFelderAusAntwort in logik.js, hier als Kopie — siehe oben.)
+   Versteht auch die wechselnden Feld-Namen des Modells („gelesen"
+   statt „lesen" u. ä.) und beschnittene JSON-Anfänge: Die Antwort
+   wird bei num_predict 400 gern mitten im Satz abgeschnitten, dann
+   steht da nur der ANFANG des JSON. Raus kommt null, wenn kein
+   JSON herauszuholen ist oder kein einziger Feld-Text übrig bleibt —
+   sonst das Formular mit den vier Feldern (leere Felder erlaubt). */
+const FELD_ALIAS = {
+  lesen: ['gelesen', 'text', 'inhalt'],
+  analysieren: ['rechenweg', 'analyse', 'weg'],
+  fehleraufzeigen: ['fehler', 'probleme', 'kritik'],
+  korrekturvorschlag: ['korrektur', 'vorschlag', 'loesung'],
+};
+
+function fotoPaareAusBeschnittenemText(text) {
+  const paare = {};
+  const muster = /"([a-zA-Z0-9_]+)"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
+  let fund;
+  while ((fund = muster.exec(text)) !== null) {
+    paare[fund[1]] = fund[2];
+  }
+  return paare;
+}
+
+function fotoTextAusJsonWert(wert) {
+  return wert
+    .replace(/\\n/g, '\n')
+    .replace(/\\t/g, ' ')
+    .replace(/\\"/g, '"')
+    .replace(/\\\\/g, '\\');
+}
+
+function fotoFelderAusAntwort(text) {
+  if (!text || typeof text !== 'string') return null;
+  let roh = jsonAusText(text);
+  let quelle = null;
+  if (roh) {
+    quelle = roh;
+  } else {
+    const beschnitten = text.lastIndexOf('{');
+    if (beschnitten === -1) return null;
+    quelle = fotoPaareAusBeschnittenemText(text.slice(beschnitten));
+  }
+  if (!quelle) return null;
+
+  const formular = {};
+  let hatText = false;
+  FELD_NAMEN.forEach((name) => {
+    let wert = '';
+    const kandidaten = [name].concat(FELD_ALIAS[name] || []);
+    for (let i = 0; i < kandidaten.length; i++) {
+      const rohWert = quelle[kandidaten[i]];
+      if (typeof rohWert === 'string' && rohWert.trim() !== '') {
+        wert = rohWert;
+        break;
+      }
+    }
+    wert = fotoTextAusJsonWert(wert).trim();
+    if (wert.length > FELD_LAENGE) wert = wert.slice(0, FELD_LAENGE);
+    formular[name] = wert;
+    if (wert !== '') hatText = true;
+  });
+  return hatText ? formular : null;
+}
+
 /* Liest den Anfrage-Körper als Text und macht daraus ein JS-Ding. */
 function liesKoerper(req) {
   return new Promise((loese) => {
@@ -311,29 +377,19 @@ module.exports = async (req, res) => {
     }
 
     /* ---------- 8. Das JSON der Antwort prüfen ---------- */
-    /* Das JSON wird tolerant aus dem Antwort-Text herausgesucht
-       (kiJsonAusText-Spielregel, siehe oben): Das Modell hält sich
-       nicht immer an das JSON-Zwangsformat und wickelt sein JSON gern
-       in einen Satz oder in Markdown ein. Nur die vier erlaubten
-       Felder bleiben, fehlende werden leer, zusätzliche fallen weg,
-       jeder Wert ist ein Text mit höchstens 200 Zeichen. Findet sich
-       kein JSON, gibt es 502 mit einem freundlichen Satz. */
-    const formular = jsonAusText(inhalt);
-    if (!formular) {
+    /* Die Antwort wird in zwei Stufen tolerant gelesen (siehe
+       fotoFelderAusAntwort oben): erst das ganze JSON, sonst seine
+       beschnittenen Paare; wechselnde Feld-Namen des Modells werden
+       verstanden. Findet sich kein Feld-Text (nur Fließtext, alles
+       leer), gibt es 502 mit einem freundlichen Satz. */
+    const felder = fotoFelderAusAntwort(inhalt);
+    if (!felder) {
       console.log('Ollama-Status: kein JSON');
       res.status(502).json({
         fehler: 'Die KI hat keine passende Antwort geliefert. Versuch es mit einem anderen Foto.',
       });
       return;
     }
-    const felder = {};
-    FELD_NAMEN.forEach((name) => {
-      let wert = formular[name];
-      if (typeof wert !== 'string') wert = '';
-      wert = wert.trim();
-      if (wert.length > FELD_LAENGE) wert = wert.slice(0, FELD_LAENGE);
-      felder[name] = wert;
-    });
 
     /* Zurück geht nur das geprüfte Formular — kein Foto, kein Ausweis. */
     res.status(200).json({ felder: felder });

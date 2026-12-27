@@ -1209,3 +1209,46 @@ test('fotoFelderAusAntwort holt Felder auch aus einem beschnittenen JSON heraus 
   assert.equal(erg.analysieren, '50 / 100 × 100 = 50');
   assert.equal(erg.fehleraufzeigen, '');
 });
+
+/* ================================================================
+   uhrAusStand — die Zeit aus dem gespeicherten Stand lesen
+   ================================================================
+   Hintergrund (Fehler 27.12.2026): Die Stoppuhr lief bei jedem Öffnen
+   von selbst weiter, wenn sie beim letzten Mal lief („uhrLaeuft" im
+   Stand). Die Uhr soll aber NUR durch die Person selbst anlaufen —
+   über den Knopf „▶ Start" oder das erste Tippen in ein Antwortfeld.
+   Die Funktion liest deshalb nur die Sekunden und nie den Zustand
+   „läuft". */
+
+test('uhrAusStand liest die Sekunden aus einem gültigen Stand', async () => {
+  const { uhrAusStand } = await logikLaden;
+  assert.equal(uhrAusStand({ uhr: 125 }), 125);
+  assert.equal(uhrAusStand({ uhr: 0 }), 0);
+  assert.equal(uhrAusStand({ uhr: 12.9 }), 12);
+});
+
+test('uhrAusStand rundet Bruchteile ab und kennt keine negativen Zeiten', async () => {
+  const { uhrAusStand } = await logikLaden;
+  assert.equal(uhrAusStand({ uhr: -5 }), 0);
+  assert.equal(uhrAusStand({ uhr: -0.1 }), 0);
+});
+
+test('uhrAusStand ignoriert den Zustand uhrLaeuft völlig — die Uhr läuft nie von selbst an', async () => {
+  const { uhrAusStand } = await logikLaden;
+  /* Auch wenn der gespeicherte Stand behauptet, die Uhr laufe: die
+     Funktion gibt nur die Sekunden zurück, das Anwerfen ist Sache
+     der Person (Knopf oder erstes Tippen). */
+  const erg = uhrAusStand({ uhr: 90, uhrLaeuft: true });
+  assert.equal(erg, 90);
+  assert.equal(erg.laeuft, undefined);
+});
+
+test('uhrAusStand liefert 0 bei fehlender, kaputter oder leeren Angabe', async () => {
+  const { uhrAusStand } = await logikLaden;
+  assert.equal(uhrAusStand({}), 0);
+  assert.equal(uhrAusStand({ uhr: 'keine Zahl' }), 0);
+  assert.equal(uhrAusStand({ uhr: null }), 0);
+  assert.equal(uhrAusStand(null), 0);
+  assert.equal(uhrAusStand(undefined), 0);
+  assert.equal(uhrAusStand('Text'), 0);
+});

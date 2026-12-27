@@ -494,6 +494,34 @@ In den gemerkten Notizen suchen      ← Suchfeld (Suchtext eingeben)
   „Noch keine Notiz gemerkt.", bei Suche ohne Treffer „Keine Notiz passt
   zu dieser Suche."
 
+**Seit 27.12.2026 steht der ganze Nachschlage-Block hinter einem Aufklapper**
+(„▸ Gemerkte Notizen — suchen, ansehen, abhaken" / aufgeklappt „▾"): Suche,
+Umschalter, Liste, Zusammenfassungs-Knopf und Hinweise — alles, was zur
+Liste gehört — wohnt innerhalb des `details`; zugeklappt bleibt von der
+Karte nur die summary-Zeile. Die Notiz selbst (Feld + „✓ Notiz merken")
+bleibt oberhalb offen — sie ist das aktive Arbeiten; die Liste ist das
+Nachschlagen (Wunsch 27.12.: die wiederholten Listen am Seitenende seien
+unübersichtlich). Baustein derselbe wie beim Lösungsweg (`details`/`summary`).
+
+```
+Meine Notiz zu dieser Aufgabe
+[ Textfeld ]  [ ✓ Notiz merken ]           ← bleibt offen (aktives Arbeiten)
+▸ Gemerkte Notizen — suchen, ansehen, abhaken   ← summary (zugeklappt)
+  (aufgeklappt:)
+  In den gemerkten Notizen suchen
+  ┌────────────────────────────────────┐
+  │ üben                               │
+  └────────────────────────────────────┘
+  2 passende Notizen gefunden
+  [ Nur meine ] / [ Alle ]               ← Umschalter, nur angemeldet
+  ┌────────────────────────────────────┐
+  │ 07.12.2026, 10:05                  │
+  │ Zuschlagssätze nochmal üben        │
+  │ [ ✓ erledigt ]      [ 🔊 Vorlesen ]│
+  └────────────────────────────────────┘
+  [ 🤖 Meine Einträge zusammenfassen ]
+```
+
 ### Alles zurücksetzen in der Stoppuhr-Zeile (seit 15. Dezember 2026)
 
 Der Neben-Knopf **„↺ Alles zurücksetzen"** steht in der Aufgaben-Karte jedes
@@ -544,12 +572,31 @@ Zustand „läuft" (`uhrLaeuft`) wird beim Zurückholen bewusst verworfen
 - Kein neuer Baustein, keine neuen Tokens — die Stoppuhr-Zeile sieht
   unverändert aus.
 
-### Übungsstände-Liste (Bearbeiten-Reiter)
+### Übungsstände-Liste (Bearbeiten-Reiter, seit 27.12.2026 als Aufklapper)
 
-Eine eigene Karte unter der Notiz-Karte jedes Themas, die die Geschichte
+Eine Karte unter der Notiz-Karte jedes Themas, die die Geschichte
 aus der Datenbank zeigt: Jedes Speichern legt den Stand als neue Zeile in
 `versuch` ab — hier erscheinen die neuesten fünf mit Datum, Ergebnis und
 Dauer (neueste oben). Sortieren, Begrenzen und Zählen macht die Datenbank.
+**Seit 27.12.2026 steht die Liste hinter einem Aufklapper** („▸ Deine letzten
+Übungsstände" / aufgeklappt „▾") — sie gehört zur Geschichte des Übens, nicht
+zum aktiven Arbeiten, und sollte die Seite nicht länger machen (Wunsch 27.12.:
+die Seite sei unübersichtlich geworden). Baustein ist derselbe wie beim
+Lösungsweg (`details`/`summary`), die Überschriften-Zeile zeigt Datum/Ergebnis
+weiterhin erst nach dem Aufklappen.
+
+```
+▸ Deine letzten Übungsstände        ← summary, wie der Lösungsweg-Aufklapper
+  (aufgeklappt:)
+  Jedes Speichern legt deinen Stand als neuen Eintrag in der
+  Datenbank ab — hier siehst du die neuesten fünf.
+  7 Übungsstände insgesamt — die Liste zeigt die neuesten 5
+  ┌────────────────────────────────────┐
+  │ 07.12.2026, 10:05                  │   ← Datum, --farbe-text-leise
+  │ 16 von 20 Punkten · Dauer 24:47    │   ← --farbe-text
+  │                     [ 🔊 Vorlesen ]│   ← kompakter Neben-Knopf
+  └────────────────────────────────────┘
+```
 
 ```
 Deine letzten Übungsstände

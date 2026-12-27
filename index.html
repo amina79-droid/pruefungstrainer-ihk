@@ -567,7 +567,13 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     wenn du angemeldet bist — deine Notizen folgen dann auch auf dein anderes
     Gerät. Lesen kannst du die gemerkten Notizen trotzdem.</p>
     <button class="btn zweit nur-ohne-anmeldung" type="button" onclick="zurAnmeldung()">Anmelden</button>
-    <div class="notiz-zeile">
+    <!-- Seit 27.12.2026 Aufklapper: Die gemerkten Notizen (mit Suche,
+         Erledigt-Haken und Zusammenfassen) gehören zum Nachschlagen,
+         nicht zum aktiven Arbeiten — zugeklappt bleibt die Seite kurz
+         und ruhig (Wunsch 27.12.2026). -->
+    <details>
+      <summary>Gemerkte Notizen — suchen, ansehen, abhaken</summary>
+      <div class="notiz-zeile">
       <label for="notiz-suche-zuschlag">In den gemerkten Notizen suchen</label>
       <input type="text" id="notiz-suche-zuschlag">
     </div>
@@ -590,6 +596,7 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     etwas vergessen.</p>
     <div class="bewertung nur-angemeldet" id="zuschlag-zusammen-antwort"></div>
     <p class="hinweis nur-angemeldet" id="zuschlag-zusammen-rest" aria-live="polite"></p>
+    </details>
   </div>
 
   <div class="karte">
@@ -613,13 +620,18 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
   </div>
 
   <div class="karte">
-    <h3>Deine letzten Übungsstände</h3>
-    <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
-    Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
-    macht die Datenbank).</p>
-    <p class="hinweis" id="zuschlag-staende-anzahl" aria-live="polite"></p>
-    <ul class="notiz-liste" id="zuschlag-staende-liste" hidden></ul>
-    <p class="hinweis" id="zuschlag-staende-leer">Noch kein Üben gespeichert.</p>
+    <!-- Seit 27.12.2026 Aufklapper: Die Übungsstände sind die Geschichte
+         des Übens, nicht das aktive Arbeiten — zugeklappt bleibt die Seite
+         kurz und ruhig (Wunsch 27.12.2026). -->
+    <details>
+      <summary>Deine letzten Übungsstände</summary>
+      <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
+      Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
+      macht die Datenbank).</p>
+      <p class="hinweis" id="zuschlag-staende-anzahl" aria-live="polite"></p>
+      <ul class="notiz-liste" id="zuschlag-staende-liste" hidden></ul>
+      <p class="hinweis" id="zuschlag-staende-leer">Noch kein Üben gespeichert.</p>
+    </details>
   </div>
 </section>
 
@@ -1043,7 +1055,13 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     wenn du angemeldet bist — deine Notizen folgen dann auch auf dein anderes
     Gerät. Lesen kannst du die gemerkten Notizen trotzdem.</p>
     <button class="btn zweit nur-ohne-anmeldung" type="button" onclick="zurAnmeldung()">Anmelden</button>
-    <div class="notiz-zeile">
+    <!-- Seit 27.12.2026 Aufklapper: Die gemerkten Notizen (mit Suche,
+         Erledigt-Haken und Zusammenfassen) gehören zum Nachschlagen,
+         nicht zum aktiven Arbeiten — zugeklappt bleibt die Seite kurz
+         und ruhig (Wunsch 27.12.2026). -->
+    <details>
+      <summary>Gemerkte Notizen — suchen, ansehen, abhaken</summary>
+      <div class="notiz-zeile">
       <label for="notiz-suche-deckung">In den gemerkten Notizen suchen</label>
       <input type="text" id="notiz-suche-deckung">
     </div>
@@ -1064,6 +1082,7 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     etwas vergessen.</p>
     <div class="bewertung nur-angemeldet" id="deckung-zusammen-antwort"></div>
     <p class="hinweis nur-angemeldet" id="deckung-zusammen-rest" aria-live="polite"></p>
+    </details>
   </div>
 
   <div class="karte">
@@ -1087,13 +1106,18 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
   </div>
 
   <div class="karte">
-    <h3>Deine letzten Übungsstände</h3>
-    <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
-    Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
-    macht die Datenbank).</p>
-    <p class="hinweis" id="deckung-staende-anzahl" aria-live="polite"></p>
-    <ul class="notiz-liste" id="deckung-staende-liste" hidden></ul>
-    <p class="hinweis" id="deckung-staende-leer">Noch kein Üben gespeichert.</p>
+    <!-- Seit 27.12.2026 Aufklapper: Die Übungsstände sind die Geschichte
+         des Übens, nicht das aktive Arbeiten — zugeklappt bleibt die Seite
+         kurz und ruhig (Wunsch 27.12.2026). -->
+    <details>
+      <summary>Deine letzten Übungsstände</summary>
+      <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
+      Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
+      macht die Datenbank).</p>
+      <p class="hinweis" id="deckung-staende-anzahl" aria-live="polite"></p>
+      <ul class="notiz-liste" id="deckung-staende-liste" hidden></ul>
+      <p class="hinweis" id="deckung-staende-leer">Noch kein Üben gespeichert.</p>
+    </details>
   </div>
 </section>
 
@@ -1481,7 +1505,13 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     wenn du angemeldet bist — deine Notizen folgen dann auch auf dein anderes
     Gerät. Lesen kannst du die gemerkten Notizen trotzdem.</p>
     <button class="btn zweit nur-ohne-anmeldung" type="button" onclick="zurAnmeldung()">Anmelden</button>
-    <div class="notiz-zeile">
+    <!-- Seit 27.12.2026 Aufklapper: Die gemerkten Notizen (mit Suche,
+         Erledigt-Haken und Zusammenfassen) gehören zum Nachschlagen,
+         nicht zum aktiven Arbeiten — zugeklappt bleibt die Seite kurz
+         und ruhig (Wunsch 27.12.2026). -->
+    <details>
+      <summary>Gemerkte Notizen — suchen, ansehen, abhaken</summary>
+      <div class="notiz-zeile">
       <label for="notiz-suche-breakeven">In den gemerkten Notizen suchen</label>
       <input type="text" id="notiz-suche-breakeven">
     </div>
@@ -1502,6 +1532,7 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     etwas vergessen.</p>
     <div class="bewertung nur-angemeldet" id="breakeven-zusammen-antwort"></div>
     <p class="hinweis nur-angemeldet" id="breakeven-zusammen-rest" aria-live="polite"></p>
+    </details>
   </div>
 
   <div class="karte">
@@ -1525,13 +1556,18 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
   </div>
 
   <div class="karte">
-    <h3>Deine letzten Übungsstände</h3>
-    <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
-    Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
-    macht die Datenbank).</p>
-    <p class="hinweis" id="breakeven-staende-anzahl" aria-live="polite"></p>
-    <ul class="notiz-liste" id="breakeven-staende-liste" hidden></ul>
-    <p class="hinweis" id="breakeven-staende-leer">Noch kein Üben gespeichert.</p>
+    <!-- Seit 27.12.2026 Aufklapper: Die Übungsstände sind die Geschichte
+         des Übens, nicht das aktive Arbeiten — zugeklappt bleibt die Seite
+         kurz und ruhig (Wunsch 27.12.2026). -->
+    <details>
+      <summary>Deine letzten Übungsstände</summary>
+      <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
+      Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
+      macht die Datenbank).</p>
+      <p class="hinweis" id="breakeven-staende-anzahl" aria-live="polite"></p>
+      <ul class="notiz-liste" id="breakeven-staende-liste" hidden></ul>
+      <p class="hinweis" id="breakeven-staende-leer">Noch kein Üben gespeichert.</p>
+    </details>
   </div>
 </section>
 
@@ -1915,7 +1951,13 @@ Summe der Barwerte aller Rückflüsse  −  Anfangs-Auszahlung  =  Kapitalwert</
     wenn du angemeldet bist — deine Notizen folgen dann auch auf dein anderes
     Gerät. Lesen kannst du die gemerkten Notizen trotzdem.</p>
     <button class="btn zweit nur-ohne-anmeldung" type="button" onclick="zurAnmeldung()">Anmelden</button>
-    <div class="notiz-zeile">
+    <!-- Seit 27.12.2026 Aufklapper: Die gemerkten Notizen (mit Suche,
+         Erledigt-Haken und Zusammenfassen) gehören zum Nachschlagen,
+         nicht zum aktiven Arbeiten — zugeklappt bleibt die Seite kurz
+         und ruhig (Wunsch 27.12.2026). -->
+    <details>
+      <summary>Gemerkte Notizen — suchen, ansehen, abhaken</summary>
+      <div class="notiz-zeile">
       <label for="notiz-suche-invest">In den gemerkten Notizen suchen</label>
       <input type="text" id="notiz-suche-invest">
     </div>
@@ -1933,6 +1975,7 @@ Summe der Barwerte aller Rückflüsse  −  Anfangs-Auszahlung  =  Kapitalwert</
     etwas vergessen.</p>
     <div class="bewertung nur-angemeldet" id="invest-zusammen-antwort"></div>
     <p class="hinweis nur-angemeldet" id="invest-zusammen-rest" aria-live="polite"></p>
+    </details>
   </div>
 
   <div class="karte">
@@ -1954,13 +1997,18 @@ Summe der Barwerte aller Rückflüsse  −  Anfangs-Auszahlung  =  Kapitalwert</
   </div>
 
   <div class="karte">
-    <h3>Deine letzten Übungsstände</h3>
-    <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
-    Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
-    macht die Datenbank).</p>
-    <p class="hinweis" id="invest-staende-anzahl" aria-live="polite"></p>
-    <ul class="notiz-liste" id="invest-staende-liste" hidden></ul>
-    <p class="hinweis" id="invest-staende-leer">Noch kein Üben gespeichert.</p>
+    <!-- Seit 27.12.2026 Aufklapper: Die Übungsstände sind die Geschichte
+         des Übens, nicht das aktive Arbeiten — zugeklappt bleibt die Seite
+         kurz und ruhig (Wunsch 27.12.2026). -->
+    <details>
+      <summary>Deine letzten Übungsstände</summary>
+      <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
+      Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
+      macht die Datenbank).</p>
+      <p class="hinweis" id="invest-staende-anzahl" aria-live="polite"></p>
+      <ul class="notiz-liste" id="invest-staende-liste" hidden></ul>
+      <p class="hinweis" id="invest-staende-leer">Noch kein Üben gespeichert.</p>
+    </details>
   </div>
 </section>
 
@@ -2340,7 +2388,13 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
     wenn du angemeldet bist — deine Notizen folgen dann auch auf dein anderes
     Gerät. Lesen kannst du die gemerkten Notizen trotzdem.</p>
     <button class="btn zweit nur-ohne-anmeldung" type="button" onclick="zurAnmeldung()">Anmelden</button>
-    <div class="notiz-zeile">
+    <!-- Seit 27.12.2026 Aufklapper: Die gemerkten Notizen (mit Suche,
+         Erledigt-Haken und Zusammenfassen) gehören zum Nachschlagen,
+         nicht zum aktiven Arbeiten — zugeklappt bleibt die Seite kurz
+         und ruhig (Wunsch 27.12.2026). -->
+    <details>
+      <summary>Gemerkte Notizen — suchen, ansehen, abhaken</summary>
+      <div class="notiz-zeile">
       <label for="notiz-suche-material">In den gemerkten Notizen suchen</label>
       <input type="text" id="notiz-suche-material">
     </div>
@@ -2358,6 +2412,7 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
     etwas vergessen.</p>
     <div class="bewertung nur-angemeldet" id="material-zusammen-antwort"></div>
     <p class="hinweis nur-angemeldet" id="material-zusammen-rest" aria-live="polite"></p>
+    </details>
   </div>
 
   <div class="karte">
@@ -2379,13 +2434,18 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
   </div>
 
   <div class="karte">
-    <h3>Deine letzten Übungsstände</h3>
-    <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
-    Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
-    macht die Datenbank).</p>
-    <p class="hinweis" id="material-staende-anzahl" aria-live="polite"></p>
-    <ul class="notiz-liste" id="material-staende-liste" hidden></ul>
-    <p class="hinweis" id="material-staende-leer">Noch kein Üben gespeichert.</p>
+    <!-- Seit 27.12.2026 Aufklapper: Die Übungsstände sind die Geschichte
+         des Übens, nicht das aktive Arbeiten — zugeklappt bleibt die Seite
+         kurz und ruhig (Wunsch 27.12.2026). -->
+    <details>
+      <summary>Deine letzten Übungsstände</summary>
+      <p class="hinweis">Jedes Speichern legt deinen Stand als neuen Eintrag in der
+      Datenbank ab — hier siehst du die neuesten fünf (Sortierung und Zählung
+      macht die Datenbank).</p>
+      <p class="hinweis" id="material-staende-anzahl" aria-live="polite"></p>
+      <ul class="notiz-liste" id="material-staende-liste" hidden></ul>
+      <p class="hinweis" id="material-staende-leer">Noch kein Üben gespeichert.</p>
+    </details>
   </div>
 </section>
 

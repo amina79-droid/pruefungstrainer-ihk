@@ -1107,6 +1107,47 @@ Dein Foto geht zur Auswertung an Ollama Cloud, …   ← Hinweis (.hinweis),
   in die Tabelle `notiz` einträgt — das Foto selbst kommt nie in
   Supabase.
 
+### Vorlesen (seit 27. Dezember 2026)
+
+Ein Neben-Knopf **„🔊 Vorlesen"**, der Texte der App laut vorliest — mit
+der **eingebauten Sprachausgabe des Browsers** (`speechSynthesis` und
+`SpeechSynthesisUtterance`), ohne neuen Dienst, ohne Schlüssel und ohne
+Anfrage ins Netz. Er steht an zwei Stellen:
+
+- **An jedem Eintrag der Notizliste** (alle fünf Themen): der Knopf steht
+  hinter dem Text des Eintrags und liest Datum, Verfasserin und Notiz vor.
+- **Neben der Antwort der KI-Knöpfe**: wo heute der Kopier-Knopf
+  „📋 Antwort kopieren" erscheint (große KI-Karte, KI-Knöpfe an den
+  Teilaufgaben, Zusammenfassungs-Block), erscheint daneben der Vorlese-Knopf
+  — er liest den Text der Antwort-Box vor.
+
+```
+[ Eintrag der Notizliste …          ] [ 🔊 Vorlesen ]  ← Neben-Knopf
+                                                       (.btn zweit), kompakt
+[ Antwort-Box der KI ]
+[ 📋 Antwort kopieren ] [ 🔊 Vorlesen ]               ← Kopier- und Vorlese-
+                                                       Knopf nebeneinander
+```
+
+- **Nur vorhandene Bausteine:** `.btn zweit` (Neben-Knopf, kompakt wie der
+  Erledigt-Knopf in der Liste). Kein neuer Token, keine neue Farbe, kein
+  neuer Dienst, kein Schlüssel.
+- **Sprache:** `lang = "de-DE"`. Stimme nach `speechSynthesis.getVoices()`:
+  zuerst eine **deutsche Stimme mit `localService === true`** (läuft auf dem
+  Gerät), sonst eine deutsche Stimme, sonst die Standardstimme. Ist die
+  Stimmen-Liste beim ersten Versuch leer, holt sich die App sie nach dem
+  Ereignis `voiceschanged` noch einmal.
+- **Zweiter Klick hält an:** läuft gerade ein Vorlesen, beendet ein Klick
+  auf denselben Knopf es (`speechSynthesis.cancel()`); der Knopf-Text
+  wechselt während des Vorlesens zu „⏹ Anhalten".
+- **Kann der Browser keine Sprachausgabe** (`speechSynthesis` fehlt), wird
+  der Knopf **gar nicht angezeigt** — kein toter Knopf.
+- Der Knopf ist ein reines Vorlesen von Text, der **schon auf dem Bildschirm
+  steht** (`textContent` der Box bzw. des Eintrags) — er schickt nichts weg
+  und merkt sich nichts.
+- Beim Leeren der Ansicht („↺ Alles zurücksetzen", Abmelden) stoppt
+  laufendes Vorlesen.
+
 ### Übungs-Sperre: Bearbeiten nur angemeldet (seit 10. Dezember 2026)
 
 Hausregel „Üben komplett nur angemeldet“: Ohne Anmeldung zeigt jeder

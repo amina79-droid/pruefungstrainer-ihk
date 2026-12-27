@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prüfungstrainer IHK (V1)</title>
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
 
@@ -3169,6 +3169,110 @@ function kiMitHinweis(thema, text, fehler){
   h.classList.add('sichtbar');
 }
 
+/* ---------- Vorlesen (DESIGN.md „Vorlesen", seit 27.12.2026) ----------
+   Ein Neben-Knopf „🔊 Vorlesen", der mit der eingebauten Sprachausgabe
+   des Browsers (speechSynthesis) Texte laut vorliest — ohne neuen
+   Dienst, ohne Schlüssel, ohne Anfrage ins Netz. Er liest nur Text,
+   der schon auf dem Bildschirm steht (textContent). */
+
+var vorlesenStimme = null;      /* die einmal gewählte deutsche Stimme */
+var vorlesenLaufenderKnopf = null;  /* der Knopf, dessen Vorlesen gerade läuft */
+
+/* Der Knopf erscheint nur, wenn der Browser Sprachausgabe kennt —
+   ein toter Knopf wäre schlechter als keiner. */
+function vorlesenMoeglich(){
+  return typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    typeof SpeechSynthesisUtterance !== 'undefined';
+}
+
+/* Sucht aus der Stimmen-Liste die beste deutsche Stimme: zuerst eine
+   auf dem Gerät laufende (localService true), sonst irgendeine deutsche,
+   sonst null (dann nimmt der Browser seine Standardstimme). */
+function vorlesenStimmeSuchen(liste){
+  if (!liste || !liste.length) return null;
+  var deutsche = [];
+  liste.forEach(function(stimme){
+    if (stimme && String(stimme.lang || '').toLowerCase().indexOf('de') === 0) deutsche.push(stimme);
+  });
+  var aufDemGeraet = null;
+  for (var i = 0; i < deutsche.length; i++){
+    if (deutsche[i].localService === true){ aufDemGeraet = deutsche[i]; break; }
+  }
+  return aufDemGeraet || deutsche[0] || null;
+}
+
+/* Die Stimme holen — ist die Liste noch leer (manche Browser füllen sie
+   erst nach dem voiceschanged-Ereignis), wird auf dieses Ereignis
+   gehört und erneut gesucht. */
+function vorlesenStimmeHolen(){
+  if (vorlesenStimme) return vorlesenStimme;
+  if (!vorlesenMoeglich()) return null;
+  var liste = window.speechSynthesis.getVoices();
+  vorlesenStimme = vorlesenStimmeSuchen(liste);
+  if (!vorlesenStimme){
+    window.speechSynthesis.addEventListener('voiceschanged', function(){
+      vorlesenStimme = vorlesenStimmeSuchen(window.speechSynthesis.getVoices());
+    }, { once: true });
+  }
+  return vorlesenStimme;
+}
+
+function vorlesenKnopfTextSetzen(knopf, laeuft){
+  knopf.textContent = lauft ? '⏹ Anhalten' : '🔊 Vorlesen';
+}
+
+function vorlesenStoppen(){
+  if (vorlesenMoeglich()) window.speechSynthesis.cancel();
+  if (vorlesenLaufenderKnopf){
+    vorlesenKnopfTextSetzen(vorlesenLaufenderKnopf, false);
+    vorlesenLaufenderKnopf = null;
+  }
+}
+
+/* Das eigentliche Vorlesen. text ist reiner Text; knopf ist der Knopf,
+   der gerade liest (für die Anhalten-Beschriftung). */
+function vorlesenStarten(text, knopf){
+  if (!vorlesenMoeglich() || !knopf) return;
+  /* Läuft schon etwas, hält derselbe Knopf an. */
+  if (vorlesenLaufenderKnopf === knopf){
+    vorlesenStoppen();
+    return;
+  }
+  vorlesenStoppen();   /* ein anderes Vorlesen kann gerade laufen */
+  var satz = new SpeechSynthesisUtterance(text);
+  satz.lang = 'de-DE';
+  var stimme = vorlesenStimmeHolen();
+  if (stimme) satz.voice = stimme;
+  satz.onend = function(){
+    if (vorlesenLaufenderKnopf === knopf){
+      vorlesenKnopfTextSetzen(knopf, false);
+      vorlesenLaufenderKnopf = null;
+    }
+  };
+  vorlesenLaufenderKnopf = knopf;
+  vorlesenKnopfTextSetzen(knopf, true);
+  window.speechSynthesis.speak(satz);
+}
+
+/* Baut den Vorlese-Knopf für eine Text-Quelle. Er wird — wie der
+   Kopier-Knopf — per JavaScript eingefügt und sonst wieder entfernt.
+   Ohne Sprachausgabe im Browser entsteht gar kein Knopf. */
+function vorlesenKnopfBauen(textHolen, kompakt){
+  if (!vorlesenMoeglich()) return null;
+  var knopf = document.createElement('button');
+  knopf.type = 'button';
+  knopf.className = 'btn zweit' + (kompakt ? ' aufklapp' : '');
+  knopf.textContent = '🔊 Vorlesen';
+  knopf.setAttribute('aria-label', 'Vorlesen');
+  knopf.addEventListener('click', function(){
+    var text = String(textHolen() || '').trim();
+    if (!text){ vorlesenStoppen(); return; }
+    vorlesenStarten(text, knopf);
+  });
+  return knopf;
+}
+
 /* ---------- KI-Antwort kopieren ----------
    Ein Neben-Knopf „📋 Antwort kopieren“, der erst nach einer gelungenen
    KI-Rückmeldung unter der Antwort-Box erscheint (an der großen Karte und
@@ -3177,6 +3281,8 @@ function kiMitHinweis(thema, text, fehler){
 function kiKopierKnopfWeg(box){
   var knopf = document.getElementById(box.id + '-kopieren');
   if (knopf && knopf.parentNode) knopf.parentNode.removeChild(knopf);
+  var vorlese = document.getElementById(box.id + '-vorlesen');
+  if (vorlese && vorlese.parentNode) vorlese.parentNode.removeChild(vorlese);
 }
 
 function kiKopierKnopfZeigen(box){
@@ -3190,6 +3296,15 @@ function kiKopierKnopfZeigen(box){
     kiTextKopieren(box.textContent, knopf);
   });
   box.insertAdjacentElement('afterend', knopf);
+  /* Daneben der Vorlese-Knopf — derselbe Bauplan, nur fürs Ohr: er liest
+     den Text dieser Box laut vor. Kann der Browser das nicht, entsteht
+     er gar nicht (kein toter Knopf). */
+  var vorlese = vorlesenKnopfBauen(function(){ return box.textContent; }, false);
+  if (vorlese){
+    vorlese.id = box.id + '-vorlesen';
+    vorlese.classList.add('nur-angemeldet');
+    knopf.insertAdjacentElement('afterend', vorlese);
+  }
 }
 
 function kiTextKopieren(text, knopf){
@@ -4553,6 +4668,16 @@ function hauptNotizHolen(thema, frage, haken, liste, leer, anzahl, text){
         knopf.addEventListener('click', function(){ notizErledigt(thema, zeile.id); });
         punkt.appendChild(knopf);
       }
+      /* Der Vorlese-Knopf steht an jedem Eintrag — er liest Datum,
+         Verfasserin und Notiz laut vor (nur Text, der schon da steht).
+         Kann der Browser keine Sprachausgabe, entsteht er gar nicht. */
+      var vorlese = vorlesenKnopfBauen(function(){
+        var name = profilNameAnzeigen(zeile.user_id);
+        return 'Notiz vom ' + notizDatum(zeile.created_at) + ', ' +
+          ((name === 'Gast' || name === 'ohne Namen') ? name : 'von ' + name) + ': ' +
+          (zeile.notiz || '');
+      }, true);
+      if (vorlese) punkt.appendChild(vorlese);
       liste.appendChild(punkt);
     });
     liste.hidden = notizen.length === 0;
@@ -4823,6 +4948,7 @@ function musterUmschalten(knopf, thema){
    bleibt der alte Stand in der Datenbank unangetastet, die Ansicht startet
    einfach sauber. */
 function ansichtLeeren(thema){
+  vorlesenStoppen();   /* laufendes Vorlesen stoppt mit der leeren Ansicht */
   var aufgabe = AUFGABEN[thema];
   aufgabe.felder.forEach(function(id){
     var feld = document.getElementById(id);
@@ -5435,6 +5561,7 @@ if (REITER_NAMEN.indexOf(letzterReiter) >= 0) reiterZeigen(letzterReiter);
       });
     } else {
       /* Abmelden: Kasten schließen und leeren. */
+      vorlesenStoppen();   /* laufendes Vorlesen stoppt mit dem Abmelden */
       if (begrZeile){ begrZeile.hidden = true; begrZeile.textContent = ''; }
       status.hidden = true;
       formular.hidden = false;

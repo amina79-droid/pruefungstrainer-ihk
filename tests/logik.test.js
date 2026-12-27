@@ -1092,3 +1092,53 @@ test('fotoKb rechnet die KB-Angabe aus der Base64-Länge', async () => {
   var kb = fotoKb(bild);
   assert.ok(kb >= 39 && kb <= 41, 'erwartet etwa 40 KB, bekommen ' + kb);
 });
+
+/* ---------- Foto auswerten (27.12.2026): KI-Antwort tolerant lesen ----------
+   Erfahrung aus dem Live-Test: Das Modell hält sich nicht immer an das
+   JSON-Zwangsformat und wickelt sein JSON gern in einen Satz oder in
+   Markdown ein. Die reine Such-Funktion holt das JSON heraus — der
+   Server-Teil api/bild.js nutzt dieselbe Spielregel. */
+
+test('kiJsonAusText liest ein reines JSON-Objekt', async () => {
+  const { kiJsonAusText } = await logikLaden;
+  assert.deepEqual(kiJsonAusText('{"lesen":"MEK 100"}'), { lesen: 'MEK 100' });
+});
+
+test('kiJsonAusText holt das JSON aus einem Text mit Einleitung heraus', async () => {
+  const { kiJsonAusText } = await logikLaden;
+  const text = 'Hier ist meine Analyse: {"lesen":"MEK 100, Material-GK 50","korrekturvorschlag":""} Viel Erfolg!';
+  assert.deepEqual(
+    kiJsonAusText(text),
+    { lesen: 'MEK 100, Material-GK 50', korrekturvorschlag: '' }
+  );
+});
+
+test('kiJsonAusText holt das JSON aus einer Markdown-Klammerung', async () => {
+  const { kiJsonAusText } = await logikLaden;
+  const text = '```json\n{"lesen":"Kosten 50","fehleraufzeigen":""}\n```';
+  assert.deepEqual(kiJsonAusText(text), { lesen: 'Kosten 50', fehleraufzeigen: '' });
+});
+
+test('kiJsonAusText erträgt geschweifte Klammern innerhalb der Werte', async () => {
+  const { kiJsonAusText } = await logikLaden;
+  assert.deepEqual(
+    kiJsonAusText('{"lesen":"Die Menge {x} steigt um {y}"}'),
+    { lesen: 'Die Menge {x} steigt um {y}' }
+  );
+});
+
+test('kiJsonAusText gibt null zurück, wenn kein JSON herauszuholen ist', async () => {
+  const { kiJsonAusText } = await logikLaden;
+  assert.equal(kiJsonAusText('Die Antwort ist leider unlesbar.'), null);
+  assert.equal(kiJsonAusText(''), null);
+  assert.equal(kiJsonAusText('{ ohne schließende Klammer'), null);
+  assert.equal(kiJsonAusText('} ohne öffnende Klammer {'), null);
+  assert.equal(kiJsonAusText(null), null);
+  assert.equal(kiJsonAusText(undefined), null);
+  assert.equal(kiJsonAusText(42), null);
+});
+
+test('kiJsonAusText gibt null zurück bei zwei getrennten JSON-Objekten (bekannte Grenze, wie in api/ki.js)', async () => {
+  const { kiJsonAusText } = await logikLaden;
+  assert.equal(kiJsonAusText('Erstens: {"a":1} Zweitens: {"b":2}'), null);
+});

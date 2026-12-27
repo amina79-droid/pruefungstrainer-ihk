@@ -83,6 +83,25 @@ function liesInhalt(nutzAntwort) {
   return '';
 }
 
+/* Sucht in der Antwort der KI das JSON heraus (von der ersten { bis zur
+   letzten }) — egal ob ringsum Text oder Markdown steht. Raus kommt
+   nur ein echtes Objekt (keine Liste, kein Text) oder null.
+   Diese Funktion steht wortgleich auch in logik.js (kiJsonAusText)
+   und ist dort mit automatischen Tests geprüft. Die Kopie hier ist
+   nötig, weil logik.js ein Modul (ESM) ist, diese Datei aber CommonJS
+   — dieselbe Trennung wie in api/ki.js, die ihre Helfer ebenfalls
+   selbst mitbringt. */
+function jsonAusText(text) {
+  if (!text || typeof text !== 'string') return null;
+  const anfang = text.indexOf('{');
+  const ende = text.lastIndexOf('}');
+  if (anfang === -1 || ende <= anfang) return null;
+  try {
+    const ding = JSON.parse(text.slice(anfang, ende + 1));
+    return (ding && typeof ding === 'object' && !Array.isArray(ding)) ? ding : null;
+  } catch { return null; }
+}
+
 /* Liest den Anfrage-Körper als Text und macht daraus ein JS-Ding. */
 function liesKoerper(req) {
   return new Promise((loese) => {
@@ -226,9 +245,10 @@ module.exports = async (req, res) => {
        Base64-Text ohne den Anfang data:image/jpeg;base64,; der Text
        steht in content. (think: false — das Modell denkt sonst laut vor
        sich hin, gleiche Erfahrung wie in api/ki.js. num_predict ist
-       Ollamas Name für max_tokens: hier 400.) response_format zwingt
-       das Modell ins JSON-Format — dieselbe Erfahrung wie bei der Art
-       „felder" in api/ki.js. */
+       Ollamas Name für max_tokens: hier 400.) response_format wird als
+       Wunsch mitgeschickt, aber das Modell hält sich nicht immer daran
+       — darum liest Abschnitt 8 den Antwort-Text tolerant mit
+       jsonAusText, genau wie die Art „felder" in api/ki.js. */
     const basis64 = bild.slice(FOTO_ANFANG.length);
     const frageText = aufgabeText + '\n\nAuf dem Foto steht die handschriftliche Lösung ' +
       'einer Person zu dieser Aufgabe. Lies sie ab und bewerte sie.';
@@ -291,13 +311,15 @@ module.exports = async (req, res) => {
     }
 
     /* ---------- 8. Das JSON der Antwort prüfen ---------- */
-    /* Nur die vier erlaubten Felder bleiben, fehlende werden leer,
-       zusätzliche fallen weg, jeder Wert ist ein Text mit höchstens
-       200 Zeichen. Ist die Antwort gar kein JSON, gibt es 502 mit
-       einem freundlichen Satz. */
-    let formular = null;
-    try { formular = JSON.parse(inhalt); } catch { formular = null; }
-    if (!formular || typeof formular !== 'object' || Array.isArray(formular)) {
+    /* Das JSON wird tolerant aus dem Antwort-Text herausgesucht
+       (kiJsonAusText-Spielregel, siehe oben): Das Modell hält sich
+       nicht immer an das JSON-Zwangsformat und wickelt sein JSON gern
+       in einen Satz oder in Markdown ein. Nur die vier erlaubten
+       Felder bleiben, fehlende werden leer, zusätzliche fallen weg,
+       jeder Wert ist ein Text mit höchstens 200 Zeichen. Findet sich
+       kein JSON, gibt es 502 mit einem freundlichen Satz. */
+    const formular = jsonAusText(inhalt);
+    if (!formular) {
       console.log('Ollama-Status: kein JSON');
       res.status(502).json({
         fehler: 'Die KI hat keine passende Antwort geliefert. Versuch es mit einem anderen Foto.',

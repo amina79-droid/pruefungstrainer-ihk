@@ -572,6 +572,29 @@ export function fotoKb(text){
 }
 
 /* ================================================================
+   KI-Antwort tolerantly lesen (seit 27. Dezember 2026)
+   ================================================================
+   Erfahrung aus dem Live-Test mit dem Foto-Knopf: Das Modell bei
+   Ollama Cloud hält sich nicht immer an das JSON-Zwangsformat
+   (response_format) — es wickelt sein JSON gern in einen Satz oder
+   in Markdown ein („Hier ist meine Analyse: { … }" oder ```json … ```).
+   Diese Funktion sucht das JSON deshalb heraus: von der ersten { bis
+   zur letzten }. Ringsum stehender Text fällt weg.
+   Bekannte Grenze (dieselbe wie in api/ki.js): Stehen zwei getrennte
+   JSON-Objekte im Text, scheitert das Lesen — raus kommt null. */
+
+export function kiJsonAusText(text){
+  if (!text || typeof text !== 'string') return null;
+  var anfang = text.indexOf('{');
+  var ende = text.lastIndexOf('}');
+  if (anfang === -1 || ende <= anfang) return null;
+  try {
+    var ding = JSON.parse(text.slice(anfang, ende + 1));
+    return (ding && typeof ding === 'object' && !Array.isArray(ding)) ? ding : null;
+  } catch (e) { return null; }
+}
+
+/* ================================================================
    Begrüßung mit dem eigenen Stand (Idee 3 vom 18. Dezember 2026)
    ================================================================
    Nach dem Anmelden zeigt die App einen kurzen Satz, wo die Person
@@ -696,4 +719,5 @@ if (typeof globalThis !== 'undefined'){
   globalThis.teilStandAusStand = teilStandAusStand;
   globalThis.fotoPruefen = fotoPruefen;
   globalThis.fotoKb = fotoKb;
+  globalThis.kiJsonAusText = kiJsonAusText;
 }

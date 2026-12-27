@@ -305,12 +305,15 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
   <!-- Foto wählen und auswerten (DESIGN.md „Foto wählen", 20.12.2026):
        Verkleinert und zeigt ein Foto im Arbeitsspeicher. Mit „🤖 Foto
        auswerten" (nur angemeldet) schickt der Browser das verkleinerte
-       Foto an /api/bild. Es wird nirgends gespeichert. -->
+       Foto an /api/bild und bekommt vier Felder zurück, die das
+       Formular für einen neuen Eintrag unten füllen. Gespeichert wird
+       erst mit „✓ Notiz merken" — das Foto selbst wird nirgends
+       gespeichert. -->
   <div class="karte">
     <h3>Mit Foto üben (Probe)</h3>
     <p class="hinweis">Fotografiere deine handschriftliche Lösung zu dieser Aufgabe —
-    zum Ausprobieren. Mit „🤖 Foto auswerten" liest und bewertet die KI deine Lösung.
-    Das Foto wird nirgends gespeichert.</p>
+    zum Ausprobieren. Mit „🤖 Foto auswerten" liest und bewertet die KI deine Lösung
+    und füllt die Felder für einen neuen Eintrag unten. Das Foto wird nirgends gespeichert.</p>
     <input type="file" accept="image/*" id="zuschlag-foto-eingabe" class="nur-sprache" aria-hidden="true" tabindex="-1">
     <button class="btn zweit" type="button" id="zuschlag-foto-knopf">📷 Foto wählen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-foto-ki-knopf">🤖 Foto auswerten</button>
@@ -323,6 +326,24 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     Diese App speichert es nicht. Ollama gibt an, Anfragen nur so lange zu behalten,
     wie es für die Beantwortung nötig ist. Bitte keine Fotos von anderen Menschen,
     Ausweisen oder Gesundheitsunterlagen.</p>
+
+    <!-- Formular für einen neuen Eintrag: Die KI füllt die vier Felder
+         von selbst (nur .value), gespeichert wird erst mit „✓ Notiz
+         merken" wie bisher. -->
+    <div class="notiz-zeile nur-angemeldet">
+      <p class="hinweis" id="zuschlag-foto-formular-hinweis">Von der KI ausgefüllt. Bitte prüfen.</p>
+      <label for="notiz-foto-lesen">Was die KI liest</label>
+      <textarea id="notiz-foto-lesen" maxlength="200"></textarea>
+      <label for="notiz-foto-analysieren">Welcher Rechenweg steckt darin</label>
+      <textarea id="notiz-foto-analysieren" maxlength="200"></textarea>
+      <label for="notiz-foto-fehler">Wo stimmt etwas nicht</label>
+      <textarea id="notiz-foto-fehler" maxlength="200"></textarea>
+      <label for="notiz-foto-korrektur">Wie es richtig geht</label>
+      <textarea id="notiz-foto-korrektur" maxlength="200"></textarea>
+    </div>
+    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-foto-merken-knopf"
+      onclick="notizMerken('zuschlag', true)">✓ Notiz merken</button>
+    <span class="speicher-hinweis" id="zuschlag-foto-notiz-hinweis" aria-live="polite"></span>
   </div>
 
   <div class="karte" id="zuschlag-teil-a">
@@ -3728,6 +3749,14 @@ function fotoBereichLeeren(){
   if (weg) weg.hidden = true;
   fotoMeldung('');
   fotoKiBox('', false);         /* auch die KI-Antwort-Box leeren */
+  /* Das Formular für einen neuen Eintrag gehört mit zum Foto-Bereich:
+     Die ausgefüllten Felder werden mit geleert (nur die Ansicht — was
+     schon mit „✓ Notiz merken" gemerkt wurde, bleibt in der Datenbank). */
+  FOTO_FELD_ZIELE.forEach(function(teil){
+    var feld = document.getElementById(teil.ziel);
+    if (feld) feld.value = '';
+  });
+  fotoNotizHinweisZeigen('', false);
 }
 
 function fotoWegwerfen(){
@@ -3815,11 +3844,28 @@ function fotoAngenommen(datei){
    Foto auswerten — der KI-Knopf neben der Vorschau (nur angemeldet)
    ================================================================
    Der Knopf schickt das verkleinerte Foto (die Daten-URL aus der
-   Vorschau) mit dem Ausweis an /api/bild und zeigt die Antwort als
-   reinen Text (textContent, nie innerHTML — die Antwort der KI löst
-   nichts aus). Foto und Ausweis gehen nie in die Konsole. */
+   Vorschau) mit dem Ausweis an /api/bild. Zurück kommt ein geprüftes
+   Formular ({ felder: { … } }) mit den vier Feldern lesen,
+   analysieren, fehleraufzeigen und korrekturvorschlag — es füllt die
+   Antwort-Box (nur Text über textContent, nie innerHTML — die Antwort
+   der KI löst nichts aus) und die Felder eines neuen Eintrags im
+   Notiz-Bereich. Gespeichert wird nichts von selbst: Erst der Knopf
+   „✓ Notiz merken" trägt ein, wie bisher mit den Hausregeln. Das Foto
+   selbst wird nicht in Supabase gespeichert, und Foto und Ausweis
+   gehen nie in die Konsole. */
 
 var FOTO_KI_LAEUFT = false;   /* nur eine Foto-Anfrage zugleich */
+
+/* Die vier Felder der Foto-Antwort und die Stellen im Formular für
+   einen neuen Eintrag. Eintrag-Ziel ist das Notiz-Feld des Themas —
+   dort steht der Text mehrzeilig, gemerkt wird er erst mit dem Knopf
+   „✓ Notiz merken". */
+var FOTO_FELD_ZIELE = [
+  { name: 'lesen',            ziel: 'notiz-foto-lesen' },
+  { name: 'analysieren',      ziel: 'notiz-foto-analysieren' },
+  { name: 'fehleraufzeigen',  ziel: 'notiz-foto-fehler' },
+  { name: 'korrekturvorschlag', ziel: 'notiz-foto-korrektur' }
+];
 
 /* Aufgabe und Musterlösung als Text (erfundene Beispieldaten): dieselben
    Angaben, die auch die anderen KI-Knöpfe mitschicken. Die Musterlösung
@@ -3885,9 +3931,9 @@ function fotoAuswerten(){
     .then(function(helferAntwort){
       return helferAntwort.json().catch(function(){ return null; })
         .then(function(data){
-          if (helferAntwort.ok && data && typeof data.antwort === 'string'
-              && data.antwort.trim() !== ''){
-            return { antwortText: data.antwort };
+          if (helferAntwort.ok && data && data.felder
+              && typeof data.felder === 'object' && !Array.isArray(data.felder)){
+            return { felder: data.felder };
           }
           return { fehlerAnzeige: (data && typeof data.fehler === 'string' && data.fehler)
             ? data.fehler : 'Keine Verbindung. Versuch es gleich noch einmal.' };
@@ -3895,8 +3941,8 @@ function fotoAuswerten(){
     });
   })
   .then(function(erg){
-    if (erg && erg.antwortText){
-      fotoKiBox(erg.antwortText, false);
+    if (erg && erg.felder){
+      fotoFormularFuellen(erg.felder);
     } else {
       fotoKiBox((erg && erg.fehlerAnzeige) || 'Keine Verbindung. Versuch es gleich noch einmal.', true);
     }
@@ -3908,6 +3954,41 @@ function fotoAuswerten(){
     FOTO_KI_LAEUFT = false;
     knopf.disabled = false;
   });
+}
+
+/* Die vier Felder der KI-Antwort: oben in der Antwort-Box steht der
+   Hinweis „Von der KI ausgefüllt. Bitte prüfen.", darunter landet jeder
+   Wert in seinem Feld des Formulars für einen neuen Eintrag — nur mit
+   .value, nichts wird gespeichert (das tut erst „✓ Notiz merken",
+   wie bisher mit den Hausregeln). Für ein Feld ohne passende Stelle
+   im Formular sagt die App es — sie erfindet nichts. */
+function fotoFormularFuellen(felder){
+  var box = document.getElementById('zuschlag-foto-ki-antwort');
+  var hinweis = 'Von der KI ausgefüllt. Bitte prüfen.';
+  var angesehen = 0;
+  var ohneStelle = [];
+  FOTO_FELD_ZIELE.forEach(function(teil){
+    var wert = felder[teil.name];
+    if (typeof wert !== 'string' || wert === '') return;
+    var zielFeld = document.getElementById(teil.ziel);
+    if (!zielFeld){
+      ohneStelle.push(teil.name);
+      return;
+    }
+    zielFeld.value = wert;
+    angesehen++;
+  });
+  /* Der Antwort-Kasten zeigt den Hinweis und — falls ein Feld keine
+     Stelle im Formular hatte — welche Felder das sind (Feld-Namen,
+     keine Foto-Inhalte). */
+  var text = hinweis + (ohneStelle.length
+    ? ' Keine Stelle im Formular für: ' + ohneStelle.join(', ') + '.'
+    : '');
+  if (box){
+    box.textContent = text;
+    box.classList.add('sichtbar');
+    box.style.borderColor = '';
+  }
 }
 
 (function fotoKiVerbinden(){
@@ -4227,6 +4308,25 @@ function notizFeld(thema){
   return document.getElementById('notiz-' + thema);
 }
 
+/* Das Foto-Formular hat seinen eigenen Hinweis und sein eigenes Feld —
+   aber denselben Merken-Knopf wie der Notiz-Bereich. Für den Merken-Knopf
+   des Foto-Formulars zeigt diese Funktion denselben kurzen Hinweis an
+   anderer Stelle (andere Element-Kennung, gleicher Bauplan). */
+var fotoNotizHinweisTimer = null;
+function fotoNotizHinweisZeigen(text, fehler){
+  var h = document.getElementById('zuschlag-foto-notiz-hinweis');
+  if (!h) return;
+  h.textContent = text;
+  h.style.color = fehler ? 'var(--farbe-fehler)' : '';
+  h.classList.add('sichtbar');
+  if (fotoNotizHinweisTimer) clearTimeout(fotoNotizHinweisTimer);
+  fotoNotizHinweisTimer = setTimeout(function(){
+    h.classList.remove('sichtbar');
+    h.textContent = '';
+    h.style.color = '';
+  }, 3500);
+}
+
 /* „✓ Notiz gemerkt" bzw. ein kurzer Fehler-Hinweis für einige Sekunden —
    Bauplan wie der Speicher-Hinweis: nur Text, keine Farbfläche. */
 var notizHinweisTimer = {};
@@ -4258,26 +4358,51 @@ function zurAnmeldung(){
   if (feld) feld.focus();
 }
 
-function notizMerken(thema){
+function notizMerken(thema, ausFoto){
   if (!angemeldet){
     /* Hausregel: Eintragen nur angemeldet. (Der Knopf ist ohne
        Anmeldung ohnehin nicht sichtbar — das hier ist die zweite
        Sicherheit.) */
-    notizHinweisZeigen(thema, ' Zum Notizen-Merken melde dich oben an', true);
+    if (ausFoto) fotoNotizHinweisZeigen(' Zum Notizen-Merken melde dich oben an', true);
+    else notizHinweisZeigen(thema, ' Zum Notizen-Merken melde dich oben an', true);
     return;
   }
-  var feld = notizFeld(thema);
-  if (!feld) return;
+  /* Aus dem Foto-Formular kommt der Text aus den vier Feldern zusammen —
+     jeder Wert in einer Zeile hinter seiner Beschriftung; leere Felder
+     fallen weg. */
+  var rohText;
+  if (ausFoto){
+    var zeilen = [];
+    FOTO_FELD_ZIELE.forEach(function(teil){
+      var f = document.getElementById(teil.ziel);
+      var wert = f ? String(f.value).trim() : '';
+      if (wert === '') return;
+      var beschriftung = {
+        'lesen': 'Gelesen',
+        'analysieren': 'Rechenweg',
+        'fehleraufzeigen': 'Fehler',
+        'korrekturvorschlag': 'Korrektur'
+      }[teil.name] || teil.name;
+      zeilen.push(beschriftung + ': ' + wert);
+    });
+    rohText = zeilen.join('\n');
+  } else {
+    var feld = notizFeld(thema);
+    if (!feld) return;
+    rohText = feld.value;
+  }
   /* Die Prüfung (nur Leerraum → kein Eintrag, sonst getrimmter Text)
      wohnt in logik.js — dort läuft sie auch in den automatischen Tests. */
-  var geprueft = notizTextPruefen(feld.value);
+  var geprueft = notizTextPruefen(rohText);
   if (!geprueft.ok){
-    notizHinweisZeigen(thema, 'Erst etwas in das Feld schreiben', true);
+    if (ausFoto) fotoNotizHinweisZeigen('Erst etwas in die Felder schreiben', true);
+    else notizHinweisZeigen(thema, 'Erst etwas in das Feld schreiben', true);
     return;
   }
   var text = geprueft.text;
   if (!db){
-    notizHinweisZeigen(thema, '⚠️ ' + fehlerText({ message: 'connection refused' }), true);
+    if (ausFoto) fotoNotizHinweisZeigen('⚠️ ' + fehlerText({ message: 'connection refused' }), true);
+    else notizHinweisZeigen(thema, '⚠️ ' + fehlerText({ message: 'connection refused' }), true);
     console.error('Kein Datenbank-Client (db) vorhanden — Notiz konnte nicht gespeichert werden (thema ' + thema + ').');
     return;
   }
@@ -4289,10 +4414,12 @@ function notizMerken(thema){
   .then(function(antwort){
     if (antwort.error){
       console.error('Datenbank meldet beim Eintragen der Notiz (thema ' + thema + '):', antwort.error.message);
-      notizHinweisZeigen(thema, '⚠️ ' + fehlerText(antwort.error), true);
+      if (ausFoto) fotoNotizHinweisZeigen('⚠️ ' + fehlerText(antwort.error), true);
+      else notizHinweisZeigen(thema, '⚠️ ' + fehlerText(antwort.error), true);
       return;
     }
-    notizHinweisZeigen(thema, '✓ Notiz gemerkt', false);
+    if (ausFoto) fotoNotizHinweisZeigen('✓ Notiz gemerkt', false);
+    else notizHinweisZeigen(thema, '✓ Notiz gemerkt', false);
     notizLaden(thema);
     lernZaehlerLaden();   /* die Notiz-Zahl im Lern-Zähler oben frischt sich auf */
   })
@@ -4300,7 +4427,8 @@ function notizMerken(thema){
     /* Plan B: die Anfrage kam gar nicht erst durch (zum Beispiel das
        Internet war weg) — ohne Meldung würde die Notiz still verloren
        gehen und es sähe aus, als wäre alles gut. */
-    notizHinweisZeigen(thema, '⚠️ ' + fehlerText(fehler), true);
+    if (ausFoto) fotoNotizHinweisZeigen('⚠️ ' + fehlerText(fehler), true);
+    else notizHinweisZeigen(thema, '⚠️ ' + fehlerText(fehler), true);
   });
 }
 

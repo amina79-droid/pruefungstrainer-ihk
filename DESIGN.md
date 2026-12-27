@@ -1014,13 +1014,31 @@ Ausweis an `/api/bild` (Vercel-Funktion nach dem Muster von `api/ki.js`:
 Ausweis → Foto → Aufgabe → Schlüssel → Limit → KI). Die KI liest nur den
 Text der handschriftlichen Lösung ab und bewertet ihn streng gegen die
 Aufgabe und Musterlösung (Urteil + Hinweis, höchstens vier Sätze) — das Foto
-selbst wird nicht beschrieben. Die Antwort erscheint in einer zweiten
-`.bewertung`-Box als reiner Text (`textContent`, nie innerHTML). Der
-Wartetext lautet „Die KI schaut sich dein Foto an …". Unter dem Knopf steht
-als Hinweis wörtlich: „Dein Foto geht zur Auswertung an Ollama Cloud. Diese
+selbst wird nicht beschrieben. Die Antwort kommt als geprüftes Formular
+(`{ felder: { … } }`) mit den vier Feldern **lesen, analysieren,
+fehleraufzeigen, korrekturvorschlag** zurück (Server-JSON-Zwangsformat,
+Werte je höchstens 200 Zeichen). Sie füllt die Felder des Formulars für
+einen neuen Eintrag (nur `.value`, nichts wird gespeichert) und zeigt in
+der zweiten `.bewertung`-Box den Hinweis „Von der KI ausgefüllt. Bitte
+prüfen." als reinen Text (`textContent`, nie innerHTML). Der Wartetext
+lautet „Die KI schaut sich dein Foto an …". Unter dem Knopf steht als
+Hinweis wörtlich: „Dein Foto geht zur Auswertung an Ollama Cloud. Diese
 App speichert es nicht. Ollama gibt an, Anfragen nur so lange zu behalten,
 wie es für die Beantwortung nötig ist. Bitte keine Fotos von anderen
 Menschen, Ausweisen oder Gesundheitsunterlagen."
+
+**Formular für einen neuen Eintrag (seit 27.12.2026):** Unter dem Hinweis
+steht die Überschrift „Von der KI ausgefüllt. Bitte prüfen." (`.hinweis`)
+und darunter vier `.notiz-zeile`-Blöcke mit je Label und mehrzeiligem
+Feld (`textarea`, `maxlength="200"`): Was die KI liest / Welcher
+Rechenweg steckt darin / Wo stimmt etwas nicht / Wie es richtig geht.
+Darunter der Neben-Knopf **„✓ Notiz merken"** (`.btn zweit`, nur
+angemeldet) mit `.speicher-hinweis` — er trägt die vier Felder als
+einen Eintrag in die Tabelle `notiz` ein (jeder nicht-leere Wert in
+einer Zeile hinter seiner Beschriftung), wie bisher mit den Hausregeln.
+Gespeichert wird erst mit diesem Knopf, nie von selbst; das Foto wird
+nicht in Supabase gespeichert. „🗑 Foto wegwerfen", „↺ Alles
+zurücksetzen" und das Abmelden leeren die vier Felder mit.
 
 ```
 Mit Foto üben (Probe)
@@ -1035,7 +1053,19 @@ Größe: 184 KB · verkleinert auf 1024 × 768 Pixel   ← .hinweis, --farbe-tex
 Das Foto wird nirgends gespeichert …               ← Hinweis (.hinweis)
 Meldung bei Fehlern (rot, Ampel-Bauplan)           ← .bewertung mit --farbe-fehler
 Antwort der KI / Wartetext (Ampel-Bauplan)         ← zweite .bewertung-Box
-Dein Foto geht zur Auswertung an Mistral AI, …     ← Hinweis (.hinweis),
+Von der KI ausgefüllt. Bitte prüfen.               ← Hinweis (.hinweis),
+                                                     nur angemeldet
+Was die KI liest                                   ← Label (.notiz-zeile)
+[ Feld ]                                           ← textarea, maxlength 200
+Welcher Rechenweg steckt darin                     ← Label
+[ Feld ]                                           ← textarea
+Wo stimmt etwas nicht                              ← Label
+[ Feld ]                                           ← textarea
+Wie es richtig geht                                ← Label
+[ Feld ]                                           ← textarea
+[ ✓ Notiz merken ]                                 ← Neben-Knopf (.btn zweit),
+                                                     nur angemeldet
+Dein Foto geht zur Auswertung an Ollama Cloud, …   ← Hinweis (.hinweis),
                                                      nur angemeldet
 ```
 
@@ -1056,21 +1086,26 @@ Dein Foto geht zur Auswertung an Mistral AI, …     ← Hinweis (.hinweis),
 - **Größen-Zeile:** „Größe: N KB" (KB aus der Base64-Länge), dazu die
   verkleinerte Pixelmaße in Klammern.
 - **Wegwerf-Knopf** „🗑 Foto wegwerfen" (`.btn zweit`): erscheint erst mit
-  einem Foto, leert Vorschau, Größen-Zeile und Meldung — das Foto im
-  Arbeitsspeicher ist damit verworfen.
+  einem Foto, leert Vorschau, Größen-Zeile, Meldung und die vier Felder
+  des Formulars — das Foto im Arbeitsspeicher ist damit verworfen.
 - **Foto auswerten:** ohne Foto kommt der Satz „Wähle zuerst ein Foto aus."
   in der Antwort-Box; ohne Anmeldung „Zum Auswerten mit der KI melde dich
   oben an." Wartetext „Die KI schaut sich dein Foto an …", der Knopf ist
   dabei gesperrt; nur eine Anfrage zugleich. Antwort nur mit `textContent`,
   Fehler rot im Ampel-Bauplan. Fehler-Sätze des Servers kommen durch
-  (401 „Bitte melde dich an.", 413 „Das Foto ist zu groß.", 429 Limit).
-  Die KI bewertet nur den abgelesenen Text der Lösung (Urteil + Hinweis) —
-  sie beschreibt Farben, Papier oder Spiralbindung nicht mit.
+  (401 „Bitte melde dich an.", 413 „Das Foto ist zu groß.", 429 Limit,
+  502 „Die KI hat keine passende Antwort geliefert. Versuch es mit einem
+  anderen Foto."). Die KI antwortet nur im JSON mit den vier Feldern
+  (lesen, analysieren, fehleraufzeigen, korrekturvorschlag) — was sie
+  nicht sicher ablesen kann, lässt sie leer, sie rät nichts.
 - **Kein Netz, kein Speicher** — das galt für die reine Bildprobe. Mit
   „Foto auswerten" geht **nur das verkleinerte Foto** (plus Ausweis) an
   `/api/bild`; gespeichert wird es auch dort nirgends, und zurück kommt
-  nur ein Text. Beim Neuladen der Seite ist das Foto weg. Auch „Alles
-  zurücksetzen" und An-/Abmelden räumen den Foto-Bereich mit auf.
+  nur das geprüfte Formular. Beim Neuladen der Seite ist das Foto weg.
+  Auch „Alles zurücksetzen" und An-/Abmelden räumen den Foto-Bereich mit
+  auf. Gespeichert wird nur, was die Person mit „✓ Notiz merken" selbst
+  in die Tabelle `notiz` einträgt — das Foto selbst kommt nie in
+  Supabase.
 
 ### Übungs-Sperre: Bearbeiten nur angemeldet (seit 10. Dezember 2026)
 

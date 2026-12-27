@@ -1,4 +1,4 @@
-# TESTS.md — Testplan Prüfungstrainer IHK (Stand: 17. Dezember 2026)
+# TESTS.md — Testplan Prüfungstrainer IHK (Stand: 27. Dezember 2026)
 
 So benutzt du diese Tabelle: Arbeite die Fälle der Reihe nach ab und trage in
 den Spalten **Laptop** und **Handy** ein ✓ (läuft) oder ✗ (fällt) ein. Bei
@@ -6,7 +6,7 @@ einem ✗ schreibst du mir die Nummer und deine Beobachtung — dann schaue ich
 mir den Fall an.
 
 **Live-Adresse:** https://pruefungstrainer-ihk.vercel.app/
-Falls der Browser eine alte Kopie zeigt, hänge `?frisch=20261217` an.
+Falls der Browser eine alte Kopie zeigt, hänge `?frisch=20261227` an.
 
 **Konten für die Tests:** Konto A und Konto B sind erfundene Testkonten,
 die du selbst vor den Tests anlegst (Knopf „Konto anlegen" oben in der App).
@@ -68,8 +68,10 @@ stehen teils noch offen).
 | 28 | Sichtbar (seit 20.12.2026, „Foto wählen", nur Browser): Wenn ich im Thema **Zuschlagskalkulation** im Reiter **Bearbeiten** auf „📷 Foto wählen" klicke und ein JPG (unter 15 MB) wähle | dann erscheint das Foto als verkleinerte Vorschau (längste Seite höchstens 1024 Pixel), darunter die Größe in KB und die Pixelmaße, und der Knopf „🗑 Foto wegwerfen" erscheint — es wurde nichts gespeichert und nichts verschickt; der Wegwerf-Knopf leert Vorschau und Zeile wieder | | |
 | 29 | Sichtbar (seit 20.12.2026): Wenn ich bei „📷 Foto wählen" eine Datei wähle, **kein Bild** ist oder **über 15 MB** hat | dann steht ein freundlicher Satz in der Meldung-Box (rot), Vorschau und Größen-Zeile bleiben leer — und nichts weiter passiert; kann der Browser das Bild nicht öffnen (HEIC am PC), steht: „Dieses Foto kann dein Browser nicht öffnen. Nimm ein JPG oder wähl es am Handy aus." | | |
 | 30 | Sichtbar (seit 20.12.2026): Wenn ich ein Foto gewählt habe, die App neu lade oder „↺ Alles zurücksetzen" drücke (oder mich ab- und wieder anmelde) | dann ist der Foto-Bereich wieder leer (Vorschau, Größe, Wegwerf-Knopf, Meldung) — das Foto lebte nur im Arbeitsspeicher und ist weg; es gab zu keinem Zeitpunkt eine Anfrage ins Netz | | |
-| 31 | Sichtbar (seit 20.12.2026, „Foto auswerten"): Wenn ich mit Konto A angemeldet ein Foto meiner handschriftlichen Lösung gewählt habe und auf „🤖 Foto auswerten" klicke | dann steht „Die KI schaut sich dein Foto an …", der Knopf ist dabei gesperrt, und danach erscheint eine **Bewertung** meiner Lösung (Urteil: richtig / teilweise richtig / falsch, dazu ein Hinweis) als reiner Text in der Antwort-Box — keine Beschreibung von Farben, Papier oder Spiralbindung; nichts ist klickbar oder ausführbar; ohne gewähltes Foto steht „Wähle zuerst ein Foto aus." | | |
-| 32 | Sichtbar (seit 20.12.2026): Wenn ich **abgemeldet** (Gast) die Foto-Karte öffne | dann sehe ich den Knopf „🤖 Foto auswerten" und den Hinweis-Text zur Auswertung gar nicht — nur „📷 Foto wählen", Vorschau und Wegwerf-Knopf (Fall 28–30 gelten weiter); klicke ich den Knopf doch (z. B. über die Konsole), kommt der Anmelde-Hinweis | | |
+| 31 | Sichtbar (seit 20.12.2026, „Foto auswerten"; 27.12.2026 geändert): Wenn ich mit Konto A angemeldet ein Foto meiner handschriftlichen Lösung gewählt habe und auf „🤖 Foto auswerten" klicke | dann steht „Die KI schaut sich dein Foto an …", der Knopf ist dabei gesperrt, und danach erscheint **„Von der KI ausgefüllt. Bitte prüfen."** und die vier Felder des Formulars für einen neuen Eintrag sind gefüllt (Was die KI liest / Welcher Rechenweg steckt darin / Wo stimmt etwas nicht / Wie es richtig geht — nicht lesbares bleibt leer); nichts ist klickbar oder ausführbar; ohne gewähltes Foto steht „Wähle zuerst ein Foto aus." | | |
+| 32 | Sichtbar (seit 20.12.2026): Wenn ich **abgemeldet** (Gast) die Foto-Karte öffne | dann sehe ich den Knopf „🤖 Foto auswerten", den Hinweis-Text zur Auswertung und das Formular für einen neuen Eintrag gar nicht — nur „📷 Foto wählen", Vorschau und Wegwerf-Knopf (Fall 28–30 gelten weiter); klicke ich den Knopf doch (z. B. über die Konsole), kommt der Anmelde-Hinweis | | |
+| 33 | Sichtbar (seit 27.12.2026, „Foto auswerten → neuer Eintrag"): Wenn ich mit Konto A angemeldet die vier Felder vom Foto ausfüllen ließ, sie durchschaue und auf „✓ Notiz merken" klicke | dann erscheint „✓ Notiz gemerkt" und die vier Felder stehen als **ein** Eintrag in der gemerkten Notiz-Liste (jeder Wert in einer Zeile hinter seiner Beschriftung: Gelesen / Rechenweg / Fehler / Korrektur) — gespeichert wurde erst durch meinen Klick, nichts von selbst; das Foto selbst steht in keinem Eintrag und wurde nie hochgeladen | | |
+| 34 | Sichtbar (seit 27.12.2026): Wenn ich die vier Felder vom Foto ausfüllen ließ und dann „🗑 Foto wegwerfen" drücke (oder „↺ Alles zurücksetzen", oder mich ab- und wieder anmelde) | dann sind die vier Felder wieder leer (was ich vorher mit „✓ Notiz merken" gemerkt hatte, bleibt in der Liste stehen) | | |
 
 ---
 

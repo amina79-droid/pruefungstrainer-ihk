@@ -3249,6 +3249,10 @@ function kiMitHinweis(thema, text, fehler){
 
 var vorlesenStimme = null;      /* die einmal gewählte deutsche Stimme */
 var vorlesenLaufenderKnopf = null;  /* der Knopf, dessen Vorlesen gerade läuft */
+var vorlesenWartet = null;      /* Wächter-Takt: meldet sich die Sprachausgabe
+                                   nicht rechtzeitig, geht der Knopf zurück */
+var vorlesenStumm = 0;          /* Zähler: wie oft der Browser einen Sprech-
+                                   Befehl geschluckt hat (ohne onstart) */
 
 /* Der Knopf erscheint nur, wenn der Browser Sprachausgabe kennt —
    ein toter Knopf wäre schlechter als keiner. */
@@ -3296,6 +3300,10 @@ function vorlesenKnopfTextSetzen(knopf, laeuft){
 
 function vorlesenStoppen(){
   if (vorlesenMoeglich()) window.speechSynthesis.cancel();
+  if (vorlesenWartet){
+    window.clearTimeout(vorlesenWartet);
+    vorlesenWartet = null;
+  }
   if (vorlesenLaufenderKnopf){
     vorlesenKnopfTextSetzen(vorlesenLaufenderKnopf, false);
     vorlesenLaufenderKnopf = null;
@@ -3316,6 +3324,13 @@ function vorlesenStarten(text, knopf){
   satz.lang = 'de-DE';
   var stimme = vorlesenStimmeHolen();
   if (stimme) satz.voice = stimme;
+  satz.onstart = function(){
+    /* Es wird wirklich gesprochen — der Wächter kann aufhören. */
+    if (vorlesenWartet){
+      window.clearTimeout(vorlesenWartet);
+      vorlesenWartet = null;
+    }
+  };
   satz.onend = function(){
     if (vorlesenLaufenderKnopf === knopf){
       vorlesenKnopfTextSetzen(knopf, false);
@@ -3342,7 +3357,27 @@ function vorlesenStarten(text, knopf){
      genommen hat. */
   window.speechSynthesis.resume();
   window.setTimeout(function(){
-    if (vorlesenLaufenderKnopf === knopf) window.speechSynthesis.speak(satz);
+    if (vorlesenLaufenderKnopf !== knopf) return;
+    window.speechSynthesis.speak(satz);
+    /* Wächter: Meldet sich die Sprachausgabe nicht (onstart fehlt nach
+       900 ms), hat der Browser den Befehl geschluckt — z. B. in einem
+       eingebetteten Fenster ohne eigene Stimmen oder bei einer pausierten
+       Ausgabe. Dann geht der Knopf zurück auf „🔊 Vorlesen" und beim
+       nächsten Klick versucht die App es mit einem frischen Abbruch
+       vorher (zweiter Versuch, der in Chrome danach oft klappt). Kein
+       Knopf bleibt als „⏹ Anhalten" stehen, obwohl nichts zu hören ist. */
+    vorlesenWartet = window.setTimeout(function(){
+      if (vorlesenLaufenderKnopf === knopf && !window.speechSynthesis.speaking){
+        vorlesenStumm++;
+        vorlesenKnopfTextSetzen(knopf, false);
+        vorlesenLaufenderKnopf = null;
+        var titel = knopf.getAttribute('title');
+        knopf.setAttribute('title', 'Dein Browser hat gerade nicht gesprochen — bitte noch einmal drücken.');
+        window.setTimeout(function(){
+          if (knopf.getAttribute('title') !== titel) knopf.setAttribute('title', titel || '');
+        }, 4000);
+      }
+    }, 900);
   }, 60);
 }
 

@@ -926,7 +926,9 @@ Es wird **nichts von selbst gespeichert** — die Person prüft die Felder und
 klickt selbst auf „Teil prüfen“ bzw. „Notiz merken“.
 
 ```
-Block 1 — vor der ersten Aufgaben-Karte (Antwort-Felder):
+Block 1 — (seit 28.12.2026) NACH der Bewertungs-Karte, vor der Notiz-Karte
+          (Wunsch: „Ich muss erstmal wissen, was für eine Aufgabe zu
+          lösen ist" — die Aufgabe kommt zuerst, die Helfer darunter):
 [ Mit KI ausfüllen ]
 Schreib deine Zahlen und Antwortteile in einen Satz …   ← Hinweis (.hinweis)
 [ Feld mit Beschriftung oben ]                          ← mehrzeilig
@@ -1070,9 +1072,13 @@ Noch 19 von 50 Anfragen frei                  ← (.hinweis, Rest vom KI-Limit)
 
 Ein Neben-Knopf **„📷 Foto wählen"** in einer eigenen Karte im Bearbeiten-Reiter
 des Themas Zuschlagskalkulation (der Versuch für die Idee aus SPEC.md
-Abschnitt 10 „Bilder und Stimme"). Er läuft **nur im Browser** — noch ohne KI,
-ohne Server-Teil und ohne Speichern: Das gewählte Foto wird im Arbeitsspeicher
-verkleinert, als Vorschau gezeigt und nirgendwohin geschickt.
+Abschnitt 10 „Bilder und Stimme"). **Seit 28.12.2026 steht diese Karte — wie
+die Karte „Mit KI ausfüllen" in allen Themen — nach der Bewertungs-Karte und
+vor der Notiz-Karte:** erst die Aufgabe mit Teilaufgaben und Bewertung, dann
+die Helfer (Wunsch der Nutzerin, siehe „Mit KI ausfüllen"). Er läuft **nur im
+Browser** — noch ohne KI, ohne Server-Teil und ohne Speichern: Das gewählte
+Foto wird im Arbeitsspeicher verkleinert, als Vorschau gezeigt und
+nirgendwohin geschickt.
 
 Seit demselben Tag dazu der Neben-Knopf **„🤖 Foto auswerten"** (nur
 angemeldet, sichtbar über `nur-angemeldet`) direkt neben „📷 Foto wählen".

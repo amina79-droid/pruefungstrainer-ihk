@@ -4,6 +4,26 @@ Neue Reviews kommen oben in die Datei. Die Spalte Entscheidung bleibt leer und w
 
 ---
 
+## Review vom 28.12.2026 — Helfer-Karten unter die Aufgabe verschoben (Reihenfolge)
+
+**Änderung:** Die Karte „Mit KI ausfüllen" (alle fünf Themen) und die Karte „Mit Foto üben (Probe)" (nur Zuschlagskalkulation) standen zwischen Ausgangssituation und Aufgabentext — die Nutzerin sah vor der eigentlichen Aufgabe nur Helfer-Blöcke („Es ist alles so unnötig und verwirrend … Ich muss erstmal wissen, was für eine Aufgabe zu lösen ist"). Beide Karten stehen jetzt **nach** der Bewertungs-Karte („✅ Antworten bewerten" mit Musterlösung) und **vor** der Notiz-Karte. Reine Verschiebung: 139 entfernt/139 hinzugefügt, maschinell verglichen — jede verschobene Zeile byte-gleich, kein Text geändert. IDs, onclick-Verweise und Kommentar-Blöcke wanderten mit.
+
+**Geprüft:**
+
+- Reihenfolge je Thema maschinell verifiziert (Aufgabe → Ausgangssituation → Teilaufgaben → Bewerten → KI-Ausfüllen → [Foto] → Notiz); div-Balance 313/313; sechs neu entstandene Doppel-Leerzeilen an den Nähten geglättet (Rest sind die fünf alten aus HEAD).
+- 163/163 Tests grün (nur `node --test`, keine Netz-Anfragen); Stub-Lauf aller vier Script-Blöcke + logik.js ohne Fehler. Der einzige Unterschied zum Stub-Lauf von HEAD: zwei asynchrone `nurMeine is not defined`-Meldungen — Gegenprobe gegen HEAD geprüft, **treten dort identisch auf** (Stub-Umgebung, `notizAnzeigeHolen`-Zweig), kein Regressionssignal.
+- Die KI-Funktionen sind von der Verschiebung unberührt: `kiAusfuellen` und `kiFelderListe` arbeiten über `getElementById`/`label[for=…]`, nicht über Block-Reihenfolge.
+- DESIGN.md: Bauplan-Block 1 von „vor der ersten Aufgaben-Karte" auf „nach der Bewertungs-Karte, vor der Notiz-Karte" berichtigt; Foto-Abschnitt ergänzt. TESTS.md: neuer Fall 43 (Reihenfolge). Sicherer Inhalt nicht berührt (keine Schlüssel, keine Anfragen, kein SQL).
+
+### Findings
+
+| Nr | Fund | Datei und Zeile | Schwere | Vorschlag | Entscheidung |
+|----|------|-----------------|---------|-----------|--------------|
+| 1 | Die Verschiebung deckt zwei Wünsche der Nutzerin nur teilweise: Das „Mit KI ausfüllen"-Feld selbst (`.notiz-zeile` mit Label) ist betroffen — diktierbar ist es am Handy trotzdem nur, wenn die Tastatur erscheint, die seit fec6464 überall der Fall sein sollte. Das Vorlesen pro Feld (fec6464) steht an allen Feldern inkl. der verschobenen Karten. Beides bitte im Browser prüfen (Fälle 41–43); falls das Diktieren in Teil a)–c) weiter fehlt, ist die wahrscheinliche Ursache die Geräte-Tastatur (Gboard-Einstellung „Spracheingabe" abgeschaltet), nicht das Feld. | index.html (Felder a1–c1, alle Themen) | Hinweis | Erst Fall 42 am Handy gegenprüben; erst dann weiterer Code-Schritt. | |
+| 2 | Die Karte „Mit KI prüfen" (Blöcke nach „Meine Notiz") und die Stoppuhr-/Reset-Knöpfe bleiben an ihren alten Stellen — die neue Reihenfolge ist bewusst nur: Aufgabe → Bewertung → Ausfüll-Helfer → Foto → Notiz → KI-Prüfen. Wenn die gewünschte Endreihenfolge anders ist (z. B. KI-Prüfen mit unter die Bewertung), bitte sagen. | index.html | Hinweis | So lassen, wenn die Reihenfolge so passt. | |
+
+---
+
 ## Review vom 18.12.2026 — Nachgeholt: Doku-Commit d02b759 vom 17.12. (Dokumentation + Löschung von api/pruefen.js)
 
 **Vorbemerkung:** Am 18.12.2026 selbst gab es keine Commits, und das Arbeitsverzeichnis ist unverändert — auf Wunsch wurde deshalb der letzte Commit von gestern (d02b759, 17.12.2026, 14:25) nachgeholt geprüft. Er enthält nur Dokumentation (SPEC.md, TESTS.md, README.md, DATEN.md, DESIGN.md) und die Löschung der alten, unbenutzten Datei `api/pruefen.js` — keinen App-Code und keine SQL-Blöcke. Mitgeprüft ist der kleine Buchhaltungs-Commit c9884a4 (Entscheide in REVIEW.md, Haken für die Fälle 24/25 in TESTS.md, Bautagebuch). Keine Anfragen ins Netz gemacht; die automatischen Tests laufen grün (123 von 123, selbst ausgeführt).

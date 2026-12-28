@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prüfungstrainer IHK (V1)</title>
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 
@@ -358,12 +358,12 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     Materialgemeinkosten- und den Fertigungsgemeinkostenzuschlagssatz.</p>
     <div class="antwort-zeile">
       <label for="a1">Materialgemeinkosten-Zuschlagssatz in % (z. B. 50 oder 50,0)</label>
-      <input type="text" id="a1" inputmode="decimal" data-pruefer="zuschlag|a">
+      <input type="text" id="a1" data-pruefer="zuschlag|a">
       <div class="bewertung" id="b-a1"></div>
     </div>
     <div class="antwort-zeile">
       <label for="a2">Fertigungsgemeinkosten-Zuschlagssatz in %</label>
-      <input type="text" id="a2" inputmode="decimal" data-pruefer="zuschlag|a">
+      <input type="text" id="a2" data-pruefer="zuschlag|a">
       <div class="bewertung" id="b-a2"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('zuschlag','a')">✅ Teil a) prüfen</button>
@@ -402,12 +402,12 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     für den Gesamtauftrag und die Selbstkosten je Stück.</p>
     <div class="antwort-zeile">
       <label for="b1">Selbstkosten des Auftrags in €</label>
-      <input type="text" id="b1" inputmode="decimal" data-pruefer="zuschlag|b">
+      <input type="text" id="b1" data-pruefer="zuschlag|b">
       <div class="bewertung" id="b-b1"></div>
     </div>
     <div class="antwort-zeile">
       <label for="b2">Selbstkosten je Stück in €</label>
-      <input type="text" id="b2" inputmode="decimal" data-pruefer="zuschlag|b">
+      <input type="text" id="b2" data-pruefer="zuschlag|b">
       <div class="bewertung" id="b-b2"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('zuschlag','b')">✅ Teil b) prüfen</button>
@@ -448,7 +448,7 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     netto je Stück bei einem kalkulatorischen Gewinnaufschlag von 5 % auf die Selbstkosten.</p>
     <div class="antwort-zeile">
       <label for="c1">Angebotspreis netto je Stück in €</label>
-      <input type="text" id="c1" inputmode="decimal" data-pruefer="zuschlag|c">
+      <input type="text" id="c1" data-pruefer="zuschlag|c">
       <div class="bewertung" id="b-c1"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('zuschlag','c')">✅ Teil c) prüfen</button>
@@ -830,12 +830,12 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     Kosten je Stück und den Deckungsbeitrag je Stück.</p>
     <div class="antwort-zeile">
       <label for="da1">Variable Kosten je Stück in € (z. B. 52 oder 52,00)</label>
-      <input type="text" id="da1" inputmode="decimal" data-pruefer="deckung|a">
+      <input type="text" id="da1" data-pruefer="deckung|a">
       <div class="bewertung" id="b-da1"></div>
     </div>
     <div class="antwort-zeile">
       <label for="da2">Deckungsbeitrag je Stück in €</label>
-      <input type="text" id="da2" inputmode="decimal" data-pruefer="deckung|a">
+      <input type="text" id="da2" data-pruefer="deckung|a">
       <div class="bewertung" id="b-da2"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('deckung','a')">✅ Teil a) prüfen</button>
@@ -876,17 +876,17 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     Betriebsergebnis für den nächsten Monat (geplante Menge: 900 Stück).</p>
     <div class="antwort-zeile">
       <label for="db1">Deckungsbeitrag gesamt im Monat in €</label>
-      <input type="text" id="db1" inputmode="decimal" data-pruefer="deckung|b">
+      <input type="text" id="db1" data-pruefer="deckung|b">
       <div class="bewertung" id="b-db1"></div>
     </div>
     <div class="antwort-zeile">
       <label for="db2">Deckungsbeitrag in % vom Umsatz (z. B. 35 oder 35,0)</label>
-      <input type="text" id="db2" inputmode="decimal" data-pruefer="deckung|b">
+      <input type="text" id="db2" data-pruefer="deckung|b">
       <div class="bewertung" id="b-db2"></div>
     </div>
     <div class="antwort-zeile">
       <label for="db3">Betriebsergebnis im Monat in € (positiv = Gewinn, negativ = Verlust)</label>
-      <input type="text" id="db3" inputmode="decimal" data-pruefer="deckung|b">
+      <input type="text" id="db3" data-pruefer="deckung|b">
       <div class="bewertung" id="b-db3"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('deckung','b')">✅ Teil b) prüfen</button>
@@ -929,7 +929,7 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     Berechnen Sie den Deckungsbeitrag dieses Zusatzauftrags.</p>
     <div class="antwort-zeile">
       <label for="dc1">Deckungsbeitrag des Zusatzauftrags in €</label>
-      <input type="text" id="dc1" inputmode="decimal" data-pruefer="deckung|c">
+      <input type="text" id="dc1" data-pruefer="deckung|c">
       <div class="bewertung" id="b-dc1"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('deckung','c')">✅ Teil c) prüfen</button>
@@ -1310,12 +1310,12 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     Deckungsbeitrag je Stück und die Break-even-Menge pro Monat.</p>
     <div class="antwort-zeile">
       <label for="ba1">Deckungsbeitrag je Stück in € (z. B. 600 oder 600,00)</label>
-      <input type="text" id="ba1" inputmode="decimal" data-pruefer="breakeven|a">
+      <input type="text" id="ba1" data-pruefer="breakeven|a">
       <div class="bewertung" id="b-ba1"></div>
     </div>
     <div class="antwort-zeile">
       <label for="ba2">Break-even-Menge pro Monat in Stück</label>
-      <input type="text" id="ba2" inputmode="decimal" data-pruefer="breakeven|a">
+      <input type="text" id="ba2" data-pruefer="breakeven|a">
       <div class="bewertung" id="b-ba2"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('breakeven','a')">✅ Teil a) prüfen</button>
@@ -1353,12 +1353,12 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     von 260 Stück.</p>
     <div class="antwort-zeile">
       <label for="bb1">Break-even-Umsatz in €</label>
-      <input type="text" id="bb1" inputmode="decimal" data-pruefer="breakeven|b">
+      <input type="text" id="bb1" data-pruefer="breakeven|b">
       <div class="bewertung" id="b-bb1"></div>
     </div>
     <div class="antwort-zeile">
       <label for="bb2">Betriebsergebnis bei 260 Stück in €</label>
-      <input type="text" id="bb2" inputmode="decimal" data-pruefer="breakeven|b">
+      <input type="text" id="bb2" data-pruefer="breakeven|b">
       <div class="bewertung" id="b-bb2"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('breakeven','b')">✅ Teil b) prüfen</button>
@@ -1396,7 +1396,7 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     neue Break-even-Menge pro Monat.</p>
     <div class="antwort-zeile">
       <label for="bc1">Neue Break-even-Menge pro Monat in Stück</label>
-      <input type="text" id="bc1" inputmode="decimal" data-pruefer="breakeven|c">
+      <input type="text" id="bc1" data-pruefer="breakeven|c">
       <div class="bewertung" id="b-bc1"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('breakeven','c')">✅ Teil c) prüfen</button>
@@ -1754,22 +1754,22 @@ Summe der Barwerte aller Rückflüsse  −  Anfangs-Auszahlung  =  Kapitalwert</
     Barwert der Zahlung in Jahr 1 (10.000,00 €) bei einem Kalkulationszins von 25 %.</p>
     <div class="antwort-zeile">
       <label for="ia1">Zahlung in € (aus der Anlage, z. B. 10.000 oder 10.000,00)</label>
-      <input type="text" id="ia1" inputmode="decimal" data-pruefer="invest|a">
+      <input type="text" id="ia1" data-pruefer="invest|a">
       <div class="bewertung" id="b-ia1"></div>
     </div>
     <div class="antwort-zeile">
       <label for="ia2">Zins in Prozent als Zahl (25 heißt 25 %)</label>
-      <input type="text" id="ia2" inputmode="decimal" data-pruefer="invest|a">
+      <input type="text" id="ia2" data-pruefer="invest|a">
       <div class="bewertung" id="b-ia2"></div>
     </div>
     <div class="antwort-zeile">
       <label for="ia3">Laufzeit in Jahren (die Zahlung liegt in Jahr …)</label>
-      <input type="text" id="ia3" inputmode="decimal" data-pruefer="invest|a">
+      <input type="text" id="ia3" data-pruefer="invest|a">
       <div class="bewertung" id="b-ia3"></div>
     </div>
     <div class="antwort-zeile">
       <label for="ia4">Barwert in € (z. B. 8.000 oder 8.000,00)</label>
-      <input type="text" id="ia4" inputmode="decimal" data-pruefer="invest|a">
+      <input type="text" id="ia4" data-pruefer="invest|a">
       <div class="bewertung" id="b-ia4"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('invest','a')">✅ Teil a) prüfen</button>
@@ -1806,27 +1806,27 @@ Summe der Barwerte aller Rückflüsse  −  Anfangs-Auszahlung  =  Kapitalwert</
     Sie, ob sich die Investition lohnt.</p>
     <div class="antwort-zeile">
       <label for="ib1">Anfangs-Auszahlung in € (heute, z. B. 10.000)</label>
-      <input type="text" id="ib1" inputmode="decimal" data-pruefer="invest|b">
+      <input type="text" id="ib1" data-pruefer="invest|b">
       <div class="bewertung" id="b-ib1"></div>
     </div>
     <div class="antwort-zeile">
       <label for="ib2">Rückfluss Jahr 1 in €</label>
-      <input type="text" id="ib2" inputmode="decimal" data-pruefer="invest|b">
+      <input type="text" id="ib2" data-pruefer="invest|b">
       <div class="bewertung" id="b-ib2"></div>
     </div>
     <div class="antwort-zeile">
       <label for="ib3">Rückfluss Jahr 2 in €</label>
-      <input type="text" id="ib3" inputmode="decimal" data-pruefer="invest|b">
+      <input type="text" id="ib3" data-pruefer="invest|b">
       <div class="bewertung" id="b-ib3"></div>
     </div>
     <div class="antwort-zeile">
       <label for="ib4">Zins in Prozent als Zahl (25 heißt 25 %)</label>
-      <input type="text" id="ib4" inputmode="decimal" data-pruefer="invest|b">
+      <input type="text" id="ib4" data-pruefer="invest|b">
       <div class="bewertung" id="b-ib4"></div>
     </div>
     <div class="antwort-zeile">
       <label for="ib5">Kapitalwert in € (z. B. 1.200 oder −2.800; Minus davor)</label>
-      <input type="text" id="ib5" inputmode="decimal" data-pruefer="invest|b">
+      <input type="text" id="ib5" data-pruefer="invest|b">
       <div class="bewertung" id="b-ib5"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('invest','b')">✅ Teil b) prüfen</button>
@@ -1859,7 +1859,7 @@ Summe der Barwerte aller Rückflüsse  −  Anfangs-Auszahlung  =  Kapitalwert</
     und erklären Sie in einem Satz, warum das Ergebnis anders ausfällt als in Teil b).</p>
     <div class="antwort-zeile">
       <label for="ic1">Kapitalwert bei 0 % in € (z. B. 5.250)</label>
-      <input type="text" id="ic1" inputmode="decimal" data-pruefer="invest|c">
+      <input type="text" id="ic1" data-pruefer="invest|c">
       <div class="bewertung" id="b-ic1"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('invest','c')">✅ Teil c) prüfen</button>
@@ -2205,22 +2205,22 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
     Jahresbedarf, Stückpreis und Lagerhaltungssatz.</p>
     <div class="antwort-zeile">
       <label for="ma1">Bestellkosten je Bestellung in € (z. B. 50 oder 50,00)</label>
-      <input type="text" id="ma1" inputmode="decimal" data-pruefer="material|a">
+      <input type="text" id="ma1" data-pruefer="material|a">
       <div class="bewertung" id="b-ma1"></div>
     </div>
     <div class="antwort-zeile">
       <label for="ma2">Jahresbedarf in Päckchen (z. B. 1.800)</label>
-      <input type="text" id="ma2" inputmode="decimal" data-pruefer="material|a">
+      <input type="text" id="ma2" data-pruefer="material|a">
       <div class="bewertung" id="b-ma2"></div>
     </div>
     <div class="antwort-zeile">
       <label for="ma3">Stückpreis je Päckchen in € (z. B. 20 oder 20,00)</label>
-      <input type="text" id="ma3" inputmode="decimal" data-pruefer="material|a">
+      <input type="text" id="ma3" data-pruefer="material|a">
       <div class="bewertung" id="b-ma3"></div>
     </div>
     <div class="antwort-zeile">
       <label for="ma4">Lagerhaltungssatz in Prozent als Zahl (10 heißt 10 %)</label>
-      <input type="text" id="ma4" inputmode="decimal" data-pruefer="material|a">
+      <input type="text" id="ma4" data-pruefer="material|a">
       <div class="bewertung" id="b-ma4"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('material','a')">✅ Teil a) prüfen</button>
@@ -2253,12 +2253,12 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
     Nachkomma-Stelle (hier kommt eine glatte Zahl heraus).</p>
     <div class="antwort-zeile">
       <label for="mb1">Optimale Bestellmenge in Päckchen (z. B. 300)</label>
-      <input type="text" id="mb1" inputmode="decimal" data-pruefer="material|b">
+      <input type="text" id="mb1" data-pruefer="material|b">
       <div class="bewertung" id="b-mb1"></div>
     </div>
     <div class="antwort-zeile">
       <label for="mb2">Bestellungen je Jahr (Jahresbedarf ÷ Bestellmenge; z. B. 6)</label>
-      <input type="text" id="mb2" inputmode="decimal" data-pruefer="material|b">
+      <input type="text" id="mb2" data-pruefer="material|b">
       <div class="bewertung" id="b-mb2"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('material','b')">✅ Teil b) prüfen</button>
@@ -2292,12 +2292,12 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
     Bestellmenge jetzt — und wie viele Bestellungen werden es im Jahr?</p>
     <div class="antwort-zeile">
       <label for="mc1">Optimale Bestellmenge bei 12,5 % in Päckchen (z. B. 240)</label>
-      <input type="text" id="mc1" inputmode="decimal" data-pruefer="material|c">
+      <input type="text" id="mc1" data-pruefer="material|c">
       <div class="bewertung" id="b-mc1"></div>
     </div>
     <div class="antwort-zeile">
       <label for="mc2">Bestellungen je Jahr bei 12,5 % (z. B. 7,5)</label>
-      <input type="text" id="mc2" inputmode="decimal" data-pruefer="material|c">
+      <input type="text" id="mc2" data-pruefer="material|c">
       <div class="bewertung" id="b-mc2"></div>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('material','c')">✅ Teil c) prüfen</button>
@@ -3438,6 +3438,42 @@ function vorlesenKnopfBauen(textHolen, kompakt){
   });
   return knopf;
 }
+
+/* ---------- Vorlesen an jedem Eingabefeld (seit 28.12.2026) ----------
+   Bisher konnte man nur den ganzen Aufgabentext und KI-Antworten vorlesen
+   lassen — die einzelnen Antwort-Felder hatten keinen Knopf. Jetzt bekommt
+   jedes Eingabefeld einen eigenen kompakten Vorlese-Knopf: Er liest die
+   Feld-Beschriftung und den aktuellen Inhalt vor — auch bei leerem Feld
+   steht so die Frage als Text (Wunsch 28.12.2026: „Es müsste in jedem
+   einzelnen Feld gleich funktionieren“). Nur vorhandene Bausteine:
+   derselbe Knopf-Bau wie überall, kompakt (.btn zweit aufklapp); kein
+   neuer Token, keine neue Farbe. Der Knopf liegt in einer eigenen Zeile
+   unter dem Feld (nicht daneben) — auf schmalen Bildschirmen bleibt
+   sonst die Feld-Beschriftung gequetscht. */
+function vorlesenFeldAnbauen(feld){
+  var zeile = feld.closest('.antwort-zeile') || feld.closest('.notiz-zeile');
+  if (!zeile || zeile.querySelector('.feld-vorlesen')) return;
+  var beschriftung = zeile.querySelector('label[for="' + feld.id + '"]');
+  var knopf = vorlesenKnopfBauen(function(){
+    var text = beschriftung ? beschriftung.textContent : '';
+    var wert = feld.value.trim();
+    return wert ? (text + '. Deine Antwort: ' + wert) : text;
+  }, true);
+  if (!knopf) return;   /* ohne Sprachausgabe gar kein Knopf */
+  knopf.className = 'btn zweit aufklapp feld-vorlesen';
+  var reihe = document.createElement('div');
+  reihe.className = 'feld-vorlesen-zeile';
+  reihe.appendChild(knopf);
+  feld.insertAdjacentElement('afterend', reihe);
+}
+
+/* Alle Antwort- und Text-Felder bekommen ihren Vorlese-Knopf — bei den
+   Zahlen-Feldern genau so wie bei den Text-Feldern. Die Foto-Felder und
+   die KI-Felder sind mit den notiz-zeilen abgedeckt. */
+document.querySelectorAll('.antwort-zeile input, .antwort-zeile textarea, ' +
+  '.notiz-zeile textarea, .notiz-zeile input[type="text"]').forEach(function(feld){
+  vorlesenFeldAnbauen(feld);
+});
 
 /* ---------- KI-Antwort kopieren ----------
    Ein Neben-Knopf „📋 Antwort kopieren“, der erst nach einer gelungenen

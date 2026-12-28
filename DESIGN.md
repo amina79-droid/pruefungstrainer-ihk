@@ -1203,9 +1203,22 @@ Anfrage ins Netz. Er steht an drei Stellen:
   den kompletten Aufgabentext aller Teile vor. Klasse
   `vorlesen-in-aufgabe` für den Abstand (Abstand-Tokens).
 - **Neben der Antwort der KI-Knöpfe**: wo heute der Kopier-Knopf
-  „📋 Antwort kopieren" erscheint (große KI-Karte, KI-Knöpfe an den
+  „📋 Antwort kopieren“ erscheint (große KI-Karte, KI-Knöpfe an den
   Teilaufgaben, Zusammenfassungs-Block), erscheint daneben der Vorlese-Knopf
   — er liest den Text der Antwort-Box vor.
+- **An jedem Eingabefeld (seit 28.12.2026):** alle Antwort-Felder
+  (`.antwort-zeile`, Zahlen wie Text) und alle Text-Felder der
+  Notiz- und KI-Blöcke (`.notiz-zeile`) bekommen ihren eigenen kompakten
+  Vorlese-Knopf — er liest die Feld-Beschriftung und den aktuellen Inhalt
+  vor; bei leerem Feld steht so die Frage als Text („Es müsste in jedem
+  einzelnen Feld gleich funktionieren.“). Der Knopf liegt in einer eigenen
+  Zeile (`.feld-vorlesen-zeile`) direkt unter dem Feld — Abstände aus
+  `--abstand`, Optik wie der kompakte Aufklapper (`.btn zweit aufklapp`,
+  Klasse `feld-vorlesen`), mindestens 44px hoch. Kein neuer Token,
+  keine neue Farbe. Die Zahlen-Felder tragen seitdem kein
+  `inputmode="decimal"` mehr — am Handy zeigt der Browser sonst eine
+  reine Zahlen-Tastatur **ohne Mikrofon-Knopf**, und genau das Diktieren
+  soll in jedem Feld gehen.
 
 ```
 [ Eintrag der Notizliste …          ] [ 🔊 Vorlesen ]  ← Neben-Knopf

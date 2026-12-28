@@ -238,6 +238,13 @@ textarea{max-width:420px;min-height:110px;}
 /* ---------- Notizbereich: eigenes Notizfeld und Liste der gemerkten Notizen ---------- */
 .notiz-zeile{margin:calc(.75 * var(--abstand)) 0;}
 .notiz-zeile label{display:block;margin-bottom:calc(.25 * var(--abstand));font-weight:600;}
+
+/* Vorlese-Knopf an jedem Eingabefeld (seit 28.12.2026): eigene Zeile direkt
+   unter dem Feld, kompakter Aufklapper-Stil — kein neuer Token, die Abstände
+   kommen aus --abstand. */
+.feld-vorlesen-zeile{margin:calc(.25 * var(--abstand)) 0 calc(.5 * var(--abstand)) 0;}
+.feld-vorlesen-zeile .btn.aufklapp{padding:calc(.25 * var(--abstand)) calc(.25 * var(--abstand));
+  min-height:44px;}
 .notiz-liste{list-style:none;margin:calc(.5 * var(--abstand)) 0 0 0;padding:0;max-width:420px;}
 .notiz-liste li{border:1px solid var(--farbe-rand);border-left:4px solid var(--farbe-haupt-text);
   background:var(--farbe-flaeche);border-radius:var(--ecke);

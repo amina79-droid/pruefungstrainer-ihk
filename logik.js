@@ -734,6 +734,62 @@ export function fotoEntwurfLesen(text){
 }
 
 /* ================================================================
+   fotoLeerGrund — warum ist ein Foto-Feld leer geblieben?
+   ================================================================
+   Hintergrund (Wunsch 31.12.2026): Das vierte Feld „Wie es richtig
+   geht" blieb bei der Nutzerin leer — einmal, weil die Antwort der KI
+   vor dem vierten Feld abgeschnitten wurde (das letzte Feld fällt als
+   Erstes weg), und einmal, weil das Foto richtig war und das Feld
+   absichtlich leer bleibt (die KI erfindet nichts). Beides sah für die
+   Nutzerin gleich aus: kaputt. Diese Funktion unterscheidet die beiden
+   Fälle, indem sie denselben Text liest wie fotoFelderAusAntwort —
+   erst das ganze JSON, sonst seine beschnittenen Paare:
+
+   - Steht im Text der ANFANG eines Feldes, das im Ergebnis leer ist
+     (das JSON bricht mitten in ihm ab), war die Antwort abgeschnitten:
+     Grund „abgeschnitten".
+   - Ist das Feld im vollständigen JSON bewusst leer (""), war das
+     gewollt — die KI korrigiert nichts an einer richtigen Lösung:
+     Grund „leer-erlaubt".
+
+   Raus kommt ein Objekt { feldname: grund } — nur für Felder, die im
+   Text leer geblieben sind und einen erkennbaren Grund haben. Volle
+   Felder und unbekannte Texte bekommen keinen Eintrag. */
+export function fotoLeerGrund(text){
+  var leer = {};
+  if (!text || typeof text !== 'string') return leer;
+  var roh = kiJsonAusText(text);
+  var vollstaendig = !!roh;
+  var quelle = roh;
+  if (!quelle){
+    var beschnitten = text.lastIndexOf('{');
+    if (beschnitten === -1) return leer;
+    quelle = fotoPaareAusBeschnittenemText(text.slice(beschnitten));
+  }
+  if (!quelle) return leer;
+  FOTO_FELD_NAMEN.forEach(function(feld){
+    /* Feld hat schon einen Wert → kein Grund nötig. */
+    var kandidaten = [feld.name].concat(feld.alias);
+    for (var i = 0; i < kandidaten.length; i++){
+      var rohWert = quelle[kandidaten[i]];
+      if (typeof rohWert === 'string' && rohWert.trim() !== '') return;
+    }
+    /* Feld ist leer: War es im VOLLSTÄNDIGEN JSON bewusst leer? */
+    if (vollstaendig){
+      leer[feld.name] = 'leer-erlaubt';
+      return;
+    }
+    /* Abschnittenen Text: Steht der ANFANG des Feldes noch darin
+       (der Name ist da, der Wert bricht mitten drin ab)? */
+    var anfangDa = kandidaten.some(function(name){
+      return new RegExp('"' + name + '"\\s*:\\s*').test(text.slice(text.lastIndexOf('{')));
+    });
+    if (anfangDa) leer[feld.name] = 'abgeschnitten';
+  });
+  return leer;
+}
+
+/* ================================================================
    Begrüßung mit dem eigenen Stand (Idee 3 vom 18. Dezember 2026)
    ================================================================
    Nach dem Anmelden zeigt die App einen kurzen Satz, wo die Person
@@ -862,4 +918,5 @@ if (typeof globalThis !== 'undefined'){
   globalThis.kiJsonAusText = kiJsonAusText;
   globalThis.fotoFelderAusAntwort = fotoFelderAusAntwort;
   globalThis.fotoEntwurfLesen = fotoEntwurfLesen;
+  globalThis.fotoLeerGrund = fotoLeerGrund;
 }

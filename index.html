@@ -480,28 +480,6 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </div>
   </div>
 
-  <!-- Mit KI ausfüllen (DESIGN.md „Mit KI ausfüllen"): Ein Satz wird von der
-       KI auf die Felder der Teilaufgaben verteilt — nur .value, nichts wird
-       gespeichert, die Person prüft und klickt selbst weiter. -->
-  <div class="karte">
-    <h3>Mit KI ausfüllen</h3>
-    <p class="hinweis">Schreibe deine Zahlen und Antwortteile in einem Satz auf —
-    die KI verteilt sie auf die Felder der Teilaufgaben a) bis d). Du prüfst die
-    Felder danach selbst; gespeichert wird erst, wenn du selbst prüfst oder
-    speicherst.</p>
-    <div class="notiz-zeile nur-angemeldet">
-      <label for="zuschlag-fuell-feld">Deine Antwort als Satz (mehrzeilig möglich)</label>
-      <textarea id="zuschlag-fuell-feld" maxlength="2000"></textarea>
-      <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
-    </div>
-    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-fuell-knopf"
-      onclick="kiAusfuellen('zuschlag','antworten')">🤖 Mit KI ausfüllen</button>
-    <span class="speicher-hinweis" id="zuschlag-fuell-status" aria-live="polite"></span>
-    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt nur diesen Satz
-    und die Feld-Beschriften. Schreib keine Namen oder Mail-Adressen hinein.
-    Antworten können falsch sein — prüfe jedes Feld.</p>
-  </div>
-
   <!-- Foto wählen und auswerten (DESIGN.md „Foto wählen", 20.12.2026):
        Verkleinert und zeigt ein Foto im Arbeitsspeicher. Mit „🤖 Foto
        auswerten" (nur angemeldet) schickt der Browser das verkleinerte
@@ -561,14 +539,6 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
       <textarea id="notiz-zuschlag"></textarea>
       <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
     </div>
-    <div class="notiz-zeile nur-angemeldet">
-      <label for="zuschlag-notiz-fuell-feld">Satz für die KI — sie schreibt daraus eine kurze Notiz in das Feld oben</label>
-      <input type="text" id="zuschlag-notiz-fuell-feld" maxlength="300">
-      <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
-    </div>
-    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-notiz-fuell-knopf"
-      onclick="kiAusfuellen('zuschlag','notiz')">🤖 Mit KI ausfüllen</button>
-    <span class="speicher-hinweis" id="zuschlag-notiz-fuell-hinweis" aria-live="polite"></span>
     <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-notiz-knopf" onclick="notizMerken('zuschlag')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="zuschlag-notiz-hinweis" aria-live="polite"></span>
     <p class="hinweis nur-ohne-anmeldung">Notizen merken und abhaken kannst du,
@@ -607,26 +577,6 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </details>
   </div>
 
-  <div class="karte">
-    <h3>Mit KI prüfen</h3>
-    <p class="hinweis">Schreibe deine Antwort auf die Prüfungsaufgabe hier in das
-    große Feld — die KI liest sie und sagt kurz, was gut ist und was fehlt.</p>
-    <!-- Nur angemeldet (Hausregel): Zähler und Prüfung gibt es nur für
-         Angemeldete — der Server prüft den Ausweis noch einmal selbst. -->
-    <div class="notiz-zeile nur-angemeldet">
-      <label for="zuschlag-ki-mit-feld">Deine Antwort auf die Prüfungsaufgabe (mehrzeilig möglich)</label>
-      <textarea id="zuschlag-ki-mit-feld" maxlength="2000"></textarea>
-      <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
-    </div>
-    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-ki-mit-knopf"
-      onclick="kiMitPruefen('zuschlag')">🤖 Mit KI prüfen</button>
-    <span class="speicher-hinweis" id="zuschlag-ki-mit-hinweis" aria-live="polite"></span>
-    <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
-    Ollama Cloud, eine Firma aus den USA. Schreib keine Namen, Mail-Adressen oder
-    anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
-    <div class="bewertung nur-angemeldet" id="zuschlag-ki-mit-antwort"></div>
-    <p class="hinweis nur-angemeldet" id="zuschlag-ki-mit-rest" aria-live="polite"></p>
-  </div>
 
   <div class="karte">
     <!-- Seit 27.12.2026 Aufklapper: Die Übungsstände sind die Geschichte
@@ -1027,25 +977,6 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
   </div>
 
   <div class="karte">
-    <h3>Mit KI ausfüllen</h3>
-    <p class="hinweis">Schreibe deine Zahlen und Antwortteile in einem Satz auf —
-    die KI verteilt sie auf die Felder der Teilaufgaben a) bis d). Du prüfst die
-    Felder danach selbst; gespeichert wird erst, wenn du selbst prüfst oder
-    speicherst.</p>
-    <div class="notiz-zeile nur-angemeldet">
-      <label for="deckung-fuell-feld">Deine Antwort als Satz (mehrzeilig möglich)</label>
-      <textarea id="deckung-fuell-feld" maxlength="2000"></textarea>
-      <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
-    </div>
-    <button class="btn zweit nur-angemeldet" type="button" id="deckung-fuell-knopf"
-      onclick="kiAusfuellen('deckung','antworten')">🤖 Mit KI ausfüllen</button>
-    <span class="speicher-hinweis" id="deckung-fuell-status" aria-live="polite"></span>
-    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt nur diesen Satz
-    und die Feld-Beschriften. Schreib keine Namen oder Mail-Adressen hinein.
-    Antworten können falsch sein — prüfe jedes Feld.</p>
-  </div>
-
-  <div class="karte">
     <h3>Meine Notiz zu dieser Aufgabe</h3>
     <p class="hinweis">Deine eigenen Gedanken zu dieser Aufgabe — zum Beispiel, was
     du nochmal üben willst. Die Notiz bleibt bei deinen Übungsständen gespeichert.</p>
@@ -1054,14 +985,6 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
       <textarea id="notiz-deckung"></textarea>
       <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
     </div>
-    <div class="notiz-zeile nur-angemeldet">
-      <label for="deckung-notiz-fuell-feld">Satz für die KI — sie schreibt daraus eine kurze Notiz in das Feld oben</label>
-      <input type="text" id="deckung-notiz-fuell-feld" maxlength="300">
-      <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
-    </div>
-    <button class="btn zweit nur-angemeldet" type="button" id="deckung-notiz-fuell-knopf"
-      onclick="kiAusfuellen('deckung','notiz')">🤖 Mit KI ausfüllen</button>
-    <span class="speicher-hinweis" id="deckung-notiz-fuell-hinweis" aria-live="polite"></span>
     <button class="btn zweit nur-angemeldet" type="button" id="deckung-notiz-knopf" onclick="notizMerken('deckung')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="deckung-notiz-hinweis" aria-live="polite"></span>
     <p class="hinweis nur-ohne-anmeldung">Notizen merken und abhaken kannst du,
@@ -1098,26 +1021,6 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     </details>
   </div>
 
-  <div class="karte">
-    <h3>Mit KI prüfen</h3>
-    <p class="hinweis">Schreibe deine Antwort auf die Prüfungsaufgabe hier in das
-    große Feld — die KI liest sie und sagt kurz, was gut ist und was fehlt.</p>
-    <!-- Nur angemeldet (Hausregel): Zähler und Prüfung gibt es nur für
-         Angemeldete — der Server prüft den Ausweis noch einmal selbst. -->
-    <div class="notiz-zeile nur-angemeldet">
-      <label for="deckung-ki-mit-feld">Deine Antwort auf die Prüfungsaufgabe (mehrzeilig möglich)</label>
-      <textarea id="deckung-ki-mit-feld" maxlength="2000"></textarea>
-      <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
-    </div>
-    <button class="btn zweit nur-angemeldet" type="button" id="deckung-ki-mit-knopf"
-      onclick="kiMitPruefen('deckung')">🤖 Mit KI prüfen</button>
-    <span class="speicher-hinweis" id="deckung-ki-mit-hinweis" aria-live="polite"></span>
-    <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
-    Ollama Cloud, eine Firma aus den USA. Schreib keine Namen, Mail-Adressen oder
-    anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
-    <div class="bewertung nur-angemeldet" id="deckung-ki-mit-antwort"></div>
-    <p class="hinweis nur-angemeldet" id="deckung-ki-mit-rest" aria-live="polite"></p>
-  </div>
 
   <div class="karte">
     <!-- Seit 27.12.2026 Aufklapper: Die Übungsstände sind die Geschichte
@@ -1482,25 +1385,6 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
   </div>
 
   <div class="karte">
-    <h3>Mit KI ausfüllen</h3>
-    <p class="hinweis">Schreibe deine Zahlen und Antwortteile in einem Satz auf —
-    die KI verteilt sie auf die Felder der Teilaufgaben a) bis d). Du prüfst die
-    Felder danach selbst; gespeichert wird erst, wenn du selbst prüfst oder
-    speicherst.</p>
-    <div class="notiz-zeile nur-angemeldet">
-      <label for="breakeven-fuell-feld">Deine Antwort als Satz (mehrzeilig möglich)</label>
-      <textarea id="breakeven-fuell-feld" maxlength="2000"></textarea>
-      <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
-    </div>
-    <button class="btn zweit nur-angemeldet" type="button" id="breakeven-fuell-knopf"
-      onclick="kiAusfuellen('breakeven','antworten')">🤖 Mit KI ausfüllen</button>
-    <span class="speicher-hinweis" id="breakeven-fuell-status" aria-live="polite"></span>
-    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt nur diesen Satz
-    und die Feld-Beschriften. Schreib keine Namen oder Mail-Adressen hinein.
-    Antworten können falsch sein — prüfe jedes Feld.</p>
-  </div>
-
-  <div class="karte">
     <h3>Meine Notiz zu dieser Aufgabe</h3>
     <p class="hinweis">Deine eigenen Gedanken zu dieser Aufgabe — zum Beispiel, was
     du nochmal üben willst. Die Notiz bleibt bei deinen Übungsständen gespeichert.</p>
@@ -1509,14 +1393,6 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
       <textarea id="notiz-breakeven"></textarea>
       <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
     </div>
-    <div class="notiz-zeile nur-angemeldet">
-      <label for="breakeven-notiz-fuell-feld">Satz für die KI — sie schreibt daraus eine kurze Notiz in das Feld oben</label>
-      <input type="text" id="breakeven-notiz-fuell-feld" maxlength="300">
-      <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
-    </div>
-    <button class="btn zweit nur-angemeldet" type="button" id="breakeven-notiz-fuell-knopf"
-      onclick="kiAusfuellen('breakeven','notiz')">🤖 Mit KI ausfüllen</button>
-    <span class="speicher-hinweis" id="breakeven-notiz-fuell-hinweis" aria-live="polite"></span>
     <button class="btn zweit nur-angemeldet" type="button" id="breakeven-notiz-knopf" onclick="notizMerken('breakeven')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="breakeven-notiz-hinweis" aria-live="polite"></span>
     <p class="hinweis nur-ohne-anmeldung">Notizen merken und abhaken kannst du,
@@ -1553,26 +1429,6 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     </details>
   </div>
 
-  <div class="karte">
-    <h3>Mit KI prüfen</h3>
-    <p class="hinweis">Schreibe deine Antwort auf die Prüfungsaufgabe hier in das
-    große Feld — die KI liest sie und sagt kurz, was gut ist und was fehlt.</p>
-    <!-- Nur angemeldet (Hausregel): Zähler und Prüfung gibt es nur für
-         Angemeldete — der Server prüft den Ausweis noch einmal selbst. -->
-    <div class="notiz-zeile nur-angemeldet">
-      <label for="breakeven-ki-mit-feld">Deine Antwort auf die Prüfungsaufgabe (mehrzeilig möglich)</label>
-      <textarea id="breakeven-ki-mit-feld" maxlength="2000"></textarea>
-      <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
-    </div>
-    <button class="btn zweit nur-angemeldet" type="button" id="breakeven-ki-mit-knopf"
-      onclick="kiMitPruefen('breakeven')">🤖 Mit KI prüfen</button>
-    <span class="speicher-hinweis" id="breakeven-ki-mit-hinweis" aria-live="polite"></span>
-    <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
-    Ollama Cloud, eine Firma aus den USA. Schreib keine Namen, Mail-Adressen oder
-    anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
-    <div class="bewertung nur-angemeldet" id="breakeven-ki-mit-antwort"></div>
-    <p class="hinweis nur-angemeldet" id="breakeven-ki-mit-rest" aria-live="polite"></p>
-  </div>
 
   <div class="karte">
     <!-- Seit 27.12.2026 Aufklapper: Die Übungsstände sind die Geschichte
@@ -1933,25 +1789,6 @@ Summe der Barwerte aller Rückflüsse  −  Anfangs-Auszahlung  =  Kapitalwert</
   </div>
 
   <div class="karte">
-    <h3>Mit KI ausfüllen</h3>
-    <p class="hinweis">Schreibe deine Zahlen und Antwortteile in einem Satz auf —
-    die KI verteilt sie auf die Felder der Teilaufgaben a) bis d). Du prüfst die
-    Felder danach selbst; gespeichert wird erst, wenn du selbst prüfst oder
-    speicherst.</p>
-    <div class="notiz-zeile nur-angemeldet">
-      <label for="invest-fuell-feld">Deine Antwort als Satz (mehrzeilig möglich)</label>
-      <textarea id="invest-fuell-feld" maxlength="2000"></textarea>
-      <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
-    </div>
-    <button class="btn zweit nur-angemeldet" type="button" id="invest-fuell-knopf"
-      onclick="kiAusfuellen('invest','antworten')">🤖 Mit KI ausfüllen</button>
-    <span class="speicher-hinweis" id="invest-fuell-status" aria-live="polite"></span>
-    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt nur diesen Satz
-    und die Feld-Beschriften. Schreib keine Namen oder Mail-Adressen hinein.
-    Antworten können falsch sein — prüfe jedes Feld.</p>
-  </div>
-
-  <div class="karte">
     <h3>Meine Notiz zu dieser Aufgabe</h3>
     <p class="hinweis">Deine eigenen Gedanken zu dieser Aufgabe — zum Beispiel, was
     du nochmal üben willst. Die Notiz bleibt bei deinen Übungsständen gespeichert.</p>
@@ -1960,14 +1797,6 @@ Summe der Barwerte aller Rückflüsse  −  Anfangs-Auszahlung  =  Kapitalwert</
       <textarea id="notiz-invest"></textarea>
       <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
     </div>
-    <div class="notiz-zeile nur-angemeldet">
-      <label for="invest-notiz-fuell-feld">Satz für die KI — sie schreibt daraus eine kurze Notiz in das Feld oben</label>
-      <input type="text" id="invest-notiz-fuell-feld" maxlength="300">
-      <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
-    </div>
-    <button class="btn zweit nur-angemeldet" type="button" id="invest-notiz-fuell-knopf"
-      onclick="kiAusfuellen('invest','notiz')">🤖 Mit KI ausfüllen</button>
-    <span class="speicher-hinweis" id="invest-notiz-fuell-hinweis" aria-live="polite"></span>
     <button class="btn zweit nur-angemeldet" type="button" id="invest-notiz-knopf" onclick="notizMerken('invest')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="invest-notiz-hinweis" aria-live="polite"></span>
     <p class="hinweis nur-ohne-anmeldung">Notizen merken und abhaken kannst du,
@@ -2001,24 +1830,6 @@ Summe der Barwerte aller Rückflüsse  −  Anfangs-Auszahlung  =  Kapitalwert</
     </details>
   </div>
 
-  <div class="karte">
-    <h3>Mit KI prüfen</h3>
-    <p class="hinweis">Schreibe deine Antwort auf die Prüfungsaufgabe hier in das
-    große Feld — die KI liest sie und sagt kurz, was gut ist und was fehlt.</p>
-    <div class="notiz-zeile nur-angemeldet">
-      <label for="invest-ki-mit-feld">Deine Antwort auf die Prüfungsaufgabe (mehrzeilig möglich)</label>
-      <textarea id="invest-ki-mit-feld" maxlength="2000"></textarea>
-      <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
-    </div>
-    <button class="btn zweit nur-angemeldet" type="button" id="invest-ki-mit-knopf"
-      onclick="kiMitPruefen('invest')">🤖 Mit KI prüfen</button>
-    <span class="speicher-hinweis" id="invest-ki-mit-hinweis" aria-live="polite"></span>
-    <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
-    Ollama Cloud, eine Firma aus den USA. Schreib keine Namen, Mail-Adressen oder
-    anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
-    <div class="bewertung nur-angemeldet" id="invest-ki-mit-antwort"></div>
-    <p class="hinweis nur-angemeldet" id="invest-ki-mit-rest" aria-live="polite"></p>
-  </div>
 
   <div class="karte">
     <!-- Seit 27.12.2026 Aufklapper: Die Übungsstände sind die Geschichte
@@ -2375,25 +2186,6 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
   </div>
 
   <div class="karte">
-    <h3>Mit KI ausfüllen</h3>
-    <p class="hinweis">Schreibe deine Zahlen und Antwortteile in einem Satz auf —
-    die KI verteilt sie auf die Felder der Teilaufgaben a) bis d). Du prüfst die
-    Felder danach selbst; gespeichert wird erst, wenn du selbst prüfst oder
-    speicherst.</p>
-    <div class="notiz-zeile nur-angemeldet">
-      <label for="material-fuell-feld">Deine Antwort als Satz (mehrzeilig möglich)</label>
-      <textarea id="material-fuell-feld" maxlength="2000"></textarea>
-      <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
-    </div>
-    <button class="btn zweit nur-angemeldet" type="button" id="material-fuell-knopf"
-      onclick="kiAusfuellen('material','antworten')">🤖 Mit KI ausfüllen</button>
-    <span class="speicher-hinweis" id="material-fuell-status" aria-live="polite"></span>
-    <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt nur diesen Satz
-    und die Feld-Beschriften. Schreib keine Namen oder Mail-Adressen hinein.
-    Antworten können falsch sein — prüfe jedes Feld.</p>
-  </div>
-
-  <div class="karte">
     <h3>Meine Notiz zu dieser Aufgabe</h3>
     <p class="hinweis">Deine eigenen Gedanken zu dieser Aufgabe — zum Beispiel, was
     du nochmal üben willst. Die Notiz bleibt bei deinen Übungsständen gespeichert.</p>
@@ -2402,14 +2194,6 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
       <textarea id="notiz-material"></textarea>
       <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
     </div>
-    <div class="notiz-zeile nur-angemeldet">
-      <label for="material-notiz-fuell-feld">Satz für die KI — sie schreibt daraus eine kurze Notiz in das Feld oben</label>
-      <input type="text" id="material-notiz-fuell-feld" maxlength="300">
-      <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
-    </div>
-    <button class="btn zweit nur-angemeldet" type="button" id="material-notiz-fuell-knopf"
-      onclick="kiAusfuellen('material','notiz')">🤖 Mit KI ausfüllen</button>
-    <span class="speicher-hinweis" id="material-notiz-fuell-hinweis" aria-live="polite"></span>
     <button class="btn zweit nur-angemeldet" type="button" id="material-notiz-knopf" onclick="notizMerken('material')">✓ Notiz merken</button>
     <span class="speicher-hinweis" id="material-notiz-hinweis" aria-live="polite"></span>
     <p class="hinweis nur-ohne-anmeldung">Notizen merken und abhaken kannst du,
@@ -2443,24 +2227,6 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
     </details>
   </div>
 
-  <div class="karte">
-    <h3>Mit KI prüfen</h3>
-    <p class="hinweis">Schreibe deine Antwort auf die Prüfungsaufgabe hier in das
-    große Feld — die KI liest sie und sagt kurz, was gut ist und was fehlt.</p>
-    <div class="notiz-zeile nur-angemeldet">
-      <label for="material-ki-mit-feld">Deine Antwort auf die Prüfungsaufgabe (mehrzeilig möglich)</label>
-      <textarea id="material-ki-mit-feld" maxlength="2000"></textarea>
-      <p class="hinweis">Tipp: Du kannst auch sprechen. Am Handy mit dem Mikrofon auf der Tastatur, am Windows-PC mit Windows-Taste und H, am Mac mit der Mikrofon-Taste.</p>
-    </div>
-    <button class="btn zweit nur-angemeldet" type="button" id="material-ki-mit-knopf"
-      onclick="kiMitPruefen('material')">🤖 Mit KI prüfen</button>
-    <span class="speicher-hinweis" id="material-ki-mit-hinweis" aria-live="polite"></span>
-    <p class="hinweis nur-angemeldet">Die KI bekommt nur, was du hier eingibst. Es geht an
-    Ollama Cloud, eine Firma aus den USA. Schreib keine Namen, Mail-Adressen oder
-    anderen persönlichen Daten hinein. Antworten können falsch sein.</p>
-    <div class="bewertung nur-angemeldet" id="material-ki-mit-antwort"></div>
-    <p class="hinweis nur-angemeldet" id="material-ki-mit-rest" aria-live="polite"></p>
-  </div>
 
   <div class="karte">
     <!-- Seit 27.12.2026 Aufklapper: Die Übungsstände sind die Geschichte
@@ -3860,7 +3626,7 @@ function kiAusfuellen(thema, ziel){
   var notizArt = (ziel === 'notiz');
   var feldId = notizArt ? thema + '-notiz-fuell-feld' : thema + '-fuell-feld';
   var statusId = notizArt ? thema + '-notiz-fuell-hinweis' : thema + '-fuell-status';
-  var knopf = document.getElementById(thema + (notizArt ? '-notiz-fuell-knopf' : '-fuell-knopf'));
+  var knopf = document.getElementById(thema + '-notiz-fuell-knopf');
   var feld = document.getElementById(feldId);
   if (!angemeldet || !db || !feld || !knopf) return;
   if (KI_MIT_LAEUFT[schluss]) return;   /* nur eine Anfrage zugleich */
@@ -3872,7 +3638,11 @@ function kiAusfuellen(thema, ziel){
   }
   /* Nur die Felder dieses Themas (bzw. die eine Notiz) dürfen gefüllt
      werden; die Liste reist mit, damit der Server sie für die KI und
-     für die Prüfung benutzen kann. */
+     für die Prüfung benutzen kann. (Die große Karte „Mit KI ausfüllen"
+     über den Antwort-Feldern ist seit dem 31.12.2026 entfernt —
+     aufgerufen wird der Knopf nur noch mit ziel 'notiz'; der Zweig
+     für die Antwort-Felder bleibt als Schutz, falls ein alter Aufruf
+     doch einmal ankommt.) */
   var liste = notizArt
     ? [{ name: 'notiz', text: 'Deine Notiz zu dieser Aufgabe — kurz gefasst' }]
     : kiFelderListe(thema);
@@ -4262,7 +4032,7 @@ function fotoAuswerten(){
   })
   .then(function(erg){
     if (erg && erg.felder){
-      fotoFormularFuellen(erg.felder);
+      fotoFormularFuellen(erg.felder, erg.leerGrund);
     } else {
       fotoKiBox((erg && erg.fehlerAnzeige) || 'Keine Verbindung. Versuch es gleich noch einmal.', true);
     }
@@ -4281,15 +4051,33 @@ function fotoAuswerten(){
    Wert in seinem Feld des Formulars für einen neuen Eintrag — nur mit
    .value, nichts wird gespeichert (das tut erst „✓ Notiz merken",
    wie bisher mit den Hausregeln). Für ein Feld ohne passende Stelle
-   im Formular sagt die App es — sie erfindet nichts. */
-function fotoFormularFuellen(felder){
+   im Formular sagt die App es — sie erfindet nichts.
+
+   Seit dem 31.12.2026 bekommt die Funktion dazu die Gründe für leere
+   Felder (aus fotoLeerGrund, mitgeliefert vom Server): „abgeschnitten"
+   heißt, die Antwort der KI war zu lang und das Feld ist verloren —
+   die App sagt es und rät zur erneuten Auswertung; „leer-erlaubt"
+   heißt, das Feld ist absichtlich leer (nichts zu korrigieren). Vorher
+   sah beides gleich aus: ein stumm leeres Feld (Wunsch 31.12.2026). */
+function fotoFormularFuellen(felder, leerGrund){
   var box = document.getElementById('zuschlag-foto-ki-antwort');
   var hinweis = 'Von der KI ausgefüllt. Bitte prüfen.';
   var angesehen = 0;
   var ohneStelle = [];
+  var abgeschnitten = [];
+  var leerErlaubt = [];
   FOTO_FELD_ZIELE.forEach(function(teil){
     var wert = felder[teil.name];
-    if (typeof wert !== 'string' || wert === '') return;
+    if (typeof wert !== 'string' || wert === ''){
+      /* Leer geblieben — warum? Der Grund kommt vom Server
+         (fotoLeerGrund); ohne ihn bleibt das Feld stumm leer wie
+         bisher (zum Beispiel beim Entwurf aus dem sessionStorage,
+         der gar keine Gründe mitbringt). */
+      var grund = (leerGrund && leerGrund[teil.name]) || '';
+      if (grund === 'abgeschnitten') abgeschnitten.push(teil.ziel);
+      else if (grund === 'leer-erlaubt') leerErlaubt.push(teil.ziel);
+      return;
+    }
     var zielFeld = document.getElementById(teil.ziel);
     if (!zielFeld){
       ohneStelle.push(teil.name);
@@ -4300,12 +4088,22 @@ function fotoFormularFuellen(felder){
   });
   /* Der Antwort-Kasten zeigt den Hinweis und — falls ein Feld keine
      Stelle im Formular hatte — welche Felder das sind (Feld-Namen,
-     keine Foto-Inhalte). */
-  var text = hinweis + (ohneStelle.length
-    ? ' Keine Stelle im Formular für: ' + ohneStelle.join(', ') + '.'
-    : '');
+     keine Foto-Inhalte). Ein abgeschnittenes Feld bekommt den Rat,
+     es erneut zu versuchen; ein absichtlich leeres Feld bekommt die
+     Erklärung, warum es leer ist. */
+  var texte = [hinweis];
+  if (abgeschnitten.length){
+    texte.push('Die Antwort der KI war zu lang und wurde abgeschnitten — das Feld „' +
+      abschnittNamen(abgeschnitten) + '“ ist darum leer. Tippe auf „🤖 Foto auswerten“, um es erneut zu versuchen.');
+  }
+  if (leerErlaubt.length){
+    texte.push('„' + abschnittNamen(leerErlaubt) + '“ ist leer, weil die KI nichts zu korrigieren fand — deine Lösung war in Ordnung.');
+  }
+  if (ohneStelle.length){
+    texte.push('Keine Stelle im Formular für: ' + ohneStelle.join(', ') + '.');
+  }
   if (box){
-    box.textContent = text;
+    box.textContent = texte.join(' ');
     box.classList.add('sichtbar');
     box.style.borderColor = '';
   }
@@ -4313,6 +4111,19 @@ function fotoFormularFuellen(felder){
      gleich mit gesichert — die KI füllt die Felder ohne Tippen, darum
      kommt hier kein input-Ereignis vorbei. */
   if (angesehen > 0) fotoEntwurfSichern();
+}
+
+/* Aus den Feld-Orten (notiz-foto-…) die lesbaren Feld-Namen machen —
+   die Namen, wie sie auch neben den Feldern stehen. Mehrere Namen
+   trennt ein Komma („…", „…"). */
+function abschnittNamen(orte){
+  var namen = {
+    'notiz-foto-lesen': 'Was die KI liest',
+    'notiz-foto-analysieren': 'Welcher Rechenweg steckt darin',
+    'notiz-foto-fehler': 'Wo stimmt etwas nicht',
+    'notiz-foto-korrektur': 'Wie es richtig geht'
+  };
+  return orte.map(function(ort){ return namen[ort] || ort; }).join('", „');
 }
 
 /* ---------- Entwurf der Foto-Felder sichern (Fehler 27.12.2026) ----------
@@ -5176,10 +4987,12 @@ document.querySelectorAll('.antwort-zeile input, .antwort-zeile textarea').forEa
   feld.addEventListener('input', function(){ speichern(thema); });
 });
 
-/* Tippt die Person in ein Ausfüll-Feld („Mit KI ausfüllen"), verschwindet
-   die alte Meldung am Block sofort — sie soll nie neben Inhalt stehen
-   bleiben, der längst im Feld liegt. */
-[['-fuell-feld','-fuell-status'],['-notiz-fuell-feld','-notiz-fuell-hinweis']]
+/* Tippt die Person in das Ausfüll-Feld der Notiz („Mit KI ausfüllen"),
+   verschwindet die alte Meldung am Block sofort — sie soll nie neben
+   Inhalt stehen bleiben, der längst im Feld liegt. (Die große Karte
+   „Mit KI ausfüllen" über den Antwort-Feldern ist seit dem 31.12.2026
+   entfernt — ihr Paar entfällt.) */
+[['-notiz-fuell-feld','-notiz-fuell-hinweis']]
   .forEach(function(paare){
     ['zuschlag','deckung','breakeven','invest','material'].forEach(function(thema){
       var feld = document.getElementById(thema + paare[0]);
@@ -5281,15 +5094,9 @@ function ansichtLeeren(thema){
      Größen-Zeile, Wegwerf-Knopf und Meldung — das Foto lebt nur im
      Arbeitsspeicher und wird nirgends gespeichert. */
   if (thema === 'zuschlag') fotoBereichLeeren();
-  /* Auch die Ausfüll-Hilfen leeren: Satz-Felder und kleine Nachrichten. */
-  var fuellFeld = document.getElementById(thema + '-fuell-feld');
-  if (fuellFeld) fuellFeld.value = '';
-  var fuellStatus = document.getElementById(thema + '-fuell-status');
-  if (fuellStatus){
-    fuellStatus.classList.remove('sichtbar');
-    fuellStatus.textContent = '';
-    fuellStatus.style.color = '';
-  }
+  /* Auch die Ausfüll-Hilfe im Notiz-Bereich leeren: Satz-Feld und
+     kleine Nachricht (die große Karte „Mit KI ausfüllen" ist seit dem
+     31.12.2026 entfernt — nur das Notiz-Ausfüllen bleibt). */
   var notizFuellFeld = document.getElementById(thema + '-notiz-fuell-feld');
   if (notizFuellFeld) notizFuellFeld.value = '';
   var notizFuellHinweis = document.getElementById(thema + '-notiz-fuell-hinweis');

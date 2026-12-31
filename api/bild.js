@@ -56,6 +56,8 @@ const FOTO_SYSTEM_PROMPT =
   'Antworte ausschließlich mit einem JSON-Objekt mit genau diesen vier Feldern: ' +
   'lesen (was steht auf dem Foto?), analysieren (welcher Rechenweg steckt darin?), ' +
   'fehleraufzeigen (wo stimmt etwas nicht?), korrekturvorschlag (wie geht es richtig?). ' +
+  'Das Feld korrekturvorschlag bleibt NUR leer, wenn wirklich nichts zu korrigieren ist — ' +
+  'schreibe dann hinein: "Alles richtig, nichts zu korrigieren." ' +
   'Was du nicht sicher ablesen kannst, lässt du leer (""). Du rätst nichts. ' +
   'Jeder Wert ist ein kurzer Text auf Deutsch, per Du, ohne Einleitung und ohne Markdown. ' +
   'Zahlen schreibst du mit Punkt statt Komma (zum Beispiel 168.00 statt 168,00). ' +
@@ -67,7 +69,7 @@ const FOTO_SYSTEM_PROMPT =
   'Antwort: {"lesen":"MEK 100, Material-GK 50, also 50 %",' +
   '"analysieren":"Materialgemeinkostenzuschlagssatz = 50 / 100 × 100 = 50",' +
   '"fehleraufzeigen":"Der Rechenweg stimmt, das Ergebnis 50 % ist richtig.",' +
-  '"korrekturvorschlag":""}. Das Feld korrekturvorschlag bleibt leer, weil nichts zu korrigieren ist.';
+  '"korrekturvorschlag":"Alles richtig, nichts zu korrigieren."}.';
 
 /* Der Antwort-Text der KI: message.content als Zeichenkette oder als
    Liste von Text-Teilen. Das Fach Nachdenken wird nie gelesen. */
@@ -166,6 +168,46 @@ function fotoFelderAusAntwort(text) {
     if (wert !== '') hatText = true;
   });
   return hatText ? formular : null;
+}
+
+/* ---------- Warum ist ein Feld leer geblieben? ----------
+   (fotoLeerGrund in logik.js, hier als Kopie — siehe oben.) Derselbe
+   Grund wie dort: Das vierte Feld blieb einmal abgeschnitten und einmal
+   absichtlich leer — beides sah für die Nutzerin gleich aus. Der Server
+   liefert zu jedem leeren Feld den Grund mit („abgeschnitten" oder
+   „leer-erlaubt"), damit die App ihn zeigen kann. */
+const FOTO_ABSCHNITT_MUSTER = {};
+FELD_NAMEN.forEach((name) => {
+  FOTO_ABSCHNITT_MUSTER[name] = [name].concat(FELD_ALIAS[name] || [])
+    .map((n) => new RegExp('"' + n + '"\\s*:\\s*'));
+});
+
+function fotoLeerGrund(text) {
+  const leer = {};
+  if (!text || typeof text !== 'string') return leer;
+  const roh = jsonAusText(text);
+  const vollstaendig = !!roh;
+  let quelle = roh;
+  if (!quelle) {
+    const beschnitten = text.lastIndexOf('{');
+    if (beschnitten === -1) return leer;
+    quelle = fotoPaareAusBeschnittenemText(text.slice(beschnitten));
+  }
+  if (!quelle) return leer;
+  FELD_NAMEN.forEach((name) => {
+    const kandidaten = [name].concat(FELD_ALIAS[name] || []);
+    for (let i = 0; i < kandidaten.length; i++) {
+      const rohWert = quelle[kandidaten[i]];
+      if (typeof rohWert === 'string' && rohWert.trim() !== '') return;
+    }
+    if (vollstaendig) {
+      leer[name] = 'leer-erlaubt';
+      return;
+    }
+    const anfangDa = FOTO_ABSCHNITT_MUSTER[name].some((muster) => muster.test(text.slice(text.lastIndexOf('{'))));
+    if (anfangDa) leer[name] = 'abgeschnitten';
+  });
+  return leer;
 }
 
 /* Liest den Anfrage-Körper als Text und macht daraus ein JS-Ding. */
@@ -328,7 +370,7 @@ module.exports = async (req, res) => {
       ],
       options: {
         temperature: 0.2,
-        num_predict: 400,
+        num_predict: 800,   /* seit 31.12.2026: 400 schnitten das vierte Feld (korrekturvorschlag) gern ab */
       },
       response_format: { type: 'json_object' },
     });
@@ -391,8 +433,10 @@ module.exports = async (req, res) => {
       return;
     }
 
-    /* Zurück geht nur das geprüfte Formular — kein Foto, kein Ausweis. */
-    res.status(200).json({ felder: felder });
+    /* Zurück geht nur das geprüfte Formular — kein Foto, kein Ausweis.
+       Zu jedem leer gebliebenen Feld kommt der Grund mit (seit
+       31.12.2026), damit die App zeigen kann, warum es leer ist. */
+    res.status(200).json({ felder: felder, leerGrund: fotoLeerGrund(inhalt) });
   } catch {
     console.log('Foto-Funktion-Status: unerwarteter Fehler');
     res.status(502).json({ fehler: 'Die Foto-Auswertung antwortet gerade nicht. Versuch es gleich noch einmal.' });

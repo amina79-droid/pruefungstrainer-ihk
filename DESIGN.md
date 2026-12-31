@@ -917,29 +917,22 @@ Zwischenablage, sonst nichts.
   „Kopieren nicht geklappt“ beim Fehlschlag — jeweils kurz, dann steht die
   alte Beschriftung wieder da.
 
-### Mit KI ausfüllen — die KI verteilt einen Satz auf die Felder (seit 10. Dezember 2026)
+### Mit KI ausfüllen — die KI schreibt eine kurze Notiz (seit 10.12.2026, verschlankt 31.12.2026)
 
-Zwei neue Blöcke, je Thema einer: Die Person schreibt ihre Angaben **in einen
-Satz**, die KI (Helfer-Art `felder`, `/api/ki`) liefert ein geprüftes
-JSON-Objekt, und die App setzt die Werte **nur mit `.value`** in die Felder.
-Es wird **nichts von selbst gespeichert** — die Person prüft die Felder und
-klickt selbst auf „Teil prüfen“ bzw. „Notiz merken“.
+**Seit dem 31.12.2026 gibt es nur noch den kleinen Block im Notizbereich**
+(Wunsch der Nutzerin: „Das ist einfach ein Feld, das da hineingepresst wurde“
+— die große Karte über den Antwort-Feldern, die einen Satz auf die Felder
+a) bis d) verteilte, ist in allen fünf Themen entfernt; die Antwort-Felder
+füllt man direkt aus, daran hat die KI nichts mehr zu verteilen).
+
+Der verbleibende Block: Die Person schreibt einen Satz, die KI
+(Helfer-Art `felder`, `/api/ki`) liefert ein geprüftes JSON-Objekt, und die
+App setzt den Wert **nur mit `.value`** in das Notiz-Feld. Es wird
+**nichts von selbst gespeichert** — die Person prüft den Text und klickt
+selbst auf „Notiz merken“.
 
 ```
-Block 1 — (seit 28.12.2026) NACH der Bewertungs-Karte, vor der Notiz-Karte
-          (Wunsch: „Ich muss erstmal wissen, was für eine Aufgabe zu
-          lösen ist" — die Aufgabe kommt zuerst, die Helfer darunter):
-[ Mit KI ausfüllen ]
-Schreib deine Zahlen und Antwortteile in einen Satz …   ← Hinweis (.hinweis)
-[ Feld mit Beschriftung oben ]                          ← mehrzeilig
-                                                          (.notiz-zeile), nur angemeldet
-[ 🤖 Mit KI ausfüllen ]                                  ← Neben-Knopf (.btn zweit),
-                                                          nur angemeldet
-✓ 4 Felder ausgefüllt …                                  ← Status (.speicher-hinweis)
-Die KI bekommt nur diesen Satz … „                       ← Hinweis (.hinweis),
-                                                          nur angemeldet
-
-Block 2 — im Notizbereich über dem „✓ Notiz merken“-Knopf:
+Block — im Notizbereich über dem „✓ Notiz merken“-Knopf:
 [ Satz für die KI — sie schreibt daraus eine kurze Notiz … ]  ← einzeilig
                                                                (.notiz-zeile), nur angemeldet
 [ 🤖 Mit KI ausfüllen ]  ✓ 1 Feld ausgefüllt …                ← Neben-Knopf + Status
@@ -970,8 +963,8 @@ Block 2 — im Notizbereich über dem „✓ Notiz merken“-Knopf:
   „Bitte gib zuerst etwas ein.“-Meldung blieb stehen, obwohl Text im Feld
   lag). Der Satz im Ausfüll-Feld bleibt stehen und wird nie selbst
   geleert — nur „Alles zurücksetzen“ leert die Blöcke mit der Ansicht.
-- Beide Blöcke und beide Knöpfe sind nur angemeldet sichtbar (Hausregel);
-  das Satzfeld der KI-Karte bleibt unberührt.
+- Der Block und sein Knopf sind nur angemeldet sichtbar (Hausregel);
+  das Satzfeld bleibt unberührt.
 
 ### Meine Einträge zusammenfassen (seit 10. Dezember 2026)
 
@@ -1072,10 +1065,10 @@ Noch 19 von 50 Anfragen frei                  ← (.hinweis, Rest vom KI-Limit)
 
 Ein Neben-Knopf **„📷 Foto wählen"** in einer eigenen Karte im Bearbeiten-Reiter
 des Themas Zuschlagskalkulation (der Versuch für die Idee aus SPEC.md
-Abschnitt 10 „Bilder und Stimme"). **Seit 28.12.2026 steht diese Karte — wie
-die Karte „Mit KI ausfüllen" in allen Themen — nach der Bewertungs-Karte und
-vor der Notiz-Karte:** erst die Aufgabe mit Teilaufgaben und Bewertung, dann
-die Helfer (Wunsch der Nutzerin, siehe „Mit KI ausfüllen"). Er läuft **nur im
+Abschnitt 10 „Bilder und Stimme"). **Seit 28.12.2026 steht diese Karte nach
+der Bewertungs-Karte und vor der Notiz-Karte** (seit 31.12.2026 ist sie dort
+allein — die Karte „Mit KI ausfüllen" ist an diesem Tag entfernt worden):
+erst die Aufgabe mit Teilaufgaben und Bewertung, dann die Helfer. Er läuft **nur im
 Browser** — noch ohne KI, ohne Server-Teil und ohne Speichern: Das gewählte
 Foto wird im Arbeitsspeicher verkleinert, als Vorschau gezeigt und
 nirgendwohin geschickt.
@@ -1091,7 +1084,8 @@ Aufgabe und Musterlösung (Urteil + Hinweis, höchstens vier Sätze) — das Fot
 selbst wird nicht beschrieben. Die Antwort kommt als geprüftes Formular
 (`{ felder: { … } }`) mit den vier Feldern **lesen, analysieren,
 fehleraufzeigen, korrekturvorschlag** zurück (Server-JSON-Zwangsformat,
-Werte je höchstens 200 Zeichen). Sie füllt die Felder des Formulars für
+Werte je höchstens 200 Zeichen, `num_predict` 800 — 400 schnitten das
+vierte Feld gern ab). Sie füllt die Felder des Formulars für
 einen neuen Eintrag (nur `.value`, nichts wird gespeichert) und zeigt in
 der zweiten `.bewertung`-Box den Hinweis „Von der KI ausgefüllt. Bitte
 prüfen." als reinen Text (`textContent`, nie innerHTML). Der Wartetext
@@ -1100,6 +1094,14 @@ Hinweis wörtlich: „Dein Foto geht zur Auswertung an Ollama Cloud. Diese
 App speichert es nicht. Ollama gibt an, Anfragen nur so lange zu behalten,
 wie es für die Beantwortung nötig ist. Bitte keine Fotos von anderen
 Menschen, Ausweisen oder Gesundheitsunterlagen."
+
+**Leere Felder mit Grund (seit 31.12.2026):** Bleibt ein Feld leer,
+sagt die App warum: Bei „abgeschnitten" (die Antwort der KI war zu
+lang) empfiehlt sie, auf „🤖 Foto auswerten" zu tippen und es erneut zu
+versuchen; bei „leer-erlaubt" erklärt sie, dass die KI nichts zu
+korrigieren fand. Der Server liefert dazu zu jedem leeren Feld den Grund
+mit (Funktion `fotoLeerGrund` in `logik.js` und als Kopie in
+`api/bild.js`, mit Tests in `tests/logik.test.js`).
 
 **Formular für einen neuen Eintrag (seit 27.12.2026):** Unter dem Hinweis
 steht die Überschrift „Von der KI ausgefüllt. Bitte prüfen." (`.hinweis`)

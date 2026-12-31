@@ -29,9 +29,10 @@ dasselbe Kontingent:
   Teilaufgaben gehören mit zum Übungsstand — schließt du die App und öffnest
   sie wieder, steht die Rückmeldung noch im Kasten. Fehler-Meldungen werden
   nie gemerkt; nach „Alles zurücksetzen" ist die Rückmeldung mit weg.
-- **Mit KI ausfüllen:** Die KI schlägt für das Antwortfeld einen Inhalt vor.
-  Gespeichert wird nichts von allein — die Person prüft den Vorschlag und
-  füllt ihn erst mit einem eigenen Klick in die Felder ein.
+- **Mit KI ausfüllen (Notiz):** Im Notiz-Bereich schreibt die KI aus einem
+  kurzen Satz eine fertige Notiz in das Notiz-Feld. Gespeichert wird nichts
+  von allein — die Person liest den Vorschlag und nimmt ihn erst mit einem
+  eigenen Klick („Notiz merken") auf.
 - **Meine Einträge zusammenfassen:** Die KI fasst die eigenen Notizen und den
   letzten Übungsstand zu einem Thema in wenigen Sätzen zusammen und schlägt
   am Ende passende Kategorien vor.

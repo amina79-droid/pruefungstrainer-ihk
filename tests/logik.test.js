@@ -1296,3 +1296,38 @@ test('fotoEntwurfLesen wirft Unlesbares und Leeres komplett weg (null)', async (
   assert.equal(fotoEntwurfLesen(undefined), null);
   assert.equal(fotoEntwurfLesen(5), null);
 });
+
+/* ================================================================
+   fotoLeerGrund — warum ein Foto-Feld leer geblieben ist
+   ================================================================
+   Hintergrund (Wunsch 31.12.2026): Das vierte Feld „Wie es richtig
+   geht" blieb bei der Nutzerin leer — einmal, weil die Antwort der KI
+   vor dem vierten Feld abgeschnitten wurde, und einmal, weil das Foto
+   richtig war und das Feld absichtlich leer bleibt (die KI erfindet
+   nichts). Beides sah für die Nutzerin gleich aus: kaputt. Die neue
+   Funktion sagt der App zu JEDEM leeren Feld den Grund — die App zeigt
+   ihn im Formular an, und die Nutzerin weiß, ob sie etwas tun muss. */
+
+test('fotoLeerGrund nennt für ein abgeschnittenes Feld den Grund abgeschnitten', async () => {
+  const { fotoLeerGrund } = await logikLaden;
+  const antwort = '{"lesen":"MEK 100","analysieren":"50 / 100 × 100 = 50","fehleraufzeigen":"stimmt","korrekturvorschlag":"Kein Korrekt';
+  const gruende = fotoLeerGrund(antwort);
+  assert.equal(gruende.korrekturvorschlag, 'abgeschnitten');
+  assert.equal(gruende.lesen, undefined);   /* volle Felder bekommen keinen Grund */
+});
+
+test('fotoLeerGrund nennt für ein leeres Feld im vollständigen JSON den Grund leer-erlaubt', async () => {
+  const { fotoLeerGrund } = await logikLaden;
+  const antwort = '{"lesen":"MEK 100","analysieren":"50 / 100 × 100 = 50","fehleraufzeigen":"Der Rechenweg stimmt, das Ergebnis ist richtig.","korrekturvorschlag":""}';
+  const gruende = fotoLeerGrund(antwort);
+  assert.equal(gruende.korrekturvorschlag, 'leer-erlaubt');
+  assert.equal(gruende.lesen, undefined);
+});
+
+test('fotoLeerGrund kennt nur die vier bekannten Felder und liefert sonst ein leeres Objekt', async () => {
+  const { fotoLeerGrund } = await logikLaden;
+  assert.deepEqual(fotoLeerGrund('{"lesen":"a","analysieren":"b","fehleraufzeigen":"c","korrekturvorschlag":"d"}'), {});
+  assert.deepEqual(fotoLeerGrund('Ich kann nichts erkennen.'), {});
+  assert.deepEqual(fotoLeerGrund(''), {});
+  assert.deepEqual(fotoLeerGrund(null), {});
+});

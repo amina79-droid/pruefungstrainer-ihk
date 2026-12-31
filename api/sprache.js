@@ -24,7 +24,7 @@ const SUPABASE_URL = 'https://evtuzvsghthtwetbozls.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_pBQ1CTsTZs8c07noJ9GdpA_U0VH32-H';
 
 const SPRACHE_URL = 'https://ollama.com/v1/audio/transcriptions';
-const MODELL = 'voxtral-mini-transcribe-3';     /* Sprach-Modell — steht nur hier; passt es nicht, ist dies die eine Zeile zum Ändern */
+const MODELL = 'gemma4:e2b';     /* Sprach-Modell (einzige mit Audio-Eingabe laut Doku docs.ollama.com/capabilities/audio) — steht nur hier; passt es nicht, ist dies die eine Zeile zum Ändern */
 const LIMITE = 50;                              /* Anfragen in 24 Stunden */
 const ZEITFENSTER_MS = 24 * 60 * 60 * 1000;     /* 24 Stunden in Millisekunden */
 const ABBRUCH_MS = 30000;                       /* nach 30 Sekunden abbrechen */

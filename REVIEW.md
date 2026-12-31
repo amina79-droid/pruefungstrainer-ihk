@@ -4,6 +4,50 @@ Neue Reviews kommen oben in die Datei. Die Spalte Entscheidung bleibt leer und w
 
 ---
 
+## Review vom 31.12.2026 — Bildbeschreibung vorschlagen (zweiter Knopf am Foto)
+
+**Änderung:** Neben „🤖 Foto auswerten" gibt es den neuen Knopf
+**„🖼 Bildbeschreibung vorschlagen"** (nur angemeldet). Die KI schreibt
+einen Alternativtext für das Foto: ein sachlicher Satz, höchstens 125
+Zeichen, ohne „Bild von" am Anfang, ohne Privatpersonen. Der Vorschlag
+steht in einem änderbaren Textfeld (maxlength 125) mit Hinweis und
+Kopier-Knopf; jede Änderung zieht sofort in den alt-Text des
+Vorschau-Bildchens. Auf dem Server (`api/bild.js`) unterscheidet ein
+neues Feld `art` die Wege: `"felder"` (alter Weg, unverändert, mit
+Aufgabe-Pflicht und JSON-Zwangsformat) und `"alttext"` (neu, ohne
+Aufgabe, eigener kurzer System-Prompt, 120 Token, kein JSON-Modus);
+jede andere Art → 400. Die Antwort wird nachbearbeitet (erste Zeile,
+Anführungszeichen weg, hart auf 125 gekürzt, leer → 502). Modell,
+System-Prompts und Längen stehen nur in `api/bild.js`; der Browser
+schickt nur Foto und `art`. Kein neuer Baustein, kein neuer Token.
+
+**Geprüft:**
+
+- `node --test`: **166 von 166 grün** (das Feature berührt logik.js
+  nicht; keine neuen automatischen Tests nötig).
+- Alle 4 Inline-Skripte `node --check`: sauber; `api/bild.js`
+  `node --check`: sauber.
+- Stub-Lauf (Node, erfundener Bildschirm + Netz): 10 Prüfungen —
+  Verdrahtung der drei Knöpfe; ohne Anmeldung Meldung; ohne Foto
+  Meldung; POST enthält `art:"alttext"` und **kein** aufgabe-Feld;
+  Vorschlag im Feld und als alt-Text; Ändern zieht in den alt-Text;
+  Kopieren nimmt den geänderten Text; „Foto wegwerfen" leert Bereich,
+  Feld und alt-Text; Server-Fehler → Meldung, Knopf wieder frei; alter
+  Weg schickt `art:"felder"` mit Aufgabe und füllt weiter das Formular.
+  **„GANZER LAUF GRÜN".**
+- Merksatz im Browser-Code: die Antwort kommt nur als Text in
+  `value`/`textContent` — nie als HTML, nichts läuft von selbst.
+
+**Findings:**
+
+| Nr | Ernst | Fund | Entscheidung |
+|---|---|---|---|
+| 1 | klein | Der Knopf „🗑 Foto wegwerfen" war seit seinem Bau (20.12.2026, `5fd6d3e`) **nie mit einer Funktion verbunden** — kein `onclick`, kein `addEventListener`. Der Stub-Lauf zum neuen Knopf flog ihm in die Arme („erst der rote Test, dann die Reparatur"): Jetzt hängt in `fotoVerbinden` `weg.addEventListener('click', fotoWegwerfen)` dran. Vorher war er eine tote Deko — anklickbar, ohne Wirkung. | |
+| 2 | klein | Bei „Bildbeschreibung vorschlagen" fließen **Bild-Daten** erneut an die KI (wie bei „Foto auswerten" schon). Der Alternativtext selbst wird nirgends gespeichert (kein sessionStorage-Eintrag wie bei den vier Foto-Feldern) — nach Neuladen ist er weg, außer man hat ihn kopiert oder als alt-Text noch im Bildschirm. Wer ihn behalten will, kopiert ihn vor dem Neuladen. Bewusst so: nichts speichern, was die Person nicht ausdrücklich mit „Notiz merken" festhält. | |
+| 3 | klein | Die 125-Zeichen-Grenze wird auf dem Server **hart** gekürzt (`slice(0, 125)`) — mitten im Wort ist möglich. Das Feld erlaubt per `maxlength` ebenfalls 125, also bleibt alles konsistent; nur der Satz kann unvollständig klingen. Der System-Prompt bittet die KI bereits, kurz zu sein; ein Nachschärfen (Satz-Ende suchen) erschien mir unnötiger Aufwand. | |
+
+---
+
 ## Review vom 31.12.2026 — Sprechen statt tippen: Umstellung auf Browser-Erkennung
 
 **Änderung:** Ollama Cloud bietet keine Audio-Erkennung an (Recherche mit

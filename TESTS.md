@@ -136,6 +136,36 @@ zählt als ✗ — auch wenn es „fast" passt.
   „Öffnen" tippen. Die App zeigt einen Satz in der Meldungs-Box — und im
   F12 › Network liegt **keine** Anfrage an `/api/bild`.
 
+### Bildbeschreibung vorschlagen (seit 31.12.2026)
+
+| Nr | Wenn | Dann |
+|---|---|---|
+| 60 | Ich bin angemeldet, habe ein Foto gewählt und tippe auf „🖼 Bildbeschreibung vorschlagen" | nach kurzer Zeit steht ein **sachlicher Satz** (höchstens 125 Zeichen, kein „Bild von …", keine Privatpersonen) im Feld „Bildbeschreibung (Alternativtext)", der Hinweis darunter erinnert ans Ändern — und der Satz steht auch als alt-Text am Vorschau-Bildchen |
+| 61 | Ich ändere den Text im Feld von Hand | der alt-Text am Bildchen zieht **sofort** mit; leere ich das Feld, kehrt der alt-Text zu „Vorschau deines gewählten Fotos" zurück |
+| 62 | Ich tippe auf „📋 Kopieren" | der **aktuelle** (von mir geänderte) Text liegt in der Zwischenablage — nicht der ursprüngliche Vorschlag |
+| 63 | Ich tippe auf „🖼 Bildbeschreibung vorschlagen", ohne ein Foto gewählt zu haben | es kommt „Wähle zuerst ein Foto aus." — keine Anfrage an den Server |
+| 64 | Ich bin nicht angemeldet und tippe auf „🖼 Bildbeschreibung vorschlagen" | es kommt „Zum Vorschlagen einer Bildbeschreibung melde dich oben an." — keine Anfrage an den Server |
+| 65 | Ich drücke „🗑 Foto wegwerfen" (oder „↺ Alles zurücksetzen", oder ich melde mich ab) | der Bildbeschreibungs-Bereich verschwindet mit dem Foto: Feld leer, Bereich zu, alt-Text zurück auf Standard — nichts wurde irgendwo gespeichert |
+| 66 | Ich rufe `/api/bild` mit `art: "quatsch"` auf (curl, mit gültigem Ausweis) | die Antwort ist **400** mit dem Satz „Diese Anfrage sagt nicht klar, was mit dem Foto geschehen soll …" |
+
+**So prüfst du von Hand:**
+
+- **Fall 60 (Vorschlag kommt):** Mit Konto A anmelden, Reiter
+  „Bearbeiten", ein Foto der handschriftlichen Lösung wählen, dann
+  „🖼 Bildbeschreibung vorschlagen" tippen. Den Satz im Feld lesen und
+  mit der Maus über das Bildchen fahren (oder F12 → Elements →
+  `alt`-Attribut prüfen).
+- **Fall 61/62 (ändern und kopieren):** Einen Satz dranschreiben, mit der
+  Maus über das Bildchen fahren (der neue Text muss im alt stehen), dann
+  „📋 Kopieren" tippen und in einen Textblock einfügen — der geänderte
+  Text muss kommen.
+- **Fall 65 (Wegwerfen räumt mit ab):** Nach Fall 60 „🗑 Foto wegwerfen"
+  tippen: Der Bereich ist weg, das Bildchen hat wieder den Standard-alt.
+- **Fall 66 (400 bei falscher art):** Mit dem Ausweis aus dem Browser
+  (F12 → Network → eine `/api/bild`-Anfrage → Request Headers):
+  `curl -i -X POST https://pruefungstrainer-ihk.vercel.app/api/bild -H "Content-Type: application/json" -H "Authorization: Bearer AUSWEIS" -d '{"art":"quatsch"}'`
+  — es muss `"status": 400` kommen.
+
 ---
 
 ## Sprechen statt tippen (seit 31.12.2026; Browser-Erkennung seit 31.12.2026)

@@ -507,11 +507,23 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     <input type="file" accept="image/*" id="zuschlag-foto-eingabe" class="nur-sprache" aria-hidden="true" tabindex="-1">
     <button class="btn zweit" type="button" id="zuschlag-foto-knopf">📷 Foto wählen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-foto-ki-knopf">🤖 Foto auswerten</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-foto-alttext-knopf">🖼 Bildbeschreibung vorschlagen</button>
     <img id="zuschlag-foto-vorschau" class="foto-vorschau" alt="Vorschau deines gewählten Fotos" hidden>
     <p class="hinweis" id="zuschlag-foto-groesse" aria-live="polite"></p>
     <button class="btn zweit" type="button" id="zuschlag-foto-weg-knopf" hidden>🗑 Foto wegwerfen</button>
     <div class="bewertung" id="zuschlag-foto-meldung" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="zuschlag-foto-ki-antwort" aria-live="polite"></div>
+
+    <!-- Bildbeschreibung vorschlagen (Wunsch 31.12.2026): Die KI schreibt
+         einen sachlichen Alternativtext für das Foto. Er steht in einem
+         änderbaren Feld mit Kopier-Knopf und wird als alt-Text der
+         Vorschau gesetzt — nichts wird von selbst gespeichert. -->
+    <div id="zuschlag-foto-alttext-bereich" hidden>
+      <label for="zuschlag-foto-alttext-feld">Bildbeschreibung (Alternativtext)</label>
+      <textarea id="zuschlag-foto-alttext-feld" maxlength="125"></textarea>
+      <p class="hinweis">Vorschlag der KI — bitte durchlesen und ändern, wie du magst.</p>
+      <button class="btn zweit" type="button" id="zuschlag-foto-alttext-kopieren">📋 Kopieren</button>
+    </div>
     <p class="hinweis nur-angemeldet">Dein Foto geht zur Auswertung an Ollama Cloud.
     Diese App speichert es nicht. Ollama gibt an, Anfragen nur so lange zu behalten,
     wie es für die Beantwortung nötig ist. Bitte keine Fotos von anderen Menschen,
@@ -3896,6 +3908,12 @@ function fotoBereichLeeren(){
   if (weg) weg.hidden = true;
   fotoMeldung('');
   fotoKiBox('', false);         /* auch die KI-Antwort-Box leeren */
+  /* Der Bildbeschreibungs-Bereich gehört mit zum Foto: Vorschlag und
+     alt-Text verschwinden mit dem Foto (das Bildchen kehrt zum
+     Standard-Alt zurück). */
+  fotoAlttextBereichZeigen('');
+  var vorschauAlt = document.getElementById('zuschlag-foto-vorschau');
+  if (vorschauAlt) vorschauAlt.setAttribute('alt', 'Vorschau deines gewählten Fotos');
   /* Das Formular für einen neuen Eintrag gehört mit zum Foto-Bereich:
      Die ausgefüllten Felder werden mit geleert (nur die Ansicht — was
      schon mit „✓ Notiz merken" gemerkt wurde, bleibt in der Datenbank). */
@@ -3987,6 +4005,14 @@ function fotoAngenommen(datei){
     if (datei) fotoAngenommen(datei);
     eingabe.value = '';        /* dieselbe Datei darf noch einmal wählbar sein */
   });
+  var alttext = document.getElementById('zuschlag-foto-alttext-knopf');
+  if (alttext) alttext.addEventListener('click', fotoAlttextVorschlagen);
+  /* Der Wegwerf-Knopf hängt seit seinem Bau (20.12.2026) hier — der Fehler
+     zeigte sich erst am 31.12.2026 im Stub-Lauf zum Bildbeschreibungs-Knopf
+     („erst der rote Test, dann die Reparatur"). */
+  var weg = document.getElementById('zuschlag-foto-weg-knopf');
+  if (weg) weg.addEventListener('click', fotoWegwerfen);
+  fotoAlttextBinden();
 })();
 
 
@@ -4069,14 +4095,15 @@ function fotoAuswerten(){
       return { fehlerAnzeige: 'Bitte melde dich an.' };
     }
     /* Das verkleinerte Foto plus Aufgabe und Musterlösung wandern weg —
-       der Ausweis als Kopfinformation geht nur an Supabase, nie zur KI. */
+       der Ausweis als Kopfinformation geht nur an Supabase, nie zur KI.
+       art "felder" sagt dem Server: Lösung ablesen und bewerten. */
     return fetch('/api/bild', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer ' + sitzung.access_token
       },
-      body: JSON.stringify({ bild: vorschau.src, aufgabe: fotoAufgabeText() })
+      body: JSON.stringify({ bild: vorschau.src, aufgabe: fotoAufgabeText(), art: 'felder' })
     })
     .then(function(helferAntwort){
       return helferAntwort.json().catch(function(){ return null; })
@@ -4184,6 +4211,114 @@ function abschnittNamen(orte){
     'notiz-foto-korrektur': 'Wie es richtig geht'
   };
   return orte.map(function(ort){ return namen[ort] || ort; }).join('", „');
+}
+
+/* ---------- Bildbeschreibung vorschlagen (Wunsch 31.12.2026) ----------
+   Der zweite KI-Knopf neben der Vorschau: Die KI schreibt einen
+   sachlichen Alternativtext für das Foto (höchstens 125 Zeichen, ohne
+   „Bild von", ohne Namen von Privatpersonen). Der Vorschlag steht in
+   einem änderbaren Feld mit Kopier-Knopf und wird als alt-Text der
+   Vorschau gesetzt — gespeichert wird nichts von selbst, Foto und
+   Text landen nie in der Konsole. Dieselbe Sicherung wie bei
+   fotoAuswerten: nur Angemeldete, nur eine Anfrage zugleich. */
+var FOTO_ALTTEXT_LAEUFT = false;
+
+function fotoAlttextBereichZeigen(text){
+  var bereich = document.getElementById('zuschlag-foto-alttext-bereich');
+  var feld = document.getElementById('zuschlag-foto-alttext-feld');
+  if (!bereich || !feld) return;
+  if (text === null || text === undefined || text === ''){
+    bereich.hidden = true;
+    feld.value = '';
+  } else {
+    feld.value = text;
+    bereich.hidden = false;
+  }
+}
+
+function fotoAlttextVorschlagen(){
+  /* Hausregel: nur Angemeldete (zweite Sicherheit neben der Klasse). */
+  if (!angemeldet || !db){
+    fotoKiBox('Zum Vorschlagen einer Bildbeschreibung melde dich oben an.', true);
+    return;
+  }
+  if (FOTO_KI_LAEUFT || FOTO_ALTTEXT_LAEUFT) return;   /* nur eine Anfrage zugleich */
+  var vorschau = document.getElementById('zuschlag-foto-vorschau');
+  var knopf = document.getElementById('zuschlag-foto-alttext-knopf');
+  if (!vorschau || !knopf) return;
+  if (!vorschau.getAttribute('src')){
+    fotoKiBox('Wähle zuerst ein Foto aus.', true);
+    return;
+  }
+  FOTO_ALTTEXT_LAEUFT = true;
+  knopf.disabled = true;
+  fotoKiBox('Die KI schreibt eine Bildbeschreibung …', false);
+  db.auth.getSession().then(function(antwort){
+    var sitzung = antwort.data && antwort.data.session;
+    if (!sitzung || !sitzung.access_token){
+      return { fehlerAnzeige: 'Bitte melde dich an.' };
+    }
+    /* art "alttext" sagt dem Server: Beschreibung statt Bewertung. */
+    return fetch('/api/bild', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + sitzung.access_token
+      },
+      body: JSON.stringify({ bild: vorschau.src, art: 'alttext' })
+    })
+    .then(function(helferAntwort){
+      return helferAntwort.json().catch(function(){ return null; })
+        .then(function(data){
+          if (helferAntwort.ok && data && typeof data.alttext === 'string' && data.alttext.trim() !== ''){
+            return { alttext: data.alttext };
+          }
+          return { fehlerAnzeige: (data && typeof data.fehler === 'string' && data.fehler)
+            ? data.fehler : 'Keine Verbindung. Versuch es gleich noch einmal.' };
+        });
+    });
+  })
+  .then(function(erg){
+    if (erg && erg.alttext){
+      fotoAlttextBereichZeigen(erg.alttext);
+      fotoAlttextSetzen();
+      fotoKiBox('Bildbeschreibung vorgeschlagen — bitte durchlesen und ändern.', false);
+    } else {
+      fotoKiBox((erg && erg.fehlerAnzeige) || 'Keine Verbindung. Versuch es gleich noch einmal.', true);
+    }
+  })
+  .catch(function(){
+    fotoKiBox('Keine Verbindung. Versuch es gleich noch einmal.', true);
+  })
+  .then(function(){
+    FOTO_ALTTEXT_LAEUFT = false;
+    knopf.disabled = false;
+  });
+}
+
+/* Der aktuelle Text des Feldes (änderbar) als alt-Text der Vorschau —
+   nur über setAttribute, nie in die Konsole. */
+function fotoAlttextSetzen(){
+  var feld = document.getElementById('zuschlag-foto-alttext-feld');
+  var vorschau = document.getElementById('zuschlag-foto-vorschau');
+  if (!feld || !vorschau) return;
+  vorschau.setAttribute('alt', feld.value.trim() || 'Vorschau deines gewählten Fotos');
+}
+
+/* Das Feld ändert sich von Hand → alt-Text mitziehen (auch beim
+   Kopieren zuerst sichern). */
+function fotoAlttextBinden(){
+  var feld = document.getElementById('zuschlag-foto-alttext-feld');
+  if (!feld || feld.dataset.alttextBereit) return;
+  feld.dataset.alttextBereit = '1';
+  feld.addEventListener('input', fotoAlttextSetzen);
+  var kopieren = document.getElementById('zuschlag-foto-alttext-kopieren');
+  if (kopieren){
+    kopieren.addEventListener('click', function(){
+      fotoAlttextSetzen();
+      kiTextKopieren(feld.value, kopieren);
+    });
+  }
 }
 
 /* ---------- Entwurf der Foto-Felder sichern (Fehler 27.12.2026) ----------

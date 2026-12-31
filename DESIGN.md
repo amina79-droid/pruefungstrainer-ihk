@@ -1193,6 +1193,45 @@ Dein Foto geht zur Auswertung an Ollama Cloud, …   ← Hinweis (.hinweis),
   in die Tabelle `notiz` einträgt — das Foto selbst kommt nie in
   Supabase.
 
+#### Bildbeschreibung vorschlagen (seit 31. Dezember 2026)
+
+Ein dritter Knopf neben „📷 Foto wählen" und „🤖 Foto auswerten":
+**„🖼 Bildbeschreibung vorschlagen"** (`.btn zweit`, nur angemeldet).
+Die KI schreibt einen **Alternativtext** für das gewählte Foto — ein
+sachlicher Satz mit höchstens 125 Zeichen, ohne „Bild von" am Anfang
+und ohne Namen von Privatpersonen (Firmen- und Ortsnamen darf sie
+nennen). Er dient dazu, das Foto für Leute ohne Sicht beschreibbar zu
+machen — zum Beispiel für die eigene Prüfungsvorbereitung mit
+Bildschirmleser.
+
+- **Ablauf:** Der Klick schickt nur das verkleinerte Foto plus Ausweis
+  an `/api/bild` — mit dem neuen Feld `art: "alttext"` (der alte Weg
+  „Foto auswerten" schickt `art: "felder"` mit der Aufgabe mit; eine
+  unbekannte oder fehlende Art beantwortet der Server mit 400 und einem
+  freundlichen Satz). Modell, System-Prompts und Antwort-Längen stehen
+  nur in `api/bild.js`; der Browser schickt nur Foto und `art`.
+- **Anzeige:** Der Vorschlag steht in einem **änderbaren Textfeld**
+  (`textarea`, maxlength 125) unter der Überschrift „Bildbeschreibung
+  (Alternativtext)", mit dem Hinweis „Vorschlag der KI — bitte
+  durchlesen und ändern, wie du magst." Darunter der Kopier-Knopf
+  **„📋 Kopieren"** (`.btn zweit`) — er setzt vorher den geänderten
+  Text als alt-Text und kopiert dann (dieselbe Hilfe wie bei den
+  anderen KI-Antworten).
+- **alt-Text:** Jede Änderung im Feld zieht sofort in den alt-Text des
+  Vorschau-Bildchens (`alt`-Attribut) — bleibt das Feld leer, kehrt der
+  alt-Text zum Standard „Vorschau deines gewählten Fotos" zurück.
+- **Räumen mit ab:** „🗑 Foto wegwerfen", „↺ Alles zurücksetzen" und
+  das Abmelden leeren Feld, Bereich und alt-Text mit. Nichts wird von
+  selbst gespeichert — erst „✓ Notiz merken" trägt etwas in die
+  Datenbank ein (und auch dort nur die vier Lösungs-Felder, nicht den
+  Alternativtext).
+- **Nur vorhandene Bausteine:** `.btn zweit`, `.hinweis`, `textarea`,
+  `.bewertung` (Ampel-Bauplan). Kein neuer Token, keine neue Farbe.
+  Fehler ohne Netz/Modell: „Der Bildbeschreibungs-Vorschlag antwortet
+  gerade nicht. Versuch es gleich noch einmal." (rot, Ampel-Bauplan);
+  ohne Anmeldung: „Zum Vorschlagen einer Bildbeschreibung melde dich
+  oben an."; ohne Foto: „Wähle zuerst ein Foto aus."
+
 ### Vorlesen (seit 27. Dezember 2026)
 
 Ein Neben-Knopf **„🔊 Vorlesen"**, der Texte der App laut vorliest — mit

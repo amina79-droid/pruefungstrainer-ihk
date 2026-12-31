@@ -11,7 +11,7 @@
    Sie prüft alles der Reihe nach: Methode, Anmeldung (der Ausweis
    geht nur an Supabase, nie zur KI), Foto (Art und Länge), Schlüssel,
    Limit — dasselbe wie in api/ki.js: 50 Anfragen in 24 Stunden,
-   gezhält in derselben Tabelle ki_nutzung, erst eintragen, dann
+   gezählt in derselben Tabelle ki_nutzung, erst eintragen, dann
    zählen — und erst dann kommt die KI an die Reihe. Schlägt eine
    Prüfung fehl, wird die KI gar nicht erst gefragt.
    Der Schlüssel liegt nur hier auf dem Server — er kommt nie in die

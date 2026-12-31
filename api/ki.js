@@ -11,7 +11,7 @@
    bekommt einen freundlichen Fehler mit Status 400.
    Sie prüft alles der Reihe nach: Methode,
    Anmeldung (der Ausweis geht nur an Supabase, nie zur KI),
-   Textlänge, Schlüssel, Limit (50 Anfragen in 24 Stunden, gezhält
+   Textlänge, Schlüssel, Limit (50 Anfragen in 24 Stunden, gezählt
    in der Tabelle ki_nutzung) und erst dann kommt die KI an der
    Reihe. Der Schlüssel liegt nur hier auf dem Server — er kommt nie
    in die App im Browser. In die Log-Datei wird nur der Statuscode

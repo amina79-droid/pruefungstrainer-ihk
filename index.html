@@ -298,8 +298,11 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('zuschlag','a')">✅ Teil a) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-ki-a-knopf" onclick="kiTeilPruefen('zuschlag','a')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-sprache-a-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="zuschlag-sprache-a-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="zuschlag-ki-a-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="zuschlag-sprache-a-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -342,8 +345,11 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('zuschlag','b')">✅ Teil b) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-ki-b-knopf" onclick="kiTeilPruefen('zuschlag','b')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-sprache-b-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="zuschlag-sprache-b-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="zuschlag-ki-b-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="zuschlag-sprache-b-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -383,8 +389,11 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('zuschlag','c')">✅ Teil c) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-ki-c-knopf" onclick="kiTeilPruefen('zuschlag','c')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-sprache-c-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="zuschlag-sprache-c-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="zuschlag-ki-c-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="zuschlag-sprache-c-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -416,8 +425,11 @@ Selbstkosten          +  kalkulatorischer Gewinn  =  Angebotspreis (netto)</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('zuschlag','d')">✅ Teil d) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-ki-d-knopf" onclick="kiTeilPruefen('zuschlag','d')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="zuschlag-sprache-d-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="zuschlag-sprache-d-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="zuschlag-ki-d-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="zuschlag-sprache-d-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -771,8 +783,11 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('deckung','a')">✅ Teil a) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="deckung-ki-a-knopf" onclick="kiTeilPruefen('deckung','a')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="deckung-sprache-a-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="deckung-sprache-a-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="deckung-ki-a-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="deckung-sprache-a-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -822,8 +837,11 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('deckung','b')">✅ Teil b) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="deckung-ki-b-knopf" onclick="kiTeilPruefen('deckung','b')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="deckung-sprache-b-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="deckung-sprache-b-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="deckung-ki-b-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="deckung-sprache-b-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -865,8 +883,11 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('deckung','c')">✅ Teil c) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="deckung-ki-c-knopf" onclick="kiTeilPruefen('deckung','c')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="deckung-sprache-c-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="deckung-sprache-c-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="deckung-ki-c-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="deckung-sprache-c-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -904,8 +925,11 @@ Deckungsbeitrag gesamt  −  Fixkosten  =  Betriebsergebnis</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('deckung','d')">✅ Teil d) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="deckung-ki-d-knopf" onclick="kiTeilPruefen('deckung','d')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="deckung-sprache-d-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="deckung-sprache-d-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="deckung-ki-d-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="deckung-sprache-d-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -1204,8 +1228,11 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('breakeven','a')">✅ Teil a) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="breakeven-ki-a-knopf" onclick="kiTeilPruefen('breakeven','a')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="breakeven-sprache-a-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="breakeven-sprache-a-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="breakeven-ki-a-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="breakeven-sprache-a-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -1247,8 +1274,11 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('breakeven','b')">✅ Teil b) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="breakeven-ki-b-knopf" onclick="kiTeilPruefen('breakeven','b')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="breakeven-sprache-b-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="breakeven-sprache-b-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="breakeven-ki-b-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="breakeven-sprache-b-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -1285,8 +1315,11 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('breakeven','c')">✅ Teil c) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="breakeven-ki-c-knopf" onclick="kiTeilPruefen('breakeven','c')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="breakeven-sprache-c-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="breakeven-sprache-c-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="breakeven-ki-c-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="breakeven-sprache-c-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -1319,8 +1352,11 @@ Break-even-Menge  ×  Nettoverkaufspreis je Stück  =  Break-even-Umsatz</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('breakeven','d')">✅ Teil d) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="breakeven-ki-d-knopf" onclick="kiTeilPruefen('breakeven','d')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="breakeven-sprache-d-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="breakeven-sprache-d-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="breakeven-ki-d-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="breakeven-sprache-d-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -1611,8 +1647,11 @@ Summe der Barwerte aller Rückflüsse  −  Anfangs-Auszahlung  =  Kapitalwert</
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('invest','a')">✅ Teil a) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="invest-ki-a-knopf" onclick="kiTeilPruefen('invest','a')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="invest-sprache-a-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="invest-sprache-a-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="invest-ki-a-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="invest-sprache-a-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -1668,8 +1707,11 @@ Summe der Barwerte aller Rückflüsse  −  Anfangs-Auszahlung  =  Kapitalwert</
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('invest','b')">✅ Teil b) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="invest-ki-b-knopf" onclick="kiTeilPruefen('invest','b')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="invest-sprache-b-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="invest-sprache-b-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="invest-ki-b-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="invest-sprache-b-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -1701,8 +1743,11 @@ Summe der Barwerte aller Rückflüsse  −  Anfangs-Auszahlung  =  Kapitalwert</
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('invest','c')">✅ Teil c) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="invest-ki-c-knopf" onclick="kiTeilPruefen('invest','c')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="invest-sprache-c-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="invest-sprache-c-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="invest-ki-c-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="invest-sprache-c-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -1736,8 +1781,11 @@ Summe der Barwerte aller Rückflüsse  −  Anfangs-Auszahlung  =  Kapitalwert</
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('invest','d')">✅ Teil d) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="invest-ki-d-knopf" onclick="kiTeilPruefen('invest','d')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="invest-sprache-d-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="invest-sprache-d-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="invest-ki-d-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="invest-sprache-d-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -2017,8 +2065,11 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('material','a')">✅ Teil a) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="material-ki-a-knopf" onclick="kiTeilPruefen('material','a')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="material-sprache-a-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="material-sprache-a-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="material-ki-a-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="material-sprache-a-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -2055,8 +2106,11 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('material','b')">✅ Teil b) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="material-ki-b-knopf" onclick="kiTeilPruefen('material','b')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="material-sprache-b-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="material-sprache-b-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="material-ki-b-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="material-sprache-b-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -2094,8 +2148,11 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('material','c')">✅ Teil c) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="material-ki-c-knopf" onclick="kiTeilPruefen('material','c')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="material-sprache-c-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="material-sprache-c-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="material-ki-c-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="material-sprache-c-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 
@@ -2128,8 +2185,11 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
     </div>
     <button class="btn zweit" type="button" onclick="pruefe('material','d')">✅ Teil d) prüfen</button>
     <button class="btn zweit nur-angemeldet" type="button" id="material-ki-d-knopf" onclick="kiTeilPruefen('material','d')">🤖 KI fragen</button>
+    <button class="btn zweit nur-angemeldet" type="button" id="material-sprache-d-knopf">🎙 Aufnehmen</button>
+    <div class="bewertung nur-angemeldet" id="material-sprache-d-status" aria-live="polite"></div>
     <div class="bewertung nur-angemeldet" id="material-ki-d-antwort"></div>
     <p class="hinweis nur-angemeldet">Die KI (Ollama Cloud) bekommt deine Eingaben dieses Teils. Schreib keine Namen oder Mail-Adressen hinein. Antworten können falsch sein.</p>
+    <p class="hinweis nur-angemeldet" id="material-sprache-d-datenschutz">Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.</p>
     <button class="btn aufklapp" type="button" onclick="rechnerUmschalten(this)">▸ Taschenrechner anzeigen</button>
     <div class="rechner" hidden></div>
 

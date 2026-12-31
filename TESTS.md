@@ -107,3 +107,31 @@ Die Hausregeln lauten: **Lesen** — alle. **Eintragen** — nur Angemeldete.
 
 Ein Fall ist bestanden (✓), wenn das „Dann" genau so eintritt. Alles andere
 zählt als ✗ — auch wenn es „fast" passt.
+
+---
+
+## Bilder und Stimme (seit 31.12.2026)
+
+| Nr | Wenn | Dann |
+|---|---|---|
+| 45 | Ich bin nicht angemeldet und rufe `/api/bild` direkt auf (z. B. mit curl oder F12 › Network) | die Antwort ist **401** — ohne gültigen Ausweis wird die KI nie gefragt |
+| 46 | Ich wähle ein Foto vom Piraten-Zettel (Übungs-Beispiel) und tippe auf „🤖 Foto auswerten" | in den vier Feldern stehen nur Angaben vom Zettel (oder sie bleiben leer) — die Figur auf dem Foto wird nie beschrieben, nichts von allein gespeichert |
+| 47 | Auf dem Foto ist eine Angabe unlesbar (z. B. verwischt oder im Schatten) | das passende Feld im Formular bleibt **leer** — die App rät nicht |
+| 48 | Ich wähle eine Datei, die kein Bild ist (z. B. eine PDF) | es kommt ein freundlicher Satz, **nichts wird verschickt** — auch keine Anfrage an die KI |
+
+**So prüfst du von Hand:**
+
+- **Fall 45 (401 ohne Anmeldung):** In der App abmelden. Dann im Terminal:
+  `curl -i -X POST https://pruefungstrainer-ihk.vercel.app/api/bild -H "Content-Type: application/json" -d '{}'`
+  — es muss `"status": 401` (bzw. `HTTP/1.1 401`) kommen.
+- **Fall 46 (Zettel statt Pirat):** Mit Konto A anmelden, im Reiter
+  „Bearbeiten" ein Foto der handschriftlichen Lösung machen, „🤖 Foto
+  auswerten" tippen. Nach dem Laden die vier Felder lesen: Sie gehören
+  zur Aufgabe — Personen, Stimmung oder Umgebung vom Foto stehen nie drin.
+- **Fall 47 (unlesbar bleibt leer):** Vor dem Auswerten eine Zeile auf dem
+  Zettel mit dem Finger verdecken (oder ein Foto nehmen, auf dem Schatten
+  über der einen Zeile liegt). Nach dem Auswerten: genau dieses Feld ist
+  leer, die anderen bleiben gefüllt.
+- **Fall 48 (kein Bild):** Im Datei-Dialog eine PDF (oder TXT) wählen und
+  „Öffnen" tippen. Die App zeigt einen Satz in der Meldungs-Box — und im
+  F12 › Network liegt **keine** Anfrage an `/api/bild`.

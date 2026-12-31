@@ -2325,7 +2325,7 @@ Beides gegeneinander  →  kleinste Summe bei der optimalen Menge</pre>
      bevor das DOMContentLoaded-Ereignis kommt (Modul-Regel) — die Stellen
      im Skript, die es schon beim Öffnen brauchen, warten deshalb auf
      DOMContentLoaded. -->
-<script type="module" src="logik.js?v=13"></script>
+<script type="module" src="logik.js?v=14"></script>
 <script>
 /* ---------- Verbindung zur Datenbank ----------
    db ist der Client: Er spricht mit Supabase über die Adresse und den
@@ -4237,6 +4237,306 @@ function fotoEntwurfZurueckholen(){
     document.addEventListener('DOMContentLoaded', fotoEntwurfZurueckholen);
   } else {
     fotoEntwurfZurueckholen();
+  }
+})();
+
+
+/* ---------- Sprechen statt tippen: der Knopf „🎙 Aufnehmen" ----------
+   (Wunsch 31.12.2026) Ein Neben-Knopf an jeder Teilaufgabe: Der erste
+   Klick fragt nach dem Mikrofon und beginnt die Aufnahme, der zweite
+   Klick stoppt — spätestens nach 30 Sekunden (Auto-Stopp). Die
+   Aufnahme wandelt der Browser selbst in WAV um (16 Bit, mono, PCM —
+   nur dieses Format nennt die Beschreibung der Spracherkennung) und
+   schickt sie als Base64 im JSON an /api/sprache. Zurück kommt nur
+   der erkannte Text; er landet im ersten leeren Antwortfeld des
+   Teils und bleibt dort änderbar — nichts wird von selbst gespeichert
+   oder geprüft. Aufnahme und Text landen nie in der Konsole und
+   werden nirgends gespeichert. */
+
+var SPRACHE_MAX_MS = 30000;      /* Auto-Stopp nach 30 Sekunden */
+var SPRACHE_ZIELTAKT_HZ = 16000; /* 16.000 Abtasten je Sekunde reichen fürs Sprechen
+                                    und halten die Aufnahme klein */
+
+/* Nur eine Aufnahme zugleich — auf der ganzen Seite. */
+var SPRACHE_LAEUFT_FUER = null;  /* Kennung 'thema:teil' oder null */
+
+/* Die kleine Status-Zeile unter dem Knopf (wie kiMitHinweis): nur Text
+   über textContent. fehler=true gibt die Fehlerfarbe, 'leise' eine ruhige
+   Farbe („Aufnahme läuft …"), alles andere bleibt ohne Sonderfarbe. */
+function spracheHinweis(thema, teil, text, fehler){
+  var z = document.getElementById(thema + '-sprache-' + teil + '-status');
+  if (!z) return;
+  if (!text){
+    z.classList.remove('sichtbar');
+    z.textContent = '';
+    z.style.color = '';
+    return;
+  }
+  z.textContent = text;
+  z.style.color = (fehler === true) ? 'var(--farbe-fehler)'
+    : (fehler === 'leise') ? 'var(--farbe-text-leise)' : '';
+  z.classList.add('sichtbar');
+}
+
+/* Baut aus 16-Bit-Werten (Int16Array) die fertigen WAV-Bytes: 16 Bit,
+   ein Kanal, die Abtastfrequenz steht im Kopf. Der Kopf ist die feste
+   44-Byte-Form (RIFF … fmt … data …). */
+function spracheWavBytes(sechzehn, frequenz){
+  var gesamt = new Uint8Array(44 + sechzehn.length * 2);
+  var sicht = new DataView(gesamt.buffer);
+  function zeichen(stelle, text){
+    for (var i = 0; i < text.length; i++) sicht.setUint8(stelle + i, text.charCodeAt(i));
+  }
+  zeichen(0, 'RIFF');
+  sicht.setUint32(4, 36 + sechzehn.length * 2, true);
+  zeichen(8, 'WAVE');
+  zeichen(12, 'fmt ');
+  sicht.setUint32(16, 16, true);            /* Kopf-Größe */
+  sicht.setUint16(20, 1, true);             /* Art 1 = unkomprimiertes PCM */
+  sicht.setUint16(22, 1, true);             /* ein Kanal (mono) */
+  sicht.setUint32(24, frequenz, true);      /* Abtastfrequenz */
+  sicht.setUint32(28, frequenz * 2, true);  /* Bytes je Sekunde (16 Bit = 2) */
+  sicht.setUint16(32, 2, true);             /* Block-Größe */
+  sicht.setUint16(34, 16, true);            /* 16 Bit je Wert */
+  zeichen(36, 'data');
+  sicht.setUint32(40, sechzehn.length * 2, true);
+  gesamt.set(new Uint8Array(sechzehn.buffer, sechzehn.byteOffset, sechzehn.byteLength), 44);
+  return gesamt;
+}
+
+/* Formt die aufgezeichneten Ton-Proben (Float32) in 16-Bit-Ganzzahlen
+   um und schneidet dabei zu laute Stellen sauber ab. */
+function spracheZu16Bit(proben){
+  var draus = new Int16Array(proben.length);
+  for (var i = 0; i < proben.length; i++){
+    var wert = Math.max(-1, Math.min(1, proben[i]));
+    draus[i] = wert < 0 ? wert * 0x8000 : wert * 0x7FFF;
+  }
+  return draus;
+}
+
+/* Bringt die Ton-Proben von der Geräte-Frequenz (oft 44.100 oder
+   48.000) auf die Zielfrequenz herunter — 16.000 reichen für gesprochene
+   Worte und halten die Aufnahme klein: 30 Sekunden ergeben so rund
+   960.000 Bytes, als Base64 rund 1.280.000 Zeichen — unter der
+   2-Millionen-Grenze des Versands. */
+function spracheRunterTakt(quelle, quelleFrequenz){
+  if (!quelleFrequenz || quelleFrequenz <= SPRACHE_ZIELTAKT_HZ) return quelle;
+  var verhaeltnis = quelleFrequenz / SPRACHE_ZIELTAKT_HZ;
+  var neueZahl = Math.max(1, Math.floor(quelle.length / verhaeltnis));
+  var neu = new Float32Array(neueZahl);
+  for (var j = 0; j < neueZahl; j++){
+    neu[j] = quelle[Math.floor(j * verhaeltnis)] || 0;
+  }
+  return neu;
+}
+
+/* Der Versand: WAV-Bytes als Base64 im JSON an /api/sprache, der Ausweis
+   als Kopfinformation geht nur an Supabase, nie zur Spracherkennung.
+   Zurück kommen { text: … } (erfolgreich) oder { fehler: … } — oder
+   { fehlerAnzeige: … } ohne Verbindung. */
+function spracheVersenden(ausweis, bytes){
+  var datenUrl = audioDatenUrl(bytes);
+  var pruef = audioPruefen(datenUrl);
+  if (pruef) return Promise.resolve({ fehlerAnzeige: pruef });
+  return fetch('/api/sprache', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + ausweis
+    },
+    body: JSON.stringify({ audio: datenUrl })
+  })
+  .then(function(antwort){
+    return antwort.json().catch(function(){ return null; })
+      .then(function(data){
+        if (antwort.ok && data && typeof data.text === 'string' && data.text.trim() !== ''){
+          return { text: data.text };
+        }
+        return { fehlerAnzeige: (data && typeof data.fehler === 'string' && data.fehler)
+          ? data.fehler : 'Keine Verbindung. Versuch es gleich noch einmal.' };
+      });
+  })
+  .catch(function(){
+    return { fehlerAnzeige: 'Keine Verbindung. Versuch es gleich noch einmal.' };
+  });
+}
+
+/* Das erste leere Antwortfeld dieses Teils — oder null, wenn alles voll ist. */
+function spracheZielFeld(thema, teil){
+  var plan = TEIL_FELDER[thema] && TEIL_FELDER[thema][teil];
+  if (!plan) return null;
+  for (var i = 0; i < plan.length; i++){
+    var feld = document.getElementById(plan[i]);
+    if (feld && String(feld.value).trim() === '') return feld;
+  }
+  return null;
+}
+
+/* Eine Aufnahme: vom Mikrofon bis zum Versand. */
+function spracheAufnahme(thema, teil, knopf){
+  var schluss = thema + ':' + teil;
+  /* Hausregel: nur Angemeldete (zweite Sicherheit neben der Klasse). */
+  if (!angemeldet || !db){
+    spracheHinweis(thema, teil, 'Zum Sprechen melde dich oben an.', true);
+    return;
+  }
+  if (SPRACHE_LAEUFT_FUER){   /* nur eine Aufnahme zugleich */
+    if (SPRACHE_LAEUFT_FUER !== schluss){
+      spracheHinweis(thema, teil, 'Es läuft schon eine Aufnahme an einem anderen Teil.', true);
+    }
+    return;
+  }
+  /* Kann das Gerät überhaupt aufnehmen? */
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    spracheHinweis(thema, teil, 'Dieses Gerät kann hier nicht aufnehmen. Tippe deine Antwort bitte.', true);
+    return;
+  }
+  SPRACHE_LAEUFT_FUER = schluss;
+  knopf.disabled = true;
+  spracheHinweis(thema, teil, 'Mikrofon wird geholt …', 'leise');
+
+  navigator.mediaDevices.getUserMedia({ audio: true })
+    .then(function(strom){
+      /* Die Ton-Proben sammeln wir selbst (ScriptProcessor) — so
+         bekommen wir die rohen Werte für die WAV-Umwandlung, ohne
+         das Aufnahme-Format des Geräts zu kennen. */
+      var hoerBox = new (window.AudioContext || window.webkitAudioContext)();
+      /* Manche Browser starten die Ton-Umgebung schweigend — erst wecken. */
+      if (hoerBox.resume) { try { hoerBox.resume(); } catch (e) { /* egal */ } }
+      var quelle = hoerBox.createMediaStreamSource(strom);
+      var sammelKnoten = hoerBox.createScriptProcessor(4096, 1, 1);
+      var proben = [];
+      sammelKnoten.onaudioprocess = function(ereignis){
+        var teile = ereignis.inputBuffer.getChannelData(0);
+        proben.push(new Float32Array(teile));
+      };
+      quelle.connect(sammelKnoten);
+      /* Wichtig: Der Sammel-Knoten liefert nur Daten, wenn er mit dem
+         Ausgang verbunden ist. Damit man sich dabei nicht selbst Echo
+         hört, liegt ein Verstärker mit Lautstärke 0 dazwischen — die
+         Aufnahme läuft, es bleibt lautlos. */
+      var lautlos = hoerBox.createGain();
+      lautlos.gain.value = 0;
+      sammelKnoten.connect(lautlos);
+      lautlos.connect(hoerBox.destination);
+      var autoStopp = setTimeout(function(){ if (SPRACHE_LAEUFT_FUER === schluss) spracheStoppen(thema, teil); }, SPRACHE_MAX_MS);
+      spracheHinweis(thema, teil, '🎙 Aufnahme läuft — Klick stoppt, spätestens 30 Sekunden.', 'leise');
+      knopf.disabled = false;
+      knopf.textContent = '⏹ Stopp';
+
+      /* Der Stop-Zustand hängt am Knoten, damit spracheStoppen ihn erreicht. */
+      spracheStoppen.zustand = {
+        schluss: schluss,
+        thema: thema,
+        teil: teil,
+        hoerBox: hoerBox,
+        strom: strom,
+        sammelKnoten: sammelKnoten,
+        quelle: quelle,
+        proben: proben,
+        frequenz: hoerBox.sampleRate,
+        autoStopp: autoStopp,
+        knopf: knopf
+      };
+    })
+    .catch(function(){
+      SPRACHE_LAEUFT_FUER = null;
+      knopf.disabled = false;
+      spracheHinweis(thema, teil, 'Kein Mikrofon erlaubt oder gefunden. Tippe deine Antwort bitte.', true);
+    });
+}
+
+/* Der zweite Klick (oder der Auto-Stopp): Sammeln beenden, WAV bauen,
+   verschicken, Text ins Feld. */
+function spracheStoppen(thema, teil){
+  var z = spracheStoppen.zustand;
+  if (!z || z.schluss !== (thema + ':' + teil)) return;
+  spracheStoppen.zustand = null;
+  clearTimeout(z.autoStopp);
+  SPRACHE_LAEUFT_FUER = null;
+  try { z.sammelKnoten.disconnect(); z.quelle.disconnect(); } catch (e) { /* egal */ }
+  /* Der lautlose Verstärker bleibt verbunden — er stirbt mit der
+     Ton-Umgebung (hoerBox.close()) mit. */
+  z.strom.getTracks().forEach(function(spur){ spur.stop(); });
+  z.knopf.textContent = '🎙 Aufnehmen';
+  z.knopf.disabled = true;
+
+  /* Die gesammelten Proben in ein großes Feld zusammenlegen. */
+  var gesamt = 0;
+  z.proben.forEach(function(stueck){ gesamt += stueck.length; });
+  var alles = new Float32Array(gesamt);
+  var stelle = 0;
+  z.proben.forEach(function(stueck){
+    alles.set(stueck, stelle);
+    stelle += stueck.length;
+  });
+  if (stelle === 0){
+    z.knopf.disabled = false;
+    spracheHinweis(thema, teil, 'Die Aufnahme blieb leer. Nimm sie bitte noch einmal auf.', true);
+    return;
+  }
+  var allesKurz = alles.subarray(0, stelle);
+  var zielFeld = spracheZielFeld(thema, teil);
+  if (!zielFeld){
+    z.knopf.disabled = false;
+    spracheHinweis(thema, teil, 'Alle Felder dieses Teils sind schon gefüllt. Lösche zuerst eines.', true);
+    return;
+  }
+  spracheHinweis(thema, teil, 'Umwandeln und senden …', 'leise');
+
+  /* AudioContext schließen (freiwillig, sonst läuft er weiter). */
+  try { z.hoerBox.close(); } catch (e) { /* egal */ }
+
+  /* Erst auf 16.000 Abtasten je Sekunde bringen, dann in 16-Bit-Werte
+     umrechnen und die WAV-Bytes bauen — alles im Browser, ohne Zusatz. */
+  var gepresst = spracheRunterTakt(allesKurz, z.frequenz);
+  var wavBytes = spracheWavBytes(spracheZu16Bit(gepresst), SPRACHE_ZIELTAKT_HZ);
+
+  db.auth.getSession().then(function(antwort){
+    var sitzung = antwort.data && antwort.data.session;
+    if (!sitzung || !sitzung.access_token){
+      return { fehlerAnzeige: 'Bitte melde dich an.' };
+    }
+    return spracheVersenden(sitzung.access_token, wavBytes);
+  })
+  .then(function(erg){
+    z.knopf.disabled = false;
+    if (erg && erg.text){
+      zielFeld.value = erg.text;
+      spracheHinweis(thema, teil, '✓ In Text umgewandelt — bitte durchlesen und ändern, dann „✅ Teil prüfen“.', false);
+    } else {
+      spracheHinweis(thema, teil, (erg && erg.fehlerAnzeige) || 'Keine Verbindung. Versuch es gleich noch einmal.', true);
+    }
+  })
+  .catch(function(){
+    z.knopf.disabled = false;
+    spracheHinweis(thema, teil, 'Keine Verbindung. Versuch es gleich noch einmal.', true);
+  });
+}
+
+/* Die Aufnahme-Knöpfe anklemmen: einer je Thema und Teil. */
+(function(){
+  function spracheKnopfeAnklemmen(){
+    ['zuschlag','deckung','breakeven','invest','material'].forEach(function(thema){
+      ['a','b','c','d'].forEach(function(teil){
+        var knopf = document.getElementById(thema + '-sprache-' + teil + '-knopf');
+        if (!knopf || knopf.dataset.spracheBereit) return;
+        knopf.dataset.spracheBereit = '1';
+        knopf.addEventListener('click', function(){
+          if (SPRACHE_LAEUFT_FUER === thema + ':' + teil){
+            spracheStoppen(thema, teil);
+          } else {
+            spracheAufnahme(thema, teil, knopf);
+          }
+        });
+      });
+    });
+  }
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', spracheKnopfeAnklemmen);
+  } else {
+    spracheKnopfeAnklemmen();
   }
 })();
 

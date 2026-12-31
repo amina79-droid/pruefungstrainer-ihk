@@ -4,6 +4,49 @@ Neue Reviews kommen oben in die Datei. Die Spalte Entscheidung bleibt leer und w
 
 ---
 
+## Review vom 31.12.2026 — Sprechen statt tippen, Teil 2: Browser-Logik für „🎙 Aufnehmen"
+
+**Änderung:** Zu den 20 Knöpfen + Datenschutz-Sätzen (Teil 1, Commit fffe73c) und
+`api/sprache.js` (Teil 1) kommt jetzt die Bildschirm-Logik in index.html: Klick
+holt das Mikrofon (`getUserMedia`), ein Sammel-Knoten in der Audio-Umgebung
+zeichnet die Ton-Proben auf, der zweite Klick (oder Auto-Stopp nach 30 s) beendet,
+der Browser wandelt selbst in **WAV (16 Bit, mono, PCM, 16.000 Hz)** um (eignetliche
+Helfer `spracheZu16Bit`, `spracheRunterTakt`, `spracheWavBytes`) und schickt als
+Base64-JSON an `/api/sprache`; der erkannte Text landet im ersten leeren
+Antwortfeld des Teils (`TEIL_FELDER`) und bleibt änderbar. `logik.js` stellt die
+Helfer `audioDatenUrl`/`audioPruefen` (mit 5 neuen Tests, zusammen 171, alle grün);
+`logik.js?v=14` gegen alte Kopien.
+
+**Geprüft:**
+
+- `node --test`: **171 von 171 grün** (kein Netz, kein Datum im Spiel).
+- Alle 4 Inline-Skripte `node --check`: sauber.
+- Stub-Lauf (Node, erfundener Bildschirm/Mikrofon/Netz): **ganzer Ablauf** Klick →
+  Mikrofon-Frage → Proben sammeln → „Zweiter Versuch woanders abgelehnt" → Stopp →
+  WAV gesendet (Kopf geprüft: RIFF, PCM Art 1, mono, 16 Bit, 16.000 Hz, ~1 s Dauer
+  bei 1 s Ton) → Ausweis `Bearer …` im Kopf → Text steht im Feld a1. Zusätzlich
+  Grenzen: 30 s = 1.280.082 Base64-Zeichen (unter 2 Mio), `audioPruefen` lehnt
+  zu großes ab, keine Konsolen-Ausgabe von Aufnahme/Text (Zähler blieb 0).
+- Alte Referenzen zu ausgetauschten Helfern entfernt (grep leer).
+- DESIGN.md: neuer Abschnitt „Sprechen statt tippen" (vor „Übungs-Sperre");
+  TESTS.md: Fälle 49–56.
+
+### Findings
+
+| Nr | Fund | Datei und Zeile | Schwere | Vorschlag | Entscheidung |
+|----|------|-----------------|---------|-----------|--------------|
+| 1 | Modell-Name `voxtral-mini-transcribe-3` konnte öffentlich nicht bestätigt werden (Ollama-Modelliste zeigt 31 Cloud-Modelle, keins mit Audio). Liefert der erste echte Versuch „Die Spracherkennung antwortet gerade nicht", ist vermutlich genau diese Zeile schuld — sie ist bewusst die Einzige, die man dann ändert. | api/sprache.js, Zeile 27 | Hinweis | Erst Live-Test (Fall 49); wenn nötig Modell-Zeile tauschen — die loggen nur Status, kein Inhalt. | |
+| 2 | `spracheStoppen` hält seinen Zustand in `spracheStoppen.zustand` (eine Aufnahme zugleich, global). Sauber für die Hausregel „nur eine Aufnahme"; bei späteren Ideen (mehrere Teile gleichzeitig) umbauen. | index.html (spracheStoppen.zustand) | Hinweis | So lassen — die Sperre ist gewollt und greift (Stub-Test 54-Verhalten bestätigt). | |
+| 3 | Die Dauer-Grenze des Servers ist 31 s, der Auto-Stopp 30 s — klickt man „Stopp" erst bei ~30,5 s (Auto-Stopp feuert zuerst), bleibt alles grün. Nur falls später manuell länger aufgenommen werden soll: beides anpassen (Server `DAUER_MAX_S`, Browser `SPRACHE_MAX_MS`). | api/sprache.js (31 s) + index.html (30 s) | Hinweis | So lassen; bewusste Luft von einer Sekunde. | |
+| 4 | Ein reines Abmelden während einer laufenden Aufnahme stoppt sie nicht sofort — erst der Stopp-Klick/Auto-Stopp merkt, dass kein Ausweis mehr da ist (Meldung „Bitte melde dich an."). Kein Sicherheits-Leck: Aufnahme geht nur mit gültigem Ausweis weg, und nur an die eigene Freigabe gekoppelt. | index.html (spracheStoppen) | Hinweis | Optional später: Auf Abmelden-Hörer den Lauf stoppen. Für Version 1 unnötig. | |
+
+**Sicherheit:** Kein Schlüssel, kein Passwort, keine E-Mail-Adresse in den
+geänderten Zeilen; `OLLAMA_API_KEY` nur in `api/sprache.js` aus `process.env`;
+Aufnahme und Text laufen nie in die Konsole (Stub-Zähler = 0); nichts wird
+gespeichert; das GDPR-freundliche Datenschutz-Statement steht wörtlich an allen
+20 Stellen.
+
+
 ## Review vom 28.12.2026 — Helfer-Karten unter die Aufgabe verschoben (Reihenfolge)
 
 **Änderung:** Die Karte „Mit KI ausfüllen" (alle fünf Themen) und die Karte „Mit Foto üben (Probe)" (nur Zuschlagskalkulation) standen zwischen Ausgangssituation und Aufgabentext — die Nutzerin sah vor der eigentlichen Aufgabe nur Helfer-Blöcke („Es ist alles so unnötig und verwirrend … Ich muss erstmal wissen, was für eine Aufgabe zu lösen ist"). Beide Karten stehen jetzt **nach** der Bewertungs-Karte („✅ Antworten bewerten" mit Musterlösung) und **vor** der Notiz-Karte. Reine Verschiebung: 139 entfernt/139 hinzugefügt, maschinell verglichen — jede verschobene Zeile byte-gleich, kein Text geändert. IDs, onclick-Verweise und Kommentar-Blöcke wanderten mit.

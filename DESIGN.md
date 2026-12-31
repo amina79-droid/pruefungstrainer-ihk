@@ -1267,6 +1267,65 @@ Anfrage ins Netz. Er steht an drei Stellen:
 - Beim Leeren der Ansicht („↺ Alles zurücksetzen", Abmelden) stoppt
   laufendes Vorlesen.
 
+### Sprechen statt tippen — der Knopf „🎙 Aufnehmen" (seit 31. Dezember 2026)
+
+Ein Neben-Knopf **„🎙 Aufnehmen"** (`btn zweit nur-angemeldet`) an jeder der
+20 Teilaufgaben (5 Themen × Teile a–d), direkt neben den KI-Knöpfen. Er ist
+nur angemeldet sichtbar (wie die übrigen KI-Knöpfe) und nutzt die
+**eingebaute Mikrofon-Aufnahme des Browsers** (`getUserMedia` + Audio-Umgebung),
+um gesprochene Antworten in Text umzuwandeln — der Text landet editierbar im
+ersten leeren Antwortfeld des Teils. Keine Speicherung, keine Prüfung von
+selbst.
+
+```
+[ Antwort-Feld a1 … ] [ ✅ Teil prüfen ] … [ 🎙 Aufnehmen ]   ← Neben-Knopf
+[Meldung der KI-Prüfung]
+🎙 Aufnahme läuft — Klick stoppt, spätestens 30 Sekunden.     ← Status-Zeile
+                                                              (.bewertung,
+                                                              id …-sprache-a-status)
+Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, …   ← Datenschutz-Satz
+                                                              (.hinweis,
+                                                              id …-sprache-a-datenschutz)
+```
+
+- **Ablauf:** Erster Klick fragt nach dem Mikrofon und beginnt die Aufnahme
+  (Knopf wird zu „⏹ Stopp“). Zweiter Klick stoppt — spätestens nach
+  **30 Sekunden** stoppt die App von selbst. Danach wandelt der Browser die
+  Aufnahme selbst in **WAV (16 Bit, mono, PCM, 16.000 Abtasten je Sekunde)**
+  um und schickt sie als Base64 im JSON an `/api/sprache` (Server-Teil:
+  `api/sprache.js`, Nachfolger der Muster aus `api/ki.js` und `api/bild.js`).
+  Zurück kommt nur der erkannte Text.
+- **Ziel-Feld:** Das **erste leere Antwortfeld des Teils** (über
+  `TEIL_FELDER`); sind alle gefüllt, sagt die Status-Zeile es statt zu
+  überschreiben. Der Text bleibt änderbar — nichts wird von selbst
+  gespeichert oder geprüft.
+- **Status-Zeile** (`.bewertung nur-angemeldet`, `aria-live="polite"`):
+  „Mikrofon wird geholt …“, „🎙 Aufnahme läuft — Klick stoppt, spätestens
+  30 Sekunden.“, „Umwandeln und senden …“, „✓ In Text umgewandelt — bitte
+  durchlesen und ändern, dann „✅ Teil prüfen“.“ — Fehler rot
+  (`--farbe-fehler`), Lauf-Texte leise (`--farbe-text-leise`). Nur Text über
+  `textContent`.
+- **Datenschutz-Satz** (`.hinweis nur-angemeldet`) steht wörtlich unter
+  jedem Knopf: „Deine Aufnahme geht zur Umwandlung in Text an Mistral AI,
+  eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt
+  Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.“
+- **Nur eine Aufnahme zugleich** auf der ganzen Seite (`SPRACHE_LAEUFT_FUER`
+  merkt sich das Teil; ein anderer Aufnahme-Knopf sagt währenddessen, dass
+  schon läuft).
+- **Keine Echo-Schleife:** Der Sammel-Knoten liegt über einen Verstärker mit
+  Lautstärke 0 am Ausgang — so liefert er Proben, und man hört sich nicht
+  selbst.
+- **Fehler-Fälle** (alle in der Status-Zeile, nie in der Konsole): kein
+  Mikrofon erlaubt/gefunden, Gerät kann nicht aufnehmen, Aufnahme blieb
+  leer, alle Felder voll, keine Verbindung, Fehler vom Server (Limit,
+  Format). Ohne Anmeldung: „Zum Sprechen melde dich oben an.“
+- **Größen-Rechnung:** 30 s × 16.000 Hz × 2 Bytes ≈ 960.000 Bytes, als
+  Base64 ≈ 1.280.000 Zeichen — unter der 2-Millionen-Grenze des Servers.
+- **Kein neuer Token, keine neue Farbe, keine neuen Bausteine** —
+  `.btn zweit`, `.bewertung`, `.hinweis`, bestehende Farb-Tokens.
+- Aufnahme und Text werden **nirgends gespeichert** und nie in die Konsole
+  geschrieben; der Server loggt nur Statuscodes.
+
 ### Übungs-Sperre: Bearbeiten nur angemeldet (seit 10. Dezember 2026)
 
 Hausregel „Üben komplett nur angemeldet“: Ohne Anmeldung zeigt jeder

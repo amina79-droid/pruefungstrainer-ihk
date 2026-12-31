@@ -4,6 +4,58 @@ Neue Reviews kommen oben in die Datei. Die Spalte Entscheidung bleibt leer und w
 
 ---
 
+## Review vom 31.12.2026 — Sprechen statt tippen: Umstellung auf Browser-Erkennung
+
+**Änderung:** Ollama Cloud bietet keine Audio-Erkennung an (Recherche mit
+Doku, Modell-Listen und 404-Fehlern im Log; nur das *lokale* Ollama hätte
+das 5-GB-Modell `gemma4:e2b`). Auf Wunsch der Nutzerin („Browser-Erkennung
+(empfohlen)") nutzt der Knopf jetzt die **eingebaute Sprach-Erkennung des
+Browsers** (`SpeechRecognition`/`webkitSpeechRecognition`, `lang='de-DE'`,
+`continuous`, `interimResults`). In index.html entfallen die WAV-Helfer
+(`spracheWavBytes`, `spracheZu16Bit`, `spracheRunterTakt`) und der Versand
+(`spracheVersenden`); neu sind `spracheErkennungBauen` und
+`spracheAbschluss`. Live-Worte in der Status-Zeile („🎙 Ich höre zu: …"),
+Endtext ins erste leere Feld (`spracheZielFeld`, wie bisher), Auto-Stopp
+30 s, „nur eine zugleich"-Sperre wie bisher. Firefox-Abfrage: ohne
+Erkennung kommt eine Meldung statt eines Absturzes. Die 20 Datenschutz-
+Sätze sagen jetzt: Browser erkennt selbst, Aufnahme geht an den Browser-
+Hersteller (Google/Apple), App speichert nichts. In logik.js sind
+`audioDatenUrl`/`audioPruefen` samt der 5 Tests **entfernt** (sie dienten
+nur dem WAV-Versand; toter Code raus — das ist keine Test-Änderung „damit
+es grün wird", sondern der Code samt seiner Prüfung ist weg).
+`logik.js?v=15` gegen alte Kopien. `api/sprache.js` bleibt unangetastet
+liegen (wird nicht mehr benutzt; Fall 59 prüft weiter den 401-Schutz).
+
+**Geprüft:**
+
+- `node --test`: **166 von 166 grün** (171 − 5 entfernte Audio-Tests; kein
+  Netz, kein Datum im Spiel).
+- Alle 4 Inline-Skripte `node --check`: sauber.
+- Stub-Lauf (Node, erfundener Bildschirm + erfundene `SpeechRecognition`):
+  10 Prüfungen — ohne Anmeldung Meldung; Start mit de-DE/continuous/
+  interim und Knopf „⏹ Stopp"; Zwischen-Text live in der Status-Zeile;
+  End-Text im Feld a1, Knopf zurück, Sperre frei; zweiter Lauf woanders
+  abgelehnt; leerer Lauf → „nichts verstanden"; alle Felder voll → kein
+  Start; Firefox-Fall → Meldung statt Absturz; Mikrofon verweigert
+  (`not-allowed`) → Meldung + Knopf zurück + Sperre frei; Netz-Fehler
+  (`network`) → Meldung; **keine Konsolen-Ausgabe von gesprochenem Text**
+  (Zähler = 0).
+
+### Findings
+
+| Nr | Fund | Datei und Zeile | Schwere | Vorschlag | Entscheidung |
+|----|------|-----------------|---------|-----------|--------------|
+| 1 | Die Browser-Erkennung läuft nicht überall gleich: Chrome/Edge schicken die Aufnahme an Google-Dienste, Safari an Apple, Firefox kann gar nicht (Meldung). Der Datenschutz-Satz nennt das wörtlich — für die Nutzerin sichtbar an jedem Knopf. | index.html (20× Datenschutz-Satz) | Hinweis | So lassen — der Satz sagt es klartextig; falls gewünscht, später noch ein Hinweis-Text auf der Start-Seite. | |
+| 2 | Beim End-Zwischenstand sammelt der Knopf nur `isFinal`-Ergebnisse. Spricht jemand und tippt sofort „⏹ Stopp", können die letzten Worte noch unterwegs sein (Zwischen-Ergebnis) und fehlen im Feld. Der Auto-Stopp hat dasselbe Rest-Risiko. | index.html (spracheAbschluss) | Hinweis | So lassen — die Meldung sagt „bitte durchlesen und ändern"; wer nachspricht, merkt es sofort. Optional später: beim Stopp auch Zwischen-Text übernehmen. | |
+| 3 | `api/sprache.js` liegt unbenutzt weiter im Ordner (Vercel baut es weiter als Funktion). Schadet nicht (Türsteher, Limit, 401 bleiben prüfbar, Fall 59), ist aber toter Code, bis man ihn löscht. | api/sprache.js | Hinweis | Behalten bis zum nächsten Aufräumen; Kommentar oben im Datei-Kopf ergänzen oder Datei später löschen — Entscheidung offen. | |
+
+**Sicherheit:** Kein Schlüssel, kein Passwort, keine E-Mail-Adresse in den
+geänderten Zeilen; es geht keine Aufnahme mehr an einen App-Server;
+gesprochenes läuft nie in die Konsole (Stub-Zähler = 0); nichts wird
+irgendwo gespeichert. `.env` nicht angerührt, `.gitignore` unverändert.
+
+---
+
 ## Review vom 31.12.2026 — Sprechen statt tippen, Teil 2: Browser-Logik für „🎙 Aufnehmen"
 
 **Änderung:** Zu den 20 Knöpfen + Datenschutz-Sätzen (Teil 1, Commit fffe73c) und

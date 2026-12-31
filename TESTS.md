@@ -138,39 +138,51 @@ zählt als ✗ — auch wenn es „fast" passt.
 
 ---
 
-## Sprechen statt tippen (seit 31.12.2026)
+## Sprechen statt tippen (seit 31.12.2026; Browser-Erkennung seit 31.12.2026)
+
+Der Knopf nutzt jetzt die **eingebaute Erkennung des Browsers**
+(SpeechRecognition, Deutsch). Es geht keine Aufnahme mehr an die App —
+`/api/sprache` wird nicht mehr benutzt (Fall 55 bleibt als Sicherheits-
+Prüfung des Server-Teils, der unangetastet liegt).
 
 | Nr | Wenn | Dann |
 |---|---|---|
-| 49 | Ich bin angemeldet und tippe an Teilaufgabe a) auf „🎙 Aufnehmen" | der Browser fragt nach dem **Mikrofon**; erlaube ich, wechselt der Knopf zu „⏹ Stopp" und die Status-Zeile sagt „🎙 Aufnahme läuft …" |
-| 50 | Ich tippe während der Aufnahme erneut auf denselben Knopf | die Aufnahme stoppt, der Knopf wird wieder „🎙 Aufnehmen", die Status-Zeile sagt „Umwandeln und senden …" und danach „✓ In Text umgewandelt …" |
-| 51 | Ich lasse die Aufnahme einfach laufen und warte | nach spätestens **30 Sekunden** stoppt die App von selbst (Auto-Stopp), als hätte ich gestoppt |
-| 52 | Nach einer erfolgreichen Umwandlung schaue ich auf die Teilaufgabe | der erkannte Text steht **im ersten leeren Antwortfeld** des Teils, ist ganz normal änderbar — gespeichert oder geprüft hat die App nichts von selbst |
-| 53 | Ich verweigere das Mikrofon (Browser-Frage: „Blockieren") | die Status-Zeile sagt „Kein Mikrofon erlaubt oder gefunden …", der Knopf kehrt zu „🎙 Aufnehmen" zurück — kein Absturz |
-| 54 | Ich tippe während einer laufenden Aufnahme auf „🎙 Aufnehmen" an einem **anderen** Teil | es startet keine zweite Aufnahme; die Status-Zeile sagt, dass schon eine läuft |
-| 55 | Ich bin **nicht** angemeldet und rufe `/api/sprache` direkt auf (F12 › Network nachbauen oder curl) | die Antwort ist **401** — ohne gültigen Ausweis wird die Spracherkennung nie gefragt |
-| 56 | Ich tippe bei allen Feldern eines Teils schon etwas hinein und nehme dann auf | die Status-Zeile sagt „Alle Felder dieses Teils sind schon gefüllt …" — kein Feld wird überschrieben |
+| 49 | Ich bin angemeldet und tippe an Teilaufgabe a) auf „🎙 Aufnehmen" | der Browser fragt nach dem **Mikrofon**; erlaube ich, wechselt der Knopf zu „⏹ Stopp" und die Status-Zeile sagt „🎙 Ich höre zu …" |
+| 50 | Ich spreche und schaue auf die Status-Zeile | meine Worte erscheinen **live** in der Status-Zeile („🎙 Ich höre zu: …") |
+| 51 | Ich tippe während des Zuhörens erneut auf denselben Knopf | das Zuhören stoppt, der Knopf kehrt zu „🎙 Aufnehmen" zurück, die Status-Zeile sagt „✓ Erkannt …" und der Text steht im Feld |
+| 52 | Ich lasse das Zuhören einfach laufen und warte | nach spätestens **30 Sekunden** stoppt die App von selbst (Auto-Stopp), als hätte ich gestoppt |
+| 53 | Nach einem erfolgreichen Lauf schaue ich auf die Teilaufgabe | der erkannte Text steht **im ersten leeren Antwortfeld** des Teils, ist ganz normal änderbar — gespeichert oder geprüft hat die App nichts von selbst |
+| 54 | Ich verweigere das Mikrofon (Browser-Frage: „Blockieren") | die Status-Zeile sagt „Kein Mikrofon erlaubt …", der Knopf kehrt zu „🎙 Aufnehmen" zurück — kein Absturz |
+| 55 | Ich tippe während eines Laufs auf „🎙 Aufnehmen" an einem **anderen** Teil | es startet kein zweiter Lauf; die Status-Zeile sagt, dass schon eine Aufnahme läuft |
+| 56 | Ich tippe bei allen Feldern eines Teils schon etwas hinein und nehme dann auf | es startet kein Lauf; die Status-Zeile sagt „Alle Felder dieses Teils sind schon gefüllt …" — kein Feld wird überschrieben |
+| 57 | Ich nehme im **Firefox** auf | die Status-Zeile sagt, dass dieser Browser nicht zuhören kann (Firefox fehlt die Erkennung) — kein Absturz, Tastatur weiter nutzbar |
+| 58 | Ich spreche nichts und stoppe (oder lasse den Auto-Stopp kommen) | die Status-Zeile sagt „Ich habe nichts verstanden …" — kein Feld ändert sich |
+| 59 | Ich bin **nicht** angemeldet und rufe `/api/sprache` direkt auf (curl) | die Antwort ist **401** — der (nun unbenutzte) Server-Teil bleibt gesichert |
 
 **So prüfst du von Hand:**
 
-- **Fall 49/50 (Aufnehmen und Stopp):** Mit Konto A anmelden, Reiter
-  „Bearbeiten", Teilaufgabe a). Auf „🎙 Aufnehmen" tippen, Mikrofon erlauben,
-  einen Satz sprechen (z. B. „Der Deckungsbeitrag ist 500 Euro"), auf
-  „⏹ Stopp" tippen. Warten — dann im Feld a1 den Satz lesen.
-- **Fall 51 (Auto-Stopp):** Aufnehmen, Uhr stellen, nichts tun. Nach 30
-  Sekunden stoppt die App von selbst (der Knopf kehrt zurück, es wird
-  gesendet — spricht man nichts, kommt die Meldung „nichts verstanden").
-- **Fall 52 (Text im Feld):** Vorher alle Felder bis auf b2 leeren, dann an
+- **Fall 49/50/51 (Aufnehmen, live sehen, Stopp):** Mit Konto A in **Chrome
+  oder Edge** (am besten am Laptop) anmelden, Reiter „Bearbeiten",
+  Teilaufgabe a). Auf „🎙 Aufnehmen" tippen, Mikrofon erlauben, einen Satz
+  sprechen (z. B. „Der Deckungsbeitrag ist 500 Euro") — die Worte erscheinen
+  schon beim Sprechen in der Status-Zeile. Auf „⏹ Stopp" tippen — der Satz
+  steht im Feld a1.
+- **Fall 52 (Auto-Stopp):** Aufnehmen, Uhr stellen, nichts tun. Nach 30
+  Sekunden stoppt die App von selbst; spricht man nichts, kommt die Meldung
+  „Ich habe nichts verstanden …" (Fall 58).
+- **Fall 53 (Text im Feld):** Vorher alle Felder bis auf b2 leeren, dann an
   Teil b) aufnehmen. Der Text landet in b2 — nicht in b1 (voll) und nicht
   irgendwo sonst.
-- **Fall 53 (Mikrofon verweigern):** Aufnehmen und in der Browser-Frage
+- **Fall 54 (Mikrofon verweigern):** Aufnehmen und in der Browser-Frage
   „Blockieren" wählen. Meldung lesen, Knopf prüfen — er ist wieder
   klickbar.
-- **Fall 54 (nur eine Aufnahme):** Aufnehmen bei a), dann bei b) tippen.
+- **Fall 55 (nur eine Aufnahme):** Aufnehmen bei a), dann bei b) tippen.
   Bei b) steht die Meldung, bei a) läuft es weiter.
-- **Fall 55 (401 ohne Anmeldung):** In der App abmelden. Dann im Terminal:
+- **Fall 56 (kein Überschreiben):** Erst alle Felder von Teil c) füllen,
+  dann aufnehmen wollen. Es kommt die Meldung — es startet gar kein Lauf.
+- **Fall 57 (Firefox):** In Firefox dieselbe Seite öffnen und aufnehmen
+  wollen. Die Meldung „Dieser Browser kann nicht zuhören …" steht in der
+  Status-Zeile; tippen im Feld geht normal weiter.
+- **Fall 59 (401 ohne Anmeldung):** In der App abmelden. Dann im Terminal:
   `curl -i -X POST https://pruefungstrainer-ihk.vercel.app/api/sprache -H "Content-Type: application/json" -d '{}'`
   — es muss `"status": 401` (bzw. `HTTP/1.1 401`) kommen.
-- **Fall 56 (kein Überschreiben):** Erst alle Felder von Teil c) füllen,
-  dann aufnehmen und sprechen. Es kommt die Meldung — die Felder bleiben,
-  wie sie sind.

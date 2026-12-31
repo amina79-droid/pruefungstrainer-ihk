@@ -878,46 +878,6 @@ export function begruessungSatz(name, themaKurz, themaNamen, teilPunkte, gesamtP
 }
 
 /* ================================================================
-   Aufnahme-Helfer für den Sprech-Knopf „🎙 Aufnehmen"
-   (seit 31. Dezember 2026)
-   ================================================================
-   Der Browser zeichnet mit dem Mikrofon auf und wandelt selbst in
-   WAV um (16 Bit, mono, PCM). Diese reinen Hilfs-Funktionen prüfen
-   die Größe und bauen die Base64-Daten-URL — ohne Mikrofon, ohne
-   Netz, ohne Bildschirm, darum mit automatischen Tests geprüft. */
-
-/* Grenzen wie in api/sprache.js: Der Server nimmt höchstens
-   2.000.000 Zeichen an. 30 Sekunden 16-Bit-mono mit 16.000 Abtasten
-   ergeben rund 960.000 Bytes = rund 1.280.000 Base64-Zeichen. */
-const AUDIO_ZEICHEN_MAX = 2000000;
-const AUDIO_ANFANG = 'data:audio/wav;base64,';
-
-/* Baut aus den rohen Aufnahme-Bytes (Uint8Array) die Daten-URL, die
-   der Browser an die Server-Funktion schickt. */
-export function audioDatenUrl(bytes){
-  if (!bytes || !(bytes instanceof Uint8Array) || bytes.length === 0) return null;
-  let text = '';
-  const stueck = 0x8000;   /* in Häppchen, damit kein Aufruf zu groß wird */
-  for (let i = 0; i < bytes.length; i += stueck) {
-    text += String.fromCharCode.apply(null, bytes.subarray(i, i + stueck));
-  }
-  return AUDIO_ANFANG + btoa(text);
-}
-
-/* Prüft die fertige Daten-URL, bevor sie unterwegs ist: null heißt
-   in Ordnung, sonst ein freundlicher deutscher Satz. */
-export function audioPruefen(datenUrl){
-  if (!datenUrl || typeof datenUrl !== 'string' ||
-      datenUrl.indexOf(AUDIO_ANFANG) !== 0) {
-    return 'Die Aufnahme ist nicht angekommen. Nimm sie bitte noch einmal auf.';
-  }
-  if (datenUrl.length > AUDIO_ZEICHEN_MAX) {
-    return 'Die Aufnahme ist zu groß. Nimm sie bitte noch einmal auf — höchstens 30 Sekunden.';
-  }
-  return null;
-}
-
-/* ================================================================
    Der Übergang für die App im Browser
    ================================================================
    Die eingebetteten Skripte in index.html und die onclick-Aufrufe
@@ -959,6 +919,4 @@ if (typeof globalThis !== 'undefined'){
   globalThis.fotoFelderAusAntwort = fotoFelderAusAntwort;
   globalThis.fotoEntwurfLesen = fotoEntwurfLesen;
   globalThis.fotoLeerGrund = fotoLeerGrund;
-  globalThis.audioDatenUrl = audioDatenUrl;
-  globalThis.audioPruefen = audioPruefen;
 }

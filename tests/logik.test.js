@@ -1332,49 +1332,7 @@ test('fotoLeerGrund kennt nur die vier bekannten Felder und liefert sonst ein le
   assert.deepEqual(fotoLeerGrund(null), {});
 });
 
-/* ================================================================
-   audioDatenUrl und audioPruefen — Aufnahme-Helfer des Sprech-Knopfs
-   ================================================================
-   Hintergrund (Wunsch 31.12.2026): Sprechen statt tippen. Der Browser
-   zeichnet auf und wandelt selbst in WAV um; diese Helfer bauen die
-   Base64-Daten-URL und prüfen sie, bevor sie an die Server-Funktion
-   /api/sprache geht. Getestet wird ohne Mikrofon und ohne Netz — mit
-   erfundenen Bytes. */
-
-test('audioDatenUrl baut aus Bytes eine WAV-Daten-URL', async () => {
-  const { audioDatenUrl } = await logikLaden;
-  const bytes = new Uint8Array([82, 73, 70, 70, 1, 2, 3, 4]);   /* "RIFF" + Zahlen */
-  const url = audioDatenUrl(bytes);
-  assert.equal(url.indexOf('data:audio/wav;base64,'), 0);
-  assert.ok(url.length > 'data:audio/wav;base64,'.length);
-});
-
-test('audioDatenUrl ohne Bytes kommt leer zurück', async () => {
-  const { audioDatenUrl } = await logikLaden;
-  assert.equal(audioDatenUrl(null), null);
-  assert.equal(audioDatenUrl(undefined), null);
-  assert.equal(audioDatenUrl(new Uint8Array(0)), null);
-  assert.equal(audioDatenUrl('keine Bytes'), null);
-});
-
-test('audioPruefen lässt eine richtige Daten-URL durch (null)', async () => {
-  const { audioPruefen } = await logikLaden;
-  const url = 'data:audio/wav;base64,SGFsbG8=';   /* "Hallo" als Base64 */
-  assert.equal(audioPruefen(url), null);
-});
-
-test('audioPruefen lehnt anderes als eine WAV-Daten-URL ab', async () => {
-  const { audioPruefen } = await logikLaden;
-  assert.ok(audioPruefen('data:image/jpeg;base64,SGFsbG8='));   /* falsche Art */
-  assert.ok(audioPruefen('SGFsbG8='));                          /* kein Anfang */
-  assert.ok(audioPruefen(''));                                  /* leer */
-  assert.ok(audioPruefen(null));                                /* nichts */
-});
-
-test('audioPruefen lehnt eine zu große Aufnahme ab (über 2.000.000 Zeichen)', async () => {
-  const { audioPruefen } = await logikLaden;
-  const zuGroß = 'data:audio/wav;base64,' + 'A'.repeat(2000001);
-  assert.equal(
-    audioPruefen(zuGroß),
-    'Die Aufnahme ist zu groß. Nimm sie bitte noch einmal auf — höchstens 30 Sekunden.');
-});
+/* Die Audio-Helfer audioDatenUrl/audioPruefen sind am 31.12.2026 mit dem
+   Versand-Weg entfallen: Der Sprech-Knopf nutzt jetzt die eingebaute
+   Browser-Erkennung (SpeechRecognition) — es geht keine Aufnahme mehr
+   an eine Server-Funktion, also gibt es nichts mehr zu prüfen. */

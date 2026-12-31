@@ -1267,64 +1267,68 @@ Anfrage ins Netz. Er steht an drei Stellen:
 - Beim Leeren der Ansicht („↺ Alles zurücksetzen", Abmelden) stoppt
   laufendes Vorlesen.
 
-### Sprechen statt tippen — der Knopf „🎙 Aufnehmen" (seit 31. Dezember 2026)
+### Sprechen statt tippen — der Knopf „🎙 Aufnehmen" (seit 31. Dezember 2026; Browser-Erkennung seit 31. Dezember 2026)
 
 Ein Neben-Knopf **„🎙 Aufnehmen"** (`btn zweit nur-angemeldet`) an jeder der
 20 Teilaufgaben (5 Themen × Teile a–d), direkt neben den KI-Knöpfen. Er ist
 nur angemeldet sichtbar (wie die übrigen KI-Knöpfe) und nutzt die
-**eingebaute Mikrofon-Aufnahme des Browsers** (`getUserMedia` + Audio-Umgebung),
-um gesprochene Antworten in Text umzuwandeln — der Text landet editierbar im
+**eingebaute Sprach-Erkennung des Browsers** (`SpeechRecognition` /
+`webkitSpeechRecognition`, Sprache „de-DE", Zwischen-Ergebnisse an), um
+gesprochene Antworten in Text umzuwandeln — der Text landet editierbar im
 ersten leeren Antwortfeld des Teils. Keine Speicherung, keine Prüfung von
-selbst.
+selbst. **Warum umgestellt:** Ollama Cloud bietet keine Audio-Erkennung an
+(Transkription gibt es nur im lokalen Ollama mit einem 5-GB-Modell); der
+erste Weg über die Server-Funktion `api/sprache.js` blieb darum ohne
+Ergebnis. Die Browser-Erkennung braucht keinen Server, keinen Schlüssel
+und kein Limit. `api/sprache.js` bleibt unangetastet liegen (wird derzeit
+nicht benutzt).
 
 ```
 [ Antwort-Feld a1 … ] [ ✅ Teil prüfen ] … [ 🎙 Aufnehmen ]   ← Neben-Knopf
 [Meldung der KI-Prüfung]
-🎙 Aufnahme läuft — Klick stoppt, spätestens 30 Sekunden.     ← Status-Zeile
+🎙 Ich höre zu: Feste Kosten …                                ← Status-Zeile
                                                               (.bewertung,
                                                               id …-sprache-a-status)
-Deine Aufnahme geht zur Umwandlung in Text an Mistral AI, …   ← Datenschutz-Satz
+Dein Browser erkennt die Worte selbst. …                     ← Datenschutz-Satz
                                                               (.hinweis,
                                                               id …-sprache-a-datenschutz)
 ```
 
-- **Ablauf:** Erster Klick fragt nach dem Mikrofon und beginnt die Aufnahme
-  (Knopf wird zu „⏹ Stopp“). Zweiter Klick stoppt — spätestens nach
-  **30 Sekunden** stoppt die App von selbst. Danach wandelt der Browser die
-  Aufnahme selbst in **WAV (16 Bit, mono, PCM, 16.000 Abtasten je Sekunde)**
-  um und schickt sie als Base64 im JSON an `/api/sprache` (Server-Teil:
-  `api/sprache.js`, Nachfolger der Muster aus `api/ki.js` und `api/bild.js`).
-  Zurück kommt nur der erkannte Text.
+- **Ablauf:** Erster Klick fragt nach dem Mikrofon und beginnt das Zuhören
+  (Knopf wird zu „⏹ Stopp"). Die Worte erscheinen **live in der
+  Status-Zeile** („🎙 Ich höre zu: …") und end-Ergebnisse sammeln sich.
+  Zweiter Klick stoppt — spätestens nach **30 Sekunden** stoppt die App von
+  selbst. Der gesammelte Text landet im Ziel-Feld. Kein Versand, kein
+  Server — die Erkennung läuft im Browser (deren Hersteller-Dienst hört
+  mit; s. Datenschutz-Satz).
 - **Ziel-Feld:** Das **erste leere Antwortfeld des Teils** (über
-  `TEIL_FELDER`); sind alle gefüllt, sagt die Status-Zeile es statt zu
-  überschreiben. Der Text bleibt änderbar — nichts wird von selbst
-  gespeichert oder geprüft.
+  `TEIL_FELDER`); sind alle gefüllt, startet der Knopf gar nicht erst und
+  sagt es in der Status-Zeile. Endet die Aufnahme, obwohl alle Felder voll
+  sind, zeigt die Meldung den Text zum Kopieren. Der Text bleibt änderbar —
+  nichts wird von selbst gespeichert oder geprüft.
 - **Status-Zeile** (`.bewertung nur-angemeldet`, `aria-live="polite"`):
-  „Mikrofon wird geholt …“, „🎙 Aufnahme läuft — Klick stoppt, spätestens
-  30 Sekunden.“, „Umwandeln und senden …“, „✓ In Text umgewandelt — bitte
-  durchlesen und ändern, dann „✅ Teil prüfen“.“ — Fehler rot
+  „Mikrofon wird geholt …", „🎙 Ich höre zu — Klick stoppt, spätestens
+  30 Sekunden.", „🎙 Ich höre zu: … (Worte live)", „✓ Erkannt — bitte
+  durchlesen und ändern, dann „✅ Teil prüfen"." — Fehler rot
   (`--farbe-fehler`), Lauf-Texte leise (`--farbe-text-leise`). Nur Text über
   `textContent`.
 - **Datenschutz-Satz** (`.hinweis nur-angemeldet`) steht wörtlich unter
-  jedem Knopf: „Deine Aufnahme geht zur Umwandlung in Text an Mistral AI,
-  eine Firma aus Frankreich. Diese App speichert sie nicht. Mistral bewahrt
-  Anfragen bis zu 30 Tage auf, um Missbrauch zu erkennen.“
+  jedem Knopf: „Dein Browser erkennt die Worte selbst. Die Aufnahme geht
+  dazu an den Hersteller deines Browsers (Google bei Chrome und Edge,
+  Apple bei Safari). Diese App speichert sie nicht und bekommt nur den
+  erkannten Text."
 - **Nur eine Aufnahme zugleich** auf der ganzen Seite (`SPRACHE_LAEUFT_FUER`
   merkt sich das Teil; ein anderer Aufnahme-Knopf sagt währenddessen, dass
   schon läuft).
-- **Keine Echo-Schleife:** Der Sammel-Knoten liegt über einen Verstärker mit
-  Lautstärke 0 am Ausgang — so liefert er Proben, und man hört sich nicht
-  selbst.
-- **Fehler-Fälle** (alle in der Status-Zeile, nie in der Konsole): kein
-  Mikrofon erlaubt/gefunden, Gerät kann nicht aufnehmen, Aufnahme blieb
-  leer, alle Felder voll, keine Verbindung, Fehler vom Server (Limit,
-  Format). Ohne Anmeldung: „Zum Sprechen melde dich oben an.“
-- **Größen-Rechnung:** 30 s × 16.000 Hz × 2 Bytes ≈ 960.000 Bytes, als
-  Base64 ≈ 1.280.000 Zeichen — unter der 2-Millionen-Grenze des Servers.
+- **Fehler-Fälle** (alle in der Status-Zeile, nie in der Konsole): Browser
+  kann nicht zuhören (Firefox — Meldung statt Absturz), kein Mikrofon
+  erlaubt (`not-allowed`), nichts verstanden (`no-speech`), Erkennung
+  braucht Internet (`network`), sonstiger Fehler, alle Felder voll. Ohne
+  Anmeldung: „Zum Sprechen melde dich oben an."
 - **Kein neuer Token, keine neue Farbe, keine neuen Bausteine** —
   `.btn zweit`, `.bewertung`, `.hinweis`, bestehende Farb-Tokens.
-- Aufnahme und Text werden **nirgends gespeichert** und nie in die Konsole
-  geschrieben; der Server loggt nur Statuscodes.
+- Gesprochenes wird **nirgends gespeichert** und nie in die Konsole
+  geschrieben; es geht keinen Server-Weg mehr.
 
 ### Übungs-Sperre: Bearbeiten nur angemeldet (seit 10. Dezember 2026)
 

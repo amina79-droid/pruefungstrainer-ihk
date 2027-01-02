@@ -15,6 +15,10 @@
       <span id="dunkel-symbol" aria-hidden="true">🌙</span>
       <span id="dunkel-ankuendigung" class="nur-sprache">Dunkle Farben einschalten</span>
     </button>
+    <button type="button" id="vorlesen-schalter" class="btn zweit thema-knopf" aria-pressed="false">
+      <span id="vorlesen-schalter-symbol" aria-hidden="true">🔇</span>
+      <span class="nur-sprache" id="vorlesen-schalter-ankuendigung">Antworten vorlesen einschalten</span>
+    </button>
     <a class="btn zweit" href="hilfe.html"><span class="kopf-frage" aria-hidden="true">?</span>
       <span class="nur-sprache">Hilfe-Seite öffnen</span></a>
   </div>
@@ -2416,6 +2420,75 @@ function themaKnopfAuffrischen(){
   }
 })();
 
+/* ---------- Schalter „Antworten vorlesen" (Wunsch 2.1.2027) ----------
+   Ein Schalter im Kopfbanner: Ist er an, liest die App jede neue Antwort
+   der KI sofort mit der Vorlesen-Funktion vor (dieselbe Sprachausgabe
+   wie die 🔊-Knöpfe, siehe DESIGN.md „Vorlesen"). Die Stellung wird im
+   Browser gemerkt (localStorage, eigener Speicherplatz) und ist am
+   Anfang aus. Beim Einschalten sagt die App einmal „Vorlesen ist an" —
+   das ist die Nutzer-Handlung, die iPhone/Safari braucht, um Sprach-
+   ausgabe überhaupt zuzulassen (der erste speak-Befehl muss aus einer
+   Klick-Behandlung kommen). */
+var VORLESEN_SCHALTER_SPEICHER = 'pruefungstrainer-vorlesen-auto';
+
+/* Steht der Schalter auf an? Ohne Speicher (oder ohne erlaubtem Speicher)
+   gilt: aus — so wie bisher. */
+function vorlesenAutoAn(){
+  try { return window.localStorage.getItem(VORLESEN_SCHALTER_SPEICHER) === 'an'; }
+  catch (e) { return false; }
+}
+
+/* Den Knopf an den gemerkten Zustand anpassen: Symbol und unsichtbarer
+   Screenreader-Text zeigen an, was ein Klick als nächstes einschaltet
+   (dasselbe Muster wie der Hell/Dunkel-Knopf). */
+function vorlesenSchalterAuffrischen(){
+  var knopf = document.getElementById('vorlesen-schalter');
+  if (!knopf) return;
+  var an = vorlesenAutoAn();
+  knopf.setAttribute('aria-pressed', an ? 'true' : 'false');
+  var symbol = document.getElementById('vorlesen-schalter-symbol');
+  var ankuendigung = document.getElementById('vorlesen-schalter-ankuendigung');
+  if (symbol) symbol.textContent = an ? '🔊' : '🔇';
+  if (ankuendigung) ankuendigung.textContent = an
+    ? 'Antworten vorlesen ausschalten'
+    : 'Antworten vorlesen einschalten';
+}
+
+/* Kurze Ansage ohne Knopf: Sie spricht sofort und synchron im Klick —
+   genau das braucht iOS/Safari, um die Sprachausgabe für die Seite
+   freizugeben (der erste speak-Befehl muss aus einer Nutzer-Handlung
+   kommen). Kein Wächter, kein Knopf-Zustand: Schlingt der Browser die
+   Ansage, geht nichts kaputt — die eigentlichen Vorlese-Knöpfe arbeiten
+   weiter wie gehabt (mit ihrem eigenen resume() aus dem Klick). */
+function vorlesenKurzSagen(text){
+  if (!vorlesenMoeglich()) return;
+  try {
+    var satz = new SpeechSynthesisUtterance(text);
+    satz.lang = 'de-DE';
+    var stimme = vorlesenStimmeHolen();
+    if (stimme) satz.voice = stimme;
+    window.speechSynthesis.resume();
+    window.speechSynthesis.speak(satz);
+  } catch (e) { /* ohne Ton weiter */ }
+}
+
+/* Klick auf den Schalter: Zustand merken, Knopf auffrischen. Beim
+   Einschalten einmal kurz „Vorlesen ist an" sprechen. */
+function vorlesenSchalterKlicken(){
+  var an = !vorlesenAutoAn();
+  try { window.localStorage.setItem(VORLESEN_SCHALTER_SPEICHER, an ? 'an' : 'aus'); }
+  catch (e) { /* ohne Speicher weiter — der Schalter wirkt dann nur bis zum Neuladen */ }
+  vorlesenSchalterAuffrischen();
+  if (an) vorlesenKurzSagen('Vorlesen ist an');
+}
+
+(function(){
+  var knopf = document.getElementById('vorlesen-schalter');
+  if (!knopf) return;
+  vorlesenSchalterAuffrischen();
+  knopf.addEventListener('click', vorlesenSchalterKlicken);
+})();
+
 /* ---------- Aufgaben-Verzeichnis ----------
    Jedes Thema hat eigene Antwortfelder, eigene Punkte und einen eigenen
    Speicher-Ort — so stören sich die Übungsstände nicht gegenseitig. */
@@ -3347,6 +3420,27 @@ function kiKopierKnopfZeigen(box){
   }
 }
 
+/* ---------- Automatisches Vorlesen neuer KI-Antworten ----------
+   Steht der Schalter „Antworten vorlesen" auf an, liest die App jede
+   frisch gelungene KI-Antwort sofort vor — dieselbe Sprachausgabe wie
+   die 🔊-Knöpfe. Nur echte Antworten: Fehler-Meldungen und „Die KI
+   denkt …" werden nie vorgelesen. Genau wie bei den Knöpfen gilt: Es
+   wird nur Text gelesen, der schon auf dem Bildschirm steht. */
+function vorlesenAutoAntwort(box){
+  if (!vorlesenAutoAn()) return;
+  var text = String(box.textContent || '').trim();
+  if (!text) return;
+  /* Ein Wegwerf-Hilfsknopf, der nie in die Seite kommt: Er trägt für die
+     Vorlesen-Maschine den Knopf-Zustand („⏹ Anhalten", Wächter-Meldungen),
+     ohne dass je ein Steuer-Text in die Antwort-Box geschrieben werden
+     könnte. Jede automatische Antwort bekommt einen frischen — so stoppt
+     eine neue Antwort das laufende Vorlesen und beginnt selbst, statt es
+     nur an- und auszuschalten. */
+  var hilfsKnopf = document.createElement('button');
+  hilfsKnopf.type = 'button';
+  vorlesenStarten(text, hilfsKnopf);
+}
+
 function kiTextKopieren(text, knopf){
   /* Kurze Rückmeldung am Knopf selbst, dann wieder die alte Beschriftung. */
   var alt = knopf.textContent;
@@ -3506,7 +3600,7 @@ function kiMitPruefen(thema){
     box.style.borderColor = fehler ? 'var(--farbe-fehler)' : '';
     if (restZ) restZ.textContent =
       (!fehler && rest !== null) ? 'Noch ' + rest + ' von 50 Anfragen frei' : '';
-    if (!fehler) kiKopierKnopfZeigen(box);
+    if (!fehler){ kiKopierKnopfZeigen(box); vorlesenAutoAntwort(box); }
   }
   kiHelferFragen(text, zeigen);
 }
@@ -3650,7 +3744,7 @@ function kiTeilPruefen(thema, teil){
     box.style.borderColor = fehler ? 'var(--farbe-fehler)' : '';
     if (restZ) restZ.textContent =
       (!fehler && rest !== null) ? 'Noch ' + rest + ' von 50 Anfragen frei' : '';
-    if (!fehler) kiKopierKnopfZeigen(box);
+    if (!fehler){ kiKopierKnopfZeigen(box); vorlesenAutoAntwort(box); }
     /* Eine fertige, gelungene Antwort gehört in den Übungsstand —
        Fehler und „Die KI denkt …" werden nie gemerkt. */
     kiStandMerken(thema);
@@ -3866,6 +3960,7 @@ function kiZusammenfassen(thema){
       box.style.borderColor = fehler ? 'var(--farbe-fehler)' : '';
       if (restZ) restZ.textContent =
         (!fehler && rest !== null) ? 'Noch ' + rest + ' von 50 Anfragen frei' : '';
+      if (!fehler) vorlesenAutoAntwort(box);
       statusSetzen('', '');
     }
     kiHelferFragen(satz, zeigen, 'zusammenfassen');

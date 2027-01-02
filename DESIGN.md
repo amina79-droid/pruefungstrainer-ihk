@@ -1306,6 +1306,36 @@ Anfrage ins Netz. Er steht an drei Stellen:
 - Beim Leeren der Ansicht („↺ Alles zurücksetzen", Abmelden) stoppt
   laufendes Vorlesen.
 
+### Schalter „Antworten vorlesen" im Kopfbanner (seit 2. Januar 2027)
+
+Ein Symbol-Schalter **„🔇 / 🔊"** neben dem Hell/Dunkel-Umschalter oben
+rechts im Banner (dasselbe Optik-Muster: `.btn zweit thema-knopf`, nur
+Symbol plus unsichtbare Screenreader-Beschriftung, Klasse `.nur-sprache`,
+Zustand über `aria-pressed`). Er schaltet das **automatische Vorlesen
+neuer KI-Antworten** ein und aus:
+
+- **Am Anfang aus.** Die Stellung steht im Browser-Speicher
+  (`localStorage`, eigener Platz `pruefungstrainer-vorlesen-auto`) — wie
+  bei Hell/Dunkel; ohne Speicher (oder wenn der Browser ihn nicht erlaubt)
+  gilt **aus**, die App läuft dann wie bisher.
+- **Beim Einschalten** sagt die App einmal kurz **„Vorlesen ist an"** —
+  gesprochen direkt im Klick (kein Zeitversatz), weil iPhone/Safari die
+  Sprachausgabe erst mit einer Nutzer-Handlung freigibt.
+- **Ist der Schalter an,** liest die App jede **neue, gelungene
+  KI-Antwort** sofort vor (große KI-Karte, KI-Knöpfe an den Teilaufgaben,
+  Zusammenfassungs-Block). Fehler-Meldungen und „Die KI denkt …" werden
+  **nie** vorgelesen. Beim Themenwechsel zurückgesetzte oder wieder
+  eingesetzte alte Antworten lösen kein Vorlesen aus (nur frisch
+  ankommende Antworten — der Knopf-Callback der KI-Frage).
+- Die Box-Steuer-Texte („⏹ Anhalten", „🔇 Kein Ton") der Vorlesen-Maschine
+  landen bei diesem automatischen Vorlesen in einem Wegwerf-Hilfsknopf,
+  der nie in die Seite kommt — die Antwort-Box zeigt immer nur ihren Text.
+- Kein neuer Token, keine neue Farbe, kein neuer Dienst, kein Schlüssel.
+
+```
+[ 🔎 Prüfungstrainer IHK ]              [ 🌙 ] [ 🔇 ] [ ? ]   ← Schalter im Banner
+```
+
 ### Sprechen statt tippen — der Knopf „🎙 Aufnehmen" (seit 31. Dezember 2026; Browser-Erkennung seit 31. Dezember 2026)
 
 Ein Neben-Knopf **„🎙 Aufnehmen"** (`btn zweit nur-angemeldet`) an jeder der
